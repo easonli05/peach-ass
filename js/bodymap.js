@@ -41,6 +41,38 @@ const SHAPES = {
   },
 };
 
+// Name labels beside the figure, each with a thin line to its shape.
+// side L/R = which margin; y = label height; to = where the line meets the shape.
+const LABELS = {
+  front: {
+    shoulders: { s: 'L', y: 84, to: [44, 90] },
+    chest: { s: 'R', y: 100, to: [120, 100] },
+    arms: { s: 'L', y: 160, to: [37, 160] },
+    core: { s: 'R', y: 158, to: [120, 158] },
+    quads: { s: 'L', y: 250, to: [67, 250] },
+    'inner-thighs': { s: 'R', y: 222, to: [106, 222] },
+  },
+  back: {
+    'upper-back': { s: 'L', y: 104, to: [70, 104] },
+    'lower-back': { s: 'R', y: 163, to: [122, 163] },
+    glutes: { s: 'L', y: 206, to: [70, 206] },
+    hamstrings: { s: 'R', y: 262, to: [132, 262] },
+    calves: { s: 'L', y: 330, to: [66, 330] },
+  },
+};
+const LEFT_X = -8; const RIGHT_X = 208;
+
+function labelSvg(id, name) {
+  const l = LABELS[side][id];
+  if (!l) return '';
+  const left = l.s === 'L';
+  const x = left ? LEFT_X : RIGHT_X;
+  const lineFrom = left ? x + 4 : x - 4;
+  return `<line class="region__lead" x1="${lineFrom}" y1="${l.y - 4}" x2="${l.to[0]}" y2="${l.to[1]}"/>`
+    + `<circle class="region__dot" cx="${l.to[0]}" cy="${l.to[1]}" r="2.2"/>`
+    + `<text class="region__name" x="${x}" y="${l.y}" text-anchor="${left ? 'end' : 'start'}">${esc(name)}</text>`;
+}
+
 let side = 'front';
 
 export function renderBodyMap(root, go) {
@@ -49,7 +81,8 @@ export function renderBodyMap(root, go) {
   const shapes = SHAPES[side];
   const regionSvg = Object.entries(shapes).map(([id, list]) => {
     const r = regions.find((x) => x.id === id);
-    return `<g class="region ${sel.has(id) ? 'is-picked' : ''}" data-region="${id}" role="button" tabindex="0" aria-label="${esc(r.label.replace(' 🍑', ''))}">${list.join('')}</g>`;
+    const name = r.label.replace(' 🍑', '');
+    return `<g class="region ${sel.has(id) ? 'is-picked' : ''}" data-region="${id}" role="button" tabindex="0" aria-label="${esc(name)}">${list.join('')}${labelSvg(id, name)}</g>`;
   }).join('');
 
   const list = regions.map((r) => `
@@ -65,7 +98,7 @@ export function renderBodyMap(root, go) {
       <button role="tab" aria-selected="${side === 'back'}" data-side="back">${t('map.back')}</button>
     </div>
     <figure class="body">
-      <svg viewBox="0 0 200 420" aria-label="${side === 'front' ? t('map.frontOf') : t('map.backOf')}">
+      <svg viewBox="-92 0 384 420" aria-label="${side === 'front' ? t('map.frontOf') : t('map.backOf')}">
         <g class="skin">${BASE}</g>
         ${side === 'back' ? '<path class="spine" d="M100 72 L100 182" />' : ''}
         ${regionSvg}

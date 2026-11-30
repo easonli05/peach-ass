@@ -141,7 +141,7 @@ function chartHTML() {
         <text x="${x(0)}" y="${H - 8}" text-anchor="${log.length === 1 ? 'middle' : 'start'}" class="chart__label">${esc(fmtD(log[0].date))}</text>
         ${log.length > 1 ? `<text x="${x(lastI)}" y="${H - 8}" text-anchor="end" class="chart__label">${esc(fmtD(log[lastI].date))}</text>` : ''}
       </svg>
-      <p class="muted small">${t('pr.chartNote', { what: card.kind === 'weight' ? t('pr.weight') : esc(unit), u: esc(unit), v: ys[lastI] })}</p>
+      <p class="muted small">${t('pr.chartNote', { what: t(`pr.what.${card.kind}`), u: esc(unit), v: ys[lastI] })}</p>
     </section>`;
 }
 

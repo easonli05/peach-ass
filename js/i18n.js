@@ -84,7 +84,7 @@ const EN = {
   'pr.gymDay': ({ d }) => `${d}, gym day`, 'pr.month': ({ n }) => `${n} gym day${s(n)} this month 🍑`,
   'pr.strength': 'Strength', 'pr.empty': 'Finish a workout and your progress shows up here.', 'pr.exercise': 'Exercise',
   'pr.chartLabel': ({ name, a, b, u }) => `${name}: from ${a} to ${b} ${u}`,
-  'pr.chartNote': ({ what, u, v }) => `Working ${what} each time (${u}). Latest: <b>${v} ${u}</b>.`, 'pr.weight': 'weight',
+  'pr.chartNote': ({ what, u, v }) => `Working ${what} each time (${u}). Latest: <b>${v} ${u}</b>.`, 'pr.what.weight': 'weight', 'pr.what.reps': 'reps', 'pr.what.time': 'hold time',
   'pr.badges': 'Badges', 'pr.earned': 'Earned!',
   'b.first': 'First workout', 'b.first.h': 'Finish your first workout', 'b.five': '5 workouts', 'b.ten': '10 workouts',
   'b.of': ({ n, of }) => `${n} of ${of}`, 'b.streak4': '4-week streak', 'b.streak4.h': 'Hit your goal 4 weeks in a row',
@@ -126,7 +126,7 @@ const EN = {
 
 const ZH = {
   'tab.home': '首頁', 'tab.map': '身體地圖', 'tab.progress': '進度', 'tab.settings': '設定',
-  'home.morning': '早安', 'home.hi': '嗨', 'home.evening': '晚安', 'home.there': '你',
+  'home.morning': '早安', 'home.hi': '嗨', 'home.evening': '晚上好', 'home.there': '你',
   'home.week': ({ done, goal }) => `這週完成 <b>${done} / ${goal}</b> 次訓練。`,
   'home.cheer.hit': '這週目標達成！🎉', 'home.cheer.zero': '新的一週，你可以的！', 'home.cheer.going': '繼續加油，快到了！',
   'home.continue': '繼續我的訓練 ›', 'home.start': '開始訓練',
@@ -190,7 +190,7 @@ const ZH = {
   'pr.gymDay': ({ d }) => `${d} 日，有去健身房`, 'pr.month': ({ n }) => `這個月去了 ${n} 天 🍑`,
   'pr.strength': '力量', 'pr.empty': '完成一次訓練後，進度就會出現在這裡。', 'pr.exercise': '動作',
   'pr.chartLabel': ({ name, a, b, u }) => `${name}：從 ${a} 到 ${b} ${u}`,
-  'pr.chartNote': ({ what, u, v }) => `每次的訓練${what}（${u}）。最近一次：<b>${v} ${u}</b>。`, 'pr.weight': '重量',
+  'pr.chartNote': ({ what, u, v }) => `每次的訓練${what}（${u}）。最近一次：<b>${v} ${u}</b>。`, 'pr.what.weight': '重量', 'pr.what.reps': '次數', 'pr.what.time': '秒數',
   'pr.badges': '徽章', 'pr.earned': '已獲得！',
   'b.first': '第一次訓練', 'b.first.h': '完成第一次訓練', 'b.five': '5 次訓練', 'b.ten': '10 次訓練',
   'b.of': ({ n, of }) => `${n} / ${of}`, 'b.streak4': '連續 4 週', 'b.streak4.h': '連續 4 週達到目標',

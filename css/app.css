@@ -354,3 +354,10 @@ button.chip { min-height: 48px; cursor: pointer; }
 :root[data-theme="dark"] .brand img { content: url("../icons/logo-dark.png"); }
 :root[data-theme="light"] .brand img { content: url("../icons/logo.png"); }
 main:focus, main:focus-visible { outline: none; }
+
+/* body map name labels */
+.body svg { width: min(100%, 390px); }
+.region .region__name { fill: var(--ink); stroke: none; font: 600 12.5px var(--body); paint-order: stroke; }
+.region .region__lead { stroke: var(--region-line); stroke-width: 1; fill: none; }
+.region .region__dot { fill: var(--region-line); stroke: none; }
+.region.is-picked .region__name, .region.is-tapped .region__name, .region:hover .region__name { fill: var(--accent); }

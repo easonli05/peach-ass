@@ -66,7 +66,8 @@ const SCREENS = {
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 12 ? t('home.morning') : h < 18 ? t('home.hi') : t('home.evening');
+  // 5:00–11:59 morning, 12:00–17:59 hi, 18:00–4:59 evening (never "good morning" at 2 a.m.)
+  return h >= 5 && h < 12 ? t('home.morning') : h >= 12 && h < 18 ? t('home.hi') : t('home.evening');
 }
 
 function home() {
