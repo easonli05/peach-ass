@@ -378,7 +378,10 @@ function finish(a) {
   if (items.length && !state.sessions.some((s) => s.id === rec.id)) {
     state.sessions.push(rec);
     for (const it of a.items) {                      // commit progression for rated exercises
-      if (!it.rating || !it.staged) continue;   // only ratings staged by this version
+      // Commit ratings staged by this version, plus pending ones from e23be7e (it saved `hard`
+      // but no `staged` flag). Ratings from 2c657b8 have no `hard`: they were committed at rating time.
+      const pending = it.staged === true || (it.staged === undefined && typeof it.hard === 'number');
+      if (!it.rating || !pending) continue;
       it.staged = false;
       const ex = state.ex[it.id] || (state.ex[it.id] = { working: it.used, hard: 0, log: [] });
       ex.log.push({ date: rec.date, used: it.used, rating: it.rating });

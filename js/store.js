@@ -38,6 +38,8 @@ function normalise(s) {
     units: p.units === 'lb' ? 'lb' : 'kg',
   };
   const sessions = Array.isArray(s.sessions) ? s.sessions : [];
+  const ex = s.ex && typeof s.ex === 'object' && !Array.isArray(s.ex) ? s.ex : {};
+  for (const rec of Object.values(ex)) if (rec && !(Number.isInteger(rec.hard) && rec.hard >= 0)) rec.hard = 0;
   // Older workouts saved without a weekly goal get today's goal written in once,
   // so later changes in Settings never rewrite past weeks.
   for (const x of sessions) if (x && ![2, 3, 4].includes(x.goal)) x.goal = profile.days;
@@ -46,7 +48,7 @@ function normalise(s) {
     profile,
     favourites: Array.isArray(s.favourites) ? s.favourites : [],
     selected: Array.isArray(s.selected) ? s.selected : [],
-    ex: s.ex && typeof s.ex === 'object' ? s.ex : {},
+    ex,
     sessions,
   };
 }
@@ -103,6 +105,7 @@ export function parseBackup(text) {
     if (typeof data.ex !== 'object' || Array.isArray(data.ex)) bad();
     for (const rec of Object.values(data.ex)) {
       if (!rec || !isNum(rec.working) || !Array.isArray(rec.log)) bad();
+      if (rec.hard != null && !(Number.isInteger(rec.hard) && rec.hard >= 0)) bad();
       for (const l of rec.log) if (!l || !isDay(l.date) || !isNum(l.used)) bad();
     }
   }
