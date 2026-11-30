@@ -1,0 +1,104 @@
+// Peach Ass · local storage, units, backup.  ✍️ Claude · 2026-12-01
+// Everything lives on her phone in localStorage under one key. Weights are stored in kg.
+
+const KEY = 'peach-ass-v1';
+
+function blank() {
+  return {
+    version: 1,
+    onboarded: false,
+    profile: { name: '', goal: '', days: 3, rest: 60, units: 'kg' },
+    favourites: [],
+    selected: [],        // body-map regions picked for "Build my workout"
+    ex: {},              // per exercise: { working, hard, log: [{ date, used, rating }] }
+    sessions: [],        // finished workouts
+    active: null,        // workout in progress
+  };
+}
+
+let memory = null;       // fallback when localStorage is blocked
+
+function read() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return normalise(JSON.parse(raw));
+  } catch (_) { /* private mode or blocked */ }
+  return memory || blank();
+}
+
+function normalise(s) {
+  const b = blank();
+  if (!s || typeof s !== 'object') return b;
+  return {
+    ...b, ...s,
+    profile: { ...b.profile, ...(s.profile || {}) },
+    favourites: Array.isArray(s.favourites) ? s.favourites : [],
+    selected: Array.isArray(s.selected) ? s.selected : [],
+    ex: s.ex && typeof s.ex === 'object' ? s.ex : {},
+    sessions: Array.isArray(s.sessions) ? s.sessions : [],
+  };
+}
+
+export const state = read();
+
+export function save() {
+  memory = state;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (_) { return false; }
+}
+
+export function replaceAll(next) {
+  const n = normalise(next);
+  for (const k of Object.keys(state)) delete state[k];
+  Object.assign(state, n);
+  save();
+}
+
+export function resetAll() { replaceAll(blank()); }
+
+// ---------- backup ----------
+export function backupText() {
+  return JSON.stringify({ app: 'peach-ass', exportedAt: new Date().toISOString(), ...state }, null, 1);
+}
+
+export function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (_) { throw new Error("That file isn't a Peach Ass backup (it isn't valid JSON)."); }
+  if (!data || data.app !== 'peach-ass' || !Array.isArray(data.sessions)) {
+    throw new Error("That file isn't a Peach Ass backup.");
+  }
+  delete data.app; delete data.exportedAt;
+  return data;
+}
+
+// ---------- dates ----------
+export function today(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+export function parseDay(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+export function weekKey(dayStr) {           // Monday of that week, as YYYY-MM-DD
+  const d = parseDay(dayStr);
+  const shift = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - shift);
+  return today(d);
+}
+
+// ---------- units ----------
+const LB = 2.20462;
+export function fmtWeight(kg, units = state.profile.units) {
+  if (kg == null || isNaN(kg)) return '';
+  if (units === 'lb') return `${Math.round(kg * LB)} lb`;
+  return `${Math.round(kg * 10) / 10} kg`;
+}
+export function toDisplay(kg, units = state.profile.units) {
+  if (kg == null || isNaN(kg)) return '';
+  return units === 'lb' ? Math.round(kg * LB) : Math.round(kg * 10) / 10;
+}
+export function fromDisplay(v, units = state.profile.units) {
+  const n = parseFloat(String(v).replace(',', '.'));
+  if (isNaN(n) || n < 0) return null;
+  return units === 'lb' ? n / LB : n;
+}
+export function fmtDelta(kg, units = state.profile.units) {
+  return units === 'lb' ? `${Math.max(1, Math.round(kg * LB))} lb` : `${Math.round(kg * 10) / 10} kg`;
+}
