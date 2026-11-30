@@ -55,3 +55,13 @@ Removed from the blueprint list: barbell hip thrust (the database has no hip thr
 - Workouts now remember their plan or muscles, so their names switch language too. Older records keep the name they were saved with.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Offline setup (Eason, 2026-12-01)
+- **Before:** the service worker's install cached the app *and* all 52 photos with one `cache.addAll()`. That is all-or-nothing, so one dropped photo request (bad gym signal) failed the whole install and left no offline copy.
+- **Now, install:** caches only the app shell (pages, code, data, icons) with `addAll`, fetched with `cache: 'reload'` so an update never stores an old copy from the browser's HTTP cache (GitHub Pages lets browsers keep files for 10 minutes). Then `skipWaiting()`.
+- **Photos:** filled in the background, 3 at a time; each one that fails is skipped. The fill runs when the new version activates and every time the app opens or comes back online, so missing photos get retried. Opening an exercise still caches its photos too.
+- **Activate:** only once the new shell is fully cached are older `peach-ass-*` caches removed, and their photos are copied into the new cache first, so an update doesn't download the photos again.
+- **Settings → About** shows "可以離線使用 ✓ · 照片 51 / 52" / "Works offline ✓ · photos 51 / 52", with a "下載缺少的照片 / Download missing photos" button while any are missing.
+- **A photo that isn't cached while offline** shows a soft tile with the peach logo and "連上網路後，照片就會出現。" instead of a broken image. On an exercise page the whole demo becomes the tile, even if only one of its two photos is missing.
+
+<sub>✍️ Claude · 2026-12-01</sub>

@@ -38,19 +38,33 @@ export function regionOf(exId) {
 // Start/end photo demo. Cross-fades every 1.2 s; a pause button stops it.
 // Designed as one box so a <video> can replace the photos later.
 export function demoHTML(images, alt, art = '🍑') {
+  const missing = `<span class="demo__missing">${t('demo.missing')}</span>`;
   if (!images || images.length === 0) {
     return `<div class="demo demo--art" role="img" aria-label="${esc(alt)}"><span>${art}</span></div>`;
   }
   const [a, b] = images;
-  if (!b) return `<div class="demo"><img src="${esc(a)}" alt="${esc(alt)}" decoding="async"></div>`;
+  if (!b) return `<div class="demo"><img src="${esc(a)}" alt="${esc(alt)}" decoding="async">${missing}</div>`;
   return `
     <div class="demo" data-demo>
       <img class="demo__img demo__img--a" src="${esc(a)}" alt="${esc(alt)}: ${t('demo.startPos')}" decoding="async">
       <img class="demo__img demo__img--b" src="${esc(b)}" alt="${esc(alt)}: ${t('demo.endPos')}" decoding="async">
       <span class="demo__tag" aria-hidden="true">${t('demo.start')}</span>
       <button class="demo__pause" type="button" aria-label="${t('demo.pause')}" data-demo-pause>❚❚</button>
+      ${missing}
     </div>`;
 }
+
+// A photo that isn't cached while she's offline: show a soft tile instead of a broken image.
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const demo = img.closest('.demo');
+  if (demo) { demo.classList.add('demo--missing'); return; }
+  if (img.closest('.excard') && !img.classList.contains('img--placeholder')) {
+    img.classList.add('img--placeholder');
+    img.src = 'icons/logo-mark.png';
+  }
+}, true);
 
 let demoTimers = [];
 export function startDemos(root) {

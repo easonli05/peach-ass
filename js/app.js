@@ -225,8 +225,13 @@ function onboarding() {
 
 function offlineStatus() {
   if (window.PEACH_PREVIEW) return t('off.preview');
+  if (swState === 'ready' && photos) {
+    if (photos.filling && photos.have < photos.total) return `${t('off.photos', photos)} · ${t('off.fetching')}`;
+    return t('off.photos', photos);
+  }
   return t(`off.${swState}`);
 }
+function showFillButton() { return !window.PEACH_PREVIEW && swState === 'ready' && photos && photos.have < photos.total && !photos.filling; }
 
 const GOALS = ['Tone up', 'Get stronger', 'General fitness'];
 
@@ -236,7 +241,10 @@ function changeLang(l) {
   applyLang(state.profile.lang);
   save();
 }
-function showOfflineStatus() { const el = document.getElementById('offline-status'); if (el) el.textContent = offlineStatus(); }
+function showOfflineStatus() {
+  const el = document.getElementById('offline-status'); if (el) el.textContent = offlineStatus();
+  const btn = document.getElementById('photo-fill'); if (btn) btn.hidden = !showFillButton();
+}
 
 // ---------- settings ----------
 let resetStep = 0;
@@ -278,6 +286,7 @@ function settings() {
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
       <p class="small" id="offline-status">${offlineStatus()}</p>
+      <button class="btn btn--soft" id="photo-fill" type="button" ${showFillButton() ? '' : 'hidden'}>${t('off.fill')}</button>
       <p class="small muted">${t('set.about3')}</p>
     </section>`;
 
@@ -313,6 +322,13 @@ function settings() {
     settings();
   });
   act('reset-cancel', () => { resetStep = 0; settings(); });
+  main.querySelector('#photo-fill')?.addEventListener('click', () => {
+    if (!navigator.onLine) { toast(t('off.needNet')); return; }
+    tellWorker('fill');
+    if (photos) photos.filling = true;
+    showOfflineStatus();
+  });
+  tellWorker('status');
   act('sample', () => { fillSample(); toast(t('set.sampled')); go('progress'); });
 }
 
@@ -381,10 +397,26 @@ function watchWorker(w, reg) {
   w.addEventListener('statechange', check);
   check();
 }
+// Photo progress, as reported by the service worker ({ have, total, filling }).
+let photos = null;
+function tellWorker(type) {
+  if (!('serviceWorker' in navigator) || window.PEACH_PREVIEW) return;
+  navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type })).catch(() => {});
+}
 if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
+  try { navigator.serviceWorker.startMessages(); } catch (_) {}
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data?.type !== 'photos') return;
+    photos = { have: e.data.have, total: e.data.total, filling: e.data.filling && !e.data.done };
+    showOfflineStatus();
+  });
+  // Every time the app opens (or comes back online), fill in any photos that are still missing.
+  window.addEventListener('online', () => tellWorker('fill'));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.onLine) tellWorker('fill'); });
   window.addEventListener('load', async () => {
     try {
       const reg = await navigator.serviceWorker.register('sw.js');
+      if (navigator.onLine) tellWorker('fill'); else tellWorker('status');
       const newest = reg.installing || reg.waiting;
       if (newest) watchWorker(newest, reg); else if (reg.active) setSw('ready');
       reg.addEventListener('updatefound', () => watchWorker(reg.installing, reg));

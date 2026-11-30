@@ -361,3 +361,11 @@ main:focus, main:focus-visible { outline: none; }
 .region .region__lead { stroke: var(--region-line); stroke-width: 1; fill: none; }
 .region .region__dot { fill: var(--region-line); stroke: none; }
 .region.is-picked .region__name, .region.is-tapped .region__name, .region:hover .region__name { fill: var(--accent); }
+
+/* photo not cached and offline: soft tile instead of a broken image */
+.demo__missing { display: none; }
+.demo--missing { background: var(--surface-2) url("../icons/logo-mark.png") center 38% / 28% no-repeat; }
+.demo--missing img, .demo--missing .demo__tag, .demo--missing .demo__pause { display: none; }
+.demo--missing .demo__missing { display: block; position: absolute; left: 16px; right: 16px; bottom: 14px; text-align: center; font-size: 15px; color: var(--muted); }
+.demo--missing.demo--side { aspect-ratio: 4 / 3; }
+.excard img.img--placeholder { object-fit: contain; padding: 14px; background: var(--surface-2); }
