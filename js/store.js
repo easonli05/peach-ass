@@ -46,11 +46,19 @@ export function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (_) { return false; }
 }
 
-export function replaceAll(next) {
-  const n = normalise(next);
+function swapState(n) {
   for (const k of Object.keys(state)) delete state[k];
   Object.assign(state, n);
-  save();
+}
+
+// Replaces everything, but only if it can be stored; otherwise the old data stays.
+export function replaceAll(next) {
+  const before = JSON.parse(JSON.stringify(state));
+  swapState(normalise(next));
+  if (!save()) {
+    swapState(before); memory = before;
+    throw new Error("Couldn't save on this phone (storage is full or blocked). Nothing was changed.");
+  }
 }
 
 export function resetAll() { replaceAll(blank()); }
@@ -63,10 +71,30 @@ export function backupText() {
 export function parseBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch (_) { throw new Error("That file isn't a Peach Ass backup (it isn't valid JSON)."); }
-  if (!data || data.app !== 'peach-ass' || !Array.isArray(data.sessions)) {
+  if (!data || data.app !== 'peach-ass' || data.version !== 1 || !Array.isArray(data.sessions)) {
     throw new Error("That file isn't a Peach Ass backup.");
   }
+  const bad = () => { throw new Error('That backup looks damaged, so nothing was changed.'); };
+  const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  const isNum = (n) => typeof n === 'number' && isFinite(n);
+  if (data.profile != null && typeof data.profile !== 'object') bad();
+  for (const s of data.sessions) {
+    if (!s || typeof s !== 'object' || !isDay(s.date) || typeof s.startedAt !== 'string' || !Array.isArray(s.items)) bad();
+    for (const it of s.items) {
+      if (!it || typeof it.id !== 'string' || !Array.isArray(it.sets)) bad();
+      if (it.used != null && !isNum(it.used)) bad();
+    }
+  }
+  if (data.ex != null) {
+    if (typeof data.ex !== 'object' || Array.isArray(data.ex)) bad();
+    for (const rec of Object.values(data.ex)) {
+      if (!rec || !isNum(rec.working) || !Array.isArray(rec.log)) bad();
+      for (const l of rec.log) if (!l || !isDay(l.date) || !isNum(l.used)) bad();
+    }
+  }
+  if (data.favourites != null && !Array.isArray(data.favourites)) bad();
   delete data.app; delete data.exportedAt;
+  data.active = null;          // never restore a half-finished workout
   return data;
 }
 

@@ -212,6 +212,13 @@ function onboarding() {
   main.querySelector('[data-ob="sample"]')?.addEventListener('click', () => { fillSample(); finishOb(); });
 }
 
+function offlineStatus() {
+  if (window.PEACH_PREVIEW) return 'Offline mode is off in this preview.';
+  if (!('serviceWorker' in navigator)) return "This browser can't save the app for offline use.";
+  if (swFailed) return "Couldn't get ready for offline use. Open the app once more with internet.";
+  return navigator.serviceWorker.controller ? 'Ready to use offline ✓' : 'Getting ready for offline use… open the app once more with internet.';
+}
+
 // ---------- settings ----------
 let resetStep = 0;
 function settings() {
@@ -248,7 +255,8 @@ function settings() {
     <section class="card about">
       <h3>About</h3>
       <p>Peach Ass 🍑 is a pocket coach made with love for one person.</p>
-      <p class="small">Exercise photos and the "More detail" text come from <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a> by yuhonas, released into the public domain (Unlicense). Thank you!</p>
+      <p class="small">Exercise photos and the "More detail" text come from free-exercise-db by yuhonas (github.com/yuhonas/free-exercise-db), released into the public domain (Unlicense). Thank you!</p>
+      <p class="small" id="offline-status">${offlineStatus()}</p>
       <p class="small muted">Not medical advice. If something hurts (sharp pain, not muscle burn), stop. Everything stays on this phone: no accounts, no tracking.</p>
     </section>`;
 
@@ -279,7 +287,7 @@ function settings() {
   act('paste', () => doImport(main.querySelector('#s-paste').value));
   act('reset', () => {
     resetStep++;
-    if (resetStep >= 3) { resetStep = 0; resetAll(); ob = { step: 0, name: '', goal: '', days: 3 }; toast('App reset.'); go('welcome'); return; }
+    if (resetStep >= 3) { resetStep = 0; try { resetAll(); } catch (err) { toast(err.message); settings(); return; } ob = { step: 0, name: '', goal: '', days: 3 }; toast('App reset.'); go('welcome'); return; }
     settings();
   });
   act('reset-cancel', () => { resetStep = 0; settings(); });
@@ -311,7 +319,7 @@ function fillSample() {
     });
     const start = new Date(d); start.setHours(18, 30);
     const end = new Date(start); end.setMinutes(start.getMinutes() + 52);
-    state.sessions.push({ id: `sample${back}`, date: today(d), startedAt: start.toISOString(), endedAt: end.toISOString(), label: plan.label,
+    state.sessions.push({ id: `sample${back}`, date: today(d), startedAt: start.toISOString(), endedAt: end.toISOString(), label: plan.label, goal: 3,
       regions: [...new Set(items.map((it) => regionOf(it.id).id))], items, refuel: 'Greek yogurt + fruit' });
   }
   state.sessions.sort((a, b) => a.startedAt.localeCompare(b.startedAt));
@@ -335,7 +343,10 @@ async function boot() {
   render();
 }
 
+let swFailed = false;
 if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => { swFailed = true; console.warn('Offline setup failed', err); });
+  });
 }
 boot();

@@ -181,7 +181,7 @@ function exerciseView(a) {
   } else {
     const wField = card.kind === 'weight' ? `
       <label class="field"><span>Weight (${state.profile.units})</span>
-        <input id="in-w" type="number" inputmode="decimal" step="0.5" min="0" value="${toDisplay(wVal)}"></label>` : '';
+        <input id="in-w" type="number" inputmode="decimal" step="0.5" min="0" value="${toDisplay(wVal)}" data-kg="${wVal}"></label>` : '';
     const rLabel = card.kind === 'time' ? 'Seconds' : 'Reps';
     const rField = `<label class="field"><span>${rLabel}</span>
         <input id="in-r" type="number" inputmode="numeric" step="1" min="1" value="${rVal}"></label>`;
@@ -262,7 +262,7 @@ function summaryView(a) {
   const wins = [];
   for (const it of rec.items) {
     const card = data.cards.exercises[it.id];
-    if (it.prevUsed != null && it.used > it.prevUsed) {
+    if (it.prevUsed != null && it.used > it.prevUsed + 0.01) {
       const d = card.kind === 'weight' ? `+${fmtDelta(it.used - it.prevUsed)}` : `+${it.used - it.prevUsed} ${card.kind === 'time' ? 's' : 'reps'}`;
       wins.push(`${d} on ${card.name.toLowerCase()}! 🎉`);
     }
@@ -318,11 +318,16 @@ function setDone(root, a) {
   const s = suggestion(it.id);
   const wIn = root.querySelector('#in-w');
   const rIn = root.querySelector('#in-r');
-  const w = card.kind === 'weight' ? (fromDisplay(wIn?.value) ?? s.value) : null;
+  let w = null;
+  if (card.kind === 'weight') {
+    // Keep the exact stored kg when she leaves the pre-filled number alone (lb display rounds).
+    const pre = parseFloat(wIn?.dataset.kg);
+    w = (wIn && !isNaN(pre) && wIn.value === String(toDisplay(pre))) ? pre : (fromDisplay(wIn?.value) ?? s.value);
+  }
   let r = parseInt(rIn?.value, 10);
   if (!(r > 0)) r = card.kind === 'weight' ? REPS : s.value;
   it.sets.push({ w, r });
-  if (it.sets.length < SETS) startRest(a);
+  startRest(a);
 }
 
 function startRest(a) {
@@ -334,18 +339,16 @@ function rate(a, rating) {
   const card = data.cards.exercises[it.id];
   const last = it.sets[it.sets.length - 1];
   const used = card.kind === 'weight' ? last.w : last.r;
-  const rec = state.ex[it.id] || (state.ex[it.id] = { working: used, hard: 0, log: [] });
-  const prevUsed = rec.log.length ? rec.log[rec.log.length - 1].used : null;
-  rec.log.push({ date: today(), used, rating });
+  const rec = state.ex[it.id];
+  const prevUsed = rec?.log?.length ? rec.log[rec.log.length - 1].used : null;
   const next = rating === 'easy' ? stepUp(card, used) : used;   // never more than one step
-  rec.hard = rating === 'hard' ? (rec.hard || 0) + 1 : 0;
-  rec.working = next;
-  Object.assign(it, { rating, used, next, prevUsed });
+  const hard = rating === 'hard' ? (rec?.hard || 0) + 1 : 0;
+  // Staged on the workout; saved to her history only when the workout is finished (see finish()).
+  Object.assign(it, { rating, used, next, prevUsed, hard });
   if (rating === 'easy') toast(`Next time: ${fmtValue(card, next)} 🎉`);
-  else if (rec.hard >= 2) toast('Two hard ones in a row. Next time we go a bit lighter.');
+  else if (hard >= 2) toast('Two hard ones in a row. Next time we go a bit lighter.');
   else toast(rating === 'hard' ? 'Well done for pushing through!' : 'Nice work!');
-  nextExercise(a);
-  if (a.stage === 'exercise') startRest(a);
+  nextExercise(a);   // the rest that started after the last set keeps running into the next exercise
 }
 
 function nextExercise(a) {
@@ -362,10 +365,19 @@ function finish(a) {
   }));
   const rec = {
     id: a.id, date: today(new Date(a.startedAt)), startedAt: a.startedAt, endedAt: new Date().toISOString(),
-    label: a.label, regions: [...new Set(items.map((it) => regionOf(it.id)?.id).filter(Boolean))],
+    label: a.label, goal: state.profile.days || 3, regions: [...new Set(items.map((it) => regionOf(it.id)?.id).filter(Boolean))],
     items, refuel: a.refuel,
   };
-  if (items.length && !state.sessions.some((s) => s.id === rec.id)) state.sessions.push(rec);
+  if (items.length && !state.sessions.some((s) => s.id === rec.id)) {
+    state.sessions.push(rec);
+    for (const it of a.items) {                      // commit progression for rated exercises
+      if (!it.rating) continue;
+      const ex = state.ex[it.id] || (state.ex[it.id] = { working: it.used, hard: 0, log: [] });
+      ex.log.push({ date: rec.date, used: it.used, rating: it.rating });
+      ex.working = it.next;
+      ex.hard = it.hard;
+    }
+  }
   state.selected = [];
   a.newBadges = computeBadges().filter((b) => b.earned && !before.includes(b.id));
   a.stage = 'summary';
@@ -385,9 +397,11 @@ function runRest(root, a, go) {
       clearInterval(restTimer); clearInterval(cueTimer);
       a.rest = null; save(); chime(); toast('Rest over. Next set!');
       renderSession(root, go);
+      return true;
     }
+    return false;
   };
-  tick();
+  if (tick()) return;
   restTimer = setInterval(tick, 250);
   cueTimer = setInterval(() => {
     cue = (cue + 1) % card.cues.length;

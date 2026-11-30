@@ -12,6 +12,14 @@ function weekCounts() {
   return m;                     // week -> set of gym days (two sessions on one day count once)
 }
 
+// The days-per-week goal that applied in a week: the one saved with that week's last
+// workout, so changing the goal in Settings never rewrites the past.
+function goalFor(week) {
+  let g = null;
+  for (const s of state.sessions) if (weekKey(s.date) === week && s.goal) g = s.goal;
+  return g || state.profile.days || 3;
+}
+
 export function thisWeek() {
   const k = weekKey(today());
   return { done: weekCounts().get(k)?.size || 0, goal: state.profile.days || 3 };
@@ -21,8 +29,7 @@ export function thisWeek() {
 // adds to the streak once it's hit; it never breaks it while still in progress.
 export function weeklyStreak() {
   const counts = weekCounts();
-  const goal = state.profile.days || 3;
-  const hit = (k) => (counts.get(k)?.size || 0) >= goal;
+  const hit = (k) => (counts.get(k)?.size || 0) >= goalFor(k);
   const d = parseDay(weekKey(today()));
   let streak = 0;
   if (hit(today(d))) streak++;
@@ -35,11 +42,9 @@ export function weeklyStreak() {
 
 export function bestStreak() {
   const counts = weekCounts();
-  const goal = state.profile.days || 3;
-  const keys = [...counts.keys()].filter((k) => counts.get(k).size >= goal).sort();
+  const keys = [...counts.keys()].filter((k) => counts.get(k).size >= goalFor(k)).sort();
   let best = 0; let run = 0; let prev = null;
   for (const k of keys) {
-    const d = parseDay(k);
     if (prev) { const p = parseDay(prev); p.setDate(p.getDate() + 7); run = today(p) === k ? run + 1 : 1; } else run = 1;
     best = Math.max(best, run); prev = k;
   }
@@ -51,7 +56,7 @@ export function computeBadges() {
   const n = state.sessions.length;
   const regions = new Set(state.sessions.flatMap((s) => s.regions || []));
   const allRegions = data.cards.regions.map((r) => r.id);
-  const increased = state.sessions.some((s) => s.items.some((it) => it.prevUsed != null && it.used > it.prevUsed));
+  const increased = state.sessions.some((s) => s.items.some((it) => data.cards.exercises[it.id]?.kind === 'weight' && it.prevUsed != null && it.used > it.prevUsed + 0.01));
   return [
     { id: 'first', icon: '🌱', name: 'First workout', hint: 'Finish your first workout', earned: n >= 1 },
     { id: 'five', icon: '🖐️', name: '5 workouts', hint: `${Math.min(n, 5)} of 5`, earned: n >= 5 },
