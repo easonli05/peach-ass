@@ -297,3 +297,47 @@ button.chip { min-height: 48px; cursor: pointer; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media (max-width: 360px) { h1 { font-size: 26px; } .bigbtn b { font-size: 19px; } }
+
+/* ---------- narrow screens (small phones, split view, a narrowed browser) ---------- */
+.region-row, .region-row__go, .excard__body, .mini__card, .stat, .choice, .bigbtn > span:last-child { min-width: 0; }
+.region-row__go { overflow-wrap: break-word; }
+.choices--row, .stats, .rate__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mini { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.badges { grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); }
+.build-bar { flex-wrap: wrap; }
+.build-bar .btn { flex: 1 1 auto; }
+@media (max-width: 340px) {
+  .region-row__go .small { display: none; }          /* "front/back" label: the toggle above already says it */
+  .excard img { width: 72px; height: 64px; }
+  .excard__link { padding-right: 52px; gap: 10px; }
+  .stat b { font-size: 22px; }
+  .stat span { font-size: 12px; }
+  .choice { padding: 12px 8px; }
+  .bigbtn { gap: 12px; padding: 14px; }
+  .bigbtn__icon { width: 44px; height: 44px; }
+  .rest__time { font-size: 44px; }
+  .ob h1, .hello h1 { font-size: 26px; }
+  .card { padding: 14px; }
+}
+.flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.fields { grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); }
+.cal__grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.excard__body b, h1, h3, .coach { overflow-wrap: break-word; }
+@media (max-width: 340px) {
+  .flow li:not(.is-now) { font-size: 0; }           /* keep the progress bars, show only the current step's name */
+  .flow li.is-now { grid-column: span 1; white-space: nowrap; overflow: visible; }
+  .mark { width: 28px; height: 28px; }
+  .cal__grid { gap: 2px; }
+  .day { font-size: 13px; border-radius: 8px; }
+}
+.about p, .card p { overflow-wrap: anywhere; }
+@media (max-width: 300px) {
+  .region-row { gap: 6px; }
+  .region-row__pick { width: 44px; height: 44px; font-size: 20px; }
+  .region-row__go { padding: 0 10px; font-size: 15px; }
+  .region-row__go span:last-child { display: none; }   /* the whole row is the link; the › arrow is just decoration */
+  .tabs a { font-size: 10px; }
+  .tabs svg { width: 22px; height: 22px; }
+  .excard__body b { font-size: 16px; }
+  .excard img { width: 60px; height: 56px; }
+}
