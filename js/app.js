@@ -174,7 +174,7 @@ function onboarding() {
         <button aria-pressed="${getLang() === 'zh'}" data-lang="zh" lang="zh-Hant">中文</button>
         <button aria-pressed="${getLang() === 'en'}" data-lang="en" lang="en">English</button>
       </div>
-      <div class="ob__art" aria-hidden="true">🍑</div>
+      <picture class="brand"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
       <h1>${t('ob.hi')}</h1>
       <p class="lead">${t('ob.hiSub')}</p>
       <label class="field"><span>${t('ob.name')}</span><input id="ob-name" type="text" autocomplete="given-name" value="${esc(ob.name)}" placeholder="${t('ob.name')}"></label>`,
@@ -273,6 +273,7 @@ function settings() {
     ${window.PEACH_PREVIEW ? `<section class="card"><h3>${t('set.preview')}</h3><p class="muted small">${t('set.previewSub')}</p><button class="btn btn--soft" data-act="sample">${t('set.sample')}</button></section>` : ''}
     <section class="card about">
       <h3>${t('set.about')}</h3>
+      <picture class="brand brand--small"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
       <p class="small" id="offline-status">${offlineStatus()}</p>

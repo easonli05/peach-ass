@@ -98,9 +98,9 @@ a { color: var(--accent); }
 
 /* ---------- home ---------- */
 .hello { background: var(--peach); color: #3A1A0E; border-radius: 28px; padding: 22px 20px 20px; display: grid; gap: 6px; margin-top: 8px; position: relative; overflow: hidden; }
-.hello::after { content: "🍑"; position: absolute; right: -14px; top: -18px; font-size: 120px; opacity: .22; transform: rotate(14deg); pointer-events: none; }
+.hello::after { content: ""; position: absolute; right: -22px; top: -16px; width: 140px; height: 140px; background: url("../icons/logo-mark.png") center / contain no-repeat; opacity: .28; transform: rotate(12deg); pointer-events: none; }
 .hello .eyebrow { color: #7A3B22; }
-.hello h1 { font-size: 34px; position: relative; }
+.hello h1 { font-size: 34px; position: relative; color: #500137; }
 .week { display: grid; gap: 8px; margin-top: 8px; position: relative; }
 .pips { display: flex; gap: 6px; }
 .pip { flex: 1; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .55); }
@@ -346,3 +346,11 @@ button.chip { min-height: 48px; cursor: pointer; }
 .seg--lang { align-self: flex-end; width: auto; grid-template-columns: auto auto; }
 .seg--lang button { padding: 0 16px; }
 .seg--lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+
+/* logo (tools/logo-source.webp, cut by tools/make-logo.mjs) */
+.brand { display: block; }
+.brand img { display: block; width: min(100%, 300px); height: auto; }
+.brand--small img { width: min(100%, 180px); }
+:root[data-theme="dark"] .brand img { content: url("../icons/logo-dark.png"); }
+:root[data-theme="light"] .brand img { content: url("../icons/logo.png"); }
+main:focus, main:focus-visible { outline: none; }

@@ -91,7 +91,7 @@ const EN = {
   'b.heavier': 'First weight increase', 'b.heavier.h': 'Lift more than last time',
   'b.explorer': 'Tried every body region', 'b.explorer.h': ({ n, of }) => `${n} of ${of} regions`,
   // onboarding
-  'ob.hi': "Hi! I'm your pocket coach 🍑", 'ob.hiSub': "I'll show you what to do at the gym, step by step. First, what should I call you?",
+  'ob.hi': "Hi! I'm your pocket coach", 'ob.hiSub': "I'll show you what to do at the gym, step by step. First, what should I call you?",
   'ob.name': 'Your name', 'ob.goal': "What's your goal?", 'ob.goalSub': 'No pressure. You can change this later in Settings.',
   'goal.Tone up': 'Tone up', 'goal.Get stronger': 'Get stronger', 'goal.General fitness': 'General fitness',
   'goal.Tone up.s': 'Look and feel firmer', 'goal.Get stronger.s': 'Lift a bit more each week', 'goal.General fitness.s': 'Feel good and move well',
@@ -196,7 +196,7 @@ const ZH = {
   'b.of': ({ n, of }) => `${n} / ${of}`, 'b.streak4': '連續 4 週', 'b.streak4.h': '連續 4 週達到目標',
   'b.heavier': '第一次加重', 'b.heavier.h': '舉得比上次重',
   'b.explorer': '每個部位都練過', 'b.explorer.h': ({ n, of }) => `${n} / ${of} 個部位`,
-  'ob.hi': '嗨！我是你的口袋教練 🍑', 'ob.hiSub': '我會一步一步告訴你在健身房要做什麼。先告訴我，要怎麼叫你？',
+  'ob.hi': '嗨！我是你的口袋教練', 'ob.hiSub': '我會一步一步告訴你在健身房要做什麼。先告訴我，要怎麼叫你？',
   'ob.name': '你的名字', 'ob.goal': '你的目標是？', 'ob.goalSub': '不用有壓力，之後可以在設定裡改。',
   'goal.Tone up': '線條緊實', 'goal.Get stronger': '變得更有力', 'goal.General fitness': '整體健康',
   'goal.Tone up.s': '看起來、摸起來更緊實', 'goal.Get stronger.s': '每週舉得多一點', 'goal.General fitness.s': '身體舒服、動起來輕鬆',

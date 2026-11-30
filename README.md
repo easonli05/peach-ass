@@ -19,7 +19,7 @@ The curated exercise list lives in `data/cards.json`. After editing it:
 
 ```sh
 node tools/build-data.mjs        # downloads free-exercise-db, copies photos to data/images/, writes data/exercises.json
-./tools/make-icons.sh            # only if you change tools/icon.svg (uses Google Chrome)
+npx -y -p playwright-core@1.48.2 node tools/make-logo.mjs   # only if you change tools/logo-source.webp (uses Google Chrome)
 ```
 
 Then bump `VERSION` in `sw.js` so phones fetch the new files, and commit everything (including `data/`). The app never talks to GitHub at runtime.

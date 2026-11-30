@@ -1,11 +1,12 @@
 // Peach Ass · service worker: caches the app, data and every exercise photo so it works in airplane mode.
 // Bump VERSION whenever you change any file, so phones pick up the update.  ✍️ Claude · 2026-12-01
-const VERSION = 'peach-ass-v5';
+const VERSION = 'peach-ass-v6';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/i18n.js', 'js/store.js', 'js/ui.js', 'js/bodymap.js', 'js/session.js', 'js/progress.js',
   'data/exercises.json', 'data/cards.json', 'data/cards.zh.json',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/logo.png', 'icons/logo-dark.png', 'icons/logo-mark.png',
 ];
 
 self.addEventListener('install', (event) => {
