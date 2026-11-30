@@ -29,13 +29,25 @@ function read() {
 function normalise(s) {
   const b = blank();
   if (!s || typeof s !== 'object') return b;
+  const p = { ...b.profile, ...(s.profile && typeof s.profile === 'object' ? s.profile : {}) };
+  const profile = {
+    name: typeof p.name === 'string' ? p.name.slice(0, 40) : '',
+    goal: ['Tone up', 'Get stronger', 'General fitness'].includes(p.goal) ? p.goal : '',
+    days: [2, 3, 4].includes(Number(p.days)) ? Number(p.days) : 3,
+    rest: [45, 60, 75, 90, 120].includes(Number(p.rest)) ? Number(p.rest) : 60,
+    units: p.units === 'lb' ? 'lb' : 'kg',
+  };
+  const sessions = Array.isArray(s.sessions) ? s.sessions : [];
+  // Older workouts saved without a weekly goal get today's goal written in once,
+  // so later changes in Settings never rewrite past weeks.
+  for (const x of sessions) if (x && ![2, 3, 4].includes(x.goal)) x.goal = profile.days;
   return {
     ...b, ...s,
-    profile: { ...b.profile, ...(s.profile || {}) },
+    profile,
     favourites: Array.isArray(s.favourites) ? s.favourites : [],
     selected: Array.isArray(s.selected) ? s.selected : [],
     ex: s.ex && typeof s.ex === 'object' ? s.ex : {},
-    sessions: Array.isArray(s.sessions) ? s.sessions : [],
+    sessions,
   };
 }
 
@@ -77,12 +89,14 @@ export function parseBackup(text) {
   const bad = () => { throw new Error('That backup looks damaged, so nothing was changed.'); };
   const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const isNum = (n) => typeof n === 'number' && isFinite(n);
-  if (data.profile != null && typeof data.profile !== 'object') bad();
+  if (data.profile != null && (typeof data.profile !== 'object' || Array.isArray(data.profile))) bad();
+  if (data.profile?.units != null && !['kg', 'lb'].includes(data.profile.units)) bad();
   for (const s of data.sessions) {
     if (!s || typeof s !== 'object' || !isDay(s.date) || typeof s.startedAt !== 'string' || !Array.isArray(s.items)) bad();
     for (const it of s.items) {
       if (!it || typeof it.id !== 'string' || !Array.isArray(it.sets)) bad();
       if (it.used != null && !isNum(it.used)) bad();
+      for (const set of it.sets) if (!set || typeof set !== 'object' || (set.w != null && !isNum(set.w)) || !isNum(set.r)) bad();
     }
   }
   if (data.ex != null) {
@@ -92,7 +106,8 @@ export function parseBackup(text) {
       for (const l of rec.log) if (!l || !isDay(l.date) || !isNum(l.used)) bad();
     }
   }
-  if (data.favourites != null && !Array.isArray(data.favourites)) bad();
+  if (data.favourites != null && (!Array.isArray(data.favourites) || data.favourites.some((f) => typeof f !== 'string'))) bad();
+  if (data.selected != null && (!Array.isArray(data.selected) || data.selected.some((f) => typeof f !== 'string'))) bad();
   delete data.app; delete data.exportedAt;
   data.active = null;          // never restore a half-finished workout
   return data;

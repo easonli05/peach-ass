@@ -105,7 +105,7 @@ export function renderSession(root, go) {
   root.innerHTML = view(a);
   startDemos(root);
   wire(root, a, go);
-  if (a.stage === 'exercise' && a.rest) runRest(root, a, go);
+  if ((a.stage === 'exercise' || a.stage === 'stretch') && a.rest) runRest(root, a, go);
 }
 
 function progressDots(a) {
@@ -153,6 +153,18 @@ function warmupView(a) {
     <button class="btn btn--primary btn--big" data-act="to-exercise">I'm warm. Let's go!</button>`;
 }
 
+function restHTML(a) {
+  if (!a.rest) return '';
+  const card = data.cards.exercises[a.items[a.idx].id];
+  return `
+    <section class="card rest" aria-live="polite">
+      <p class="eyebrow">Rest</p>
+      <p class="rest__time" id="rest-time">0:00</p>
+      <p class="rest__cue" id="rest-cue">“${esc(card.cues[0])}”</p>
+      <div class="row"><button class="btn" data-act="rest-add">+15 s</button><button class="btn" data-act="rest-skip">Skip rest</button></div>
+    </section>`;
+}
+
 function exerciseView(a) {
   const it = a.items[a.idx];
   const card = data.cards.exercises[it.id];
@@ -180,7 +192,7 @@ function exerciseView(a) {
       </section>`;
   } else {
     const wField = card.kind === 'weight' ? `
-      <label class="field"><span>Weight (${state.profile.units})</span>
+      <label class="field"><span>Weight (${esc(state.profile.units)})</span>
         <input id="in-w" type="number" inputmode="decimal" step="0.5" min="0" value="${toDisplay(wVal)}" data-kg="${wVal}"></label>` : '';
     const rLabel = card.kind === 'time' ? 'Seconds' : 'Reps';
     const rField = `<label class="field"><span>${rLabel}</span>
@@ -193,13 +205,7 @@ function exerciseView(a) {
       </section>`;
   }
 
-  const rest = a.rest ? `
-    <section class="card rest" aria-live="polite">
-      <p class="eyebrow">Rest</p>
-      <p class="rest__time" id="rest-time">0:00</p>
-      <p class="rest__cue" id="rest-cue">“${esc(card.cues[0])}”</p>
-      <div class="row"><button class="btn" data-act="rest-add">+15 s</button><button class="btn" data-act="rest-skip">Skip rest</button></div>
-    </section>` : '';
+  const rest = restHTML(a);
 
   return `
     ${header(a, esc(card.name), `Exercise ${a.idx + 1} of ${a.items.length}`)}
@@ -239,6 +245,7 @@ function stretchView(a) {
   }).join('') || `<p class="card">No stretches needed. Nice and easy!</p>`;
   return `
     ${header(a, 'Stretch', 'About 5 minutes. Hold each one 20–30 seconds.')}
+    ${restHTML(a)}
     <section class="stack">${cards}</section>
     <button class="btn btn--primary btn--big" data-act="to-refuel">Next: refuel</button>`;
 }
@@ -306,7 +313,7 @@ function wire(root, a, go) {
     if (act === 'rest-add') { a.rest.endAt += 15000; save(); }
     if (act === 'rest-skip') { a.rest = null; rerender(); }
     if (act === 'skip-ex') { a.rest = null; nextExercise(a); rerender(); window.scrollTo(0, 0); }
-    if (act === 'to-refuel') { a.stage = 'refuel'; rerender(); window.scrollTo(0, 0); }
+    if (act === 'to-refuel') { a.rest = null; a.stage = 'refuel'; rerender(); window.scrollTo(0, 0); }
     if (act === 'to-summary') { finish(a); rerender(); window.scrollTo(0, 0); }
     if (act === 'close') { state.active = null; save(); keepAwake(false); go('home'); }
   }));
@@ -344,7 +351,7 @@ function rate(a, rating) {
   const next = rating === 'easy' ? stepUp(card, used) : used;   // never more than one step
   const hard = rating === 'hard' ? (rec?.hard || 0) + 1 : 0;
   // Staged on the workout; saved to her history only when the workout is finished (see finish()).
-  Object.assign(it, { rating, used, next, prevUsed, hard });
+  Object.assign(it, { rating, used, next, prevUsed, hard, staged: true });
   if (rating === 'easy') toast(`Next time: ${fmtValue(card, next)} 🎉`);
   else if (hard >= 2) toast('Two hard ones in a row. Next time we go a bit lighter.');
   else toast(rating === 'hard' ? 'Well done for pushing through!' : 'Nice work!');
@@ -353,7 +360,7 @@ function rate(a, rating) {
 
 function nextExercise(a) {
   if (a.idx < a.items.length - 1) { a.idx += 1; return; }
-  a.rest = null;
+  // The rest from the last set carries on into the stretch screen until it ends or she skips it.
   a.stage = a.items.some((it) => it.sets.length) ? 'stretch' : 'refuel';
 }
 
@@ -371,7 +378,8 @@ function finish(a) {
   if (items.length && !state.sessions.some((s) => s.id === rec.id)) {
     state.sessions.push(rec);
     for (const it of a.items) {                      // commit progression for rated exercises
-      if (!it.rating) continue;
+      if (!it.rating || !it.staged) continue;   // only ratings staged by this version
+      it.staged = false;
       const ex = state.ex[it.id] || (state.ex[it.id] = { working: it.used, hard: 0, log: [] });
       ex.log.push({ date: rec.date, used: it.used, rating: it.rating });
       ex.working = it.next;
@@ -395,7 +403,7 @@ function runRest(root, a, go) {
     if (timeEl) timeEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
     if (left <= 0) {
       clearInterval(restTimer); clearInterval(cueTimer);
-      a.rest = null; save(); chime(); toast('Rest over. Next set!');
+      a.rest = null; save(); chime(); toast(a.stage === 'stretch' ? 'Rest over. Time to stretch!' : 'Rest over. Next set!');
       renderSession(root, go);
       return true;
     }

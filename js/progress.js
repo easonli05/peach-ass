@@ -132,7 +132,7 @@ function chartHTML() {
       <label class="field"><span>Exercise</span>
         <select id="chart-ex">${ids.map((id) => `<option value="${esc(id)}" ${id === chartEx ? 'selected' : ''}>${esc(exName(id))}</option>`).join('')}</select>
       </label>
-      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(card.name)}: from ${ys[0]} to ${ys[lastI]} ${unit}">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(card.name)}: from ${ys[0]} to ${ys[lastI]} ${esc(unit)}">
         ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="chart__grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="chart__label">${v}</text>`).join('')}
         <polygon points="${area}" class="chart__area"/>
         <polyline points="${pts}" class="chart__line" fill="none"/>
@@ -140,7 +140,7 @@ function chartHTML() {
         <text x="${x(0)}" y="${H - 8}" text-anchor="${log.length === 1 ? 'middle' : 'start'}" class="chart__label">${esc(fmtD(log[0].date))}</text>
         ${log.length > 1 ? `<text x="${x(lastI)}" y="${H - 8}" text-anchor="end" class="chart__label">${esc(fmtD(log[lastI].date))}</text>` : ''}
       </svg>
-      <p class="muted small">Working ${card.kind === 'weight' ? 'weight' : unit} each time (${unit}). Latest: <b>${ys[lastI]} ${unit}</b>.</p>
+      <p class="muted small">Working ${card.kind === 'weight' ? 'weight' : esc(unit)} each time (${esc(unit)}). Latest: <b>${ys[lastI]} ${esc(unit)}</b>.</p>
     </section>`;
 }
 

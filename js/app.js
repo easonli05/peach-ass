@@ -214,10 +214,14 @@ function onboarding() {
 
 function offlineStatus() {
   if (window.PEACH_PREVIEW) return 'Offline mode is off in this preview.';
-  if (!('serviceWorker' in navigator)) return "This browser can't save the app for offline use.";
-  if (swFailed) return "Couldn't get ready for offline use. Open the app once more with internet.";
-  return navigator.serviceWorker.controller ? 'Ready to use offline ✓' : 'Getting ready for offline use… open the app once more with internet.';
+  return {
+    unsupported: "This browser can't save the app for offline use.",
+    failed: "Couldn't get ready for offline use. Open the app again with internet.",
+    installing: 'Getting ready for offline use… keep the app open with internet for a moment.',
+    ready: 'Ready to use offline ✓',
+  }[swState];
 }
+function showOfflineStatus() { const el = document.getElementById('offline-status'); if (el) el.textContent = offlineStatus(); }
 
 // ---------- settings ----------
 let resetStep = 0;
@@ -343,10 +347,27 @@ async function boot() {
   render();
 }
 
-let swFailed = false;
+// Offline status follows the newest service worker: ready only when it is active and nothing newer is installing.
+let swState = 'serviceWorker' in navigator ? 'installing' : 'unsupported';
+function setSw(s) { swState = s; showOfflineStatus(); }
+function watchWorker(w, reg) {
+  if (!w) return;
+  const check = () => {
+    if (w.state === 'activated') setSw('ready');
+    else if (w.state === 'redundant') setSw(reg?.active && reg.active !== w ? 'ready' : 'failed');   // a failed update leaves the older offline copy working
+    else if (w.state === 'installing' || w.state === 'installed' || w.state === 'activating') setSw('installing');
+  };
+  w.addEventListener('statechange', check);
+  check();
+}
 if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch((err) => { swFailed = true; console.warn('Offline setup failed', err); });
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js');
+      const newest = reg.installing || reg.waiting;
+      if (newest) watchWorker(newest, reg); else if (reg.active) setSw('ready');
+      reg.addEventListener('updatefound', () => watchWorker(reg.installing, reg));
+    } catch (err) { console.warn('Offline setup failed', err); setSw('failed'); }
   });
 }
 boot();
