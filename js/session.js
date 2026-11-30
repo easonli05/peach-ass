@@ -103,8 +103,13 @@ export function renderSession(root, go) {
     // Drop exercises that are no longer in the app (e.g. after the exercise list changed).
     const known = a.items.filter((it) => data.cards.exercises[it.id]);
     if (known.length !== a.items.length) {
-      a.items = known; a.idx = Math.min(a.idx, Math.max(0, known.length - 1)); a.rest = null;
+      // Keep the cursor on the same exercise, or the next one that still exists.
+      const nextKept = a.items.slice(a.idx).find((it) => data.cards.exercises[it.id]);
+      a.items = known; a.rest = null;
       if (!known.length) state.active = null;
+      else if (nextKept) a.idx = known.indexOf(nextKept);
+      else if (a.stage === 'exercise') { a.idx = known.length - 1; a.stage = known.some((it) => it.sets.length) ? 'stretch' : 'refuel'; }
+      else a.idx = known.length - 1;
       save();
     }
   }
