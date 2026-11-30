@@ -341,3 +341,8 @@ button.chip { min-height: 48px; cursor: pointer; }
   .excard__body b { font-size: 16px; }
   .excard img { width: 60px; height: 56px; }
 }
+
+/* language toggle on the first onboarding screen */
+.seg--lang { align-self: flex-end; width: auto; grid-template-columns: auto auto; }
+.seg--lang button { padding: 0 16px; }
+.seg--lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }

@@ -46,3 +46,12 @@ Removed from the blueprint list: barbell hip thrust (the database has no hip thr
 - Not yet tested on a real iPhone (only desktop Chrome at 375 / 390 / 430 widths, light and dark, offline mode).
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Languages (Eason, 2026-12-01: "make the app in traditional chinese, have both language option")
+- **Traditional Chinese (Taiwan) is the default.** English can be picked on the first onboarding screen (中文 / English) and any time in Settings → 語言 / Language. The choice is saved on the phone and in backups.
+- App text lives in `js/i18n.js`. Exercise content stays in `data/cards.json` (English); `data/cards.zh.json` overlays the Chinese names, steps, "feel it in / not in", tips, stretches, warm-up and food ideas. Edit that file to change any Chinese wording.
+- Wording follows common Taiwan gym words (腿推機, 滑輪下拉, 坐姿划船, 棒式, 臀橋…) and keeps the same plain, friendly tone ("屁股", not jargon). Weights stay in kg / lb.
+- "More detail" (更多細節) stays as the database's original English text; the label says so.
+- Workouts now remember their plan or muscles, so their names switch language too. Older records keep the name they were saved with.
+
+<sub>✍️ Claude · 2026-12-01</sub>

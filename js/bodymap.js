@@ -3,6 +3,7 @@
 // enough that, at the on-screen size (~1.5×), every tap target is 44 pt or more.
 import { state, save } from './store.js';
 import { data, esc } from './ui.js';
+import { t } from './i18n.js';
 
 // Non-tappable body parts (the "skin").
 const BASE = `
@@ -53,27 +54,27 @@ export function renderBodyMap(root, go) {
 
   const list = regions.map((r) => `
     <li class="region-row ${sel.has(r.id) ? 'is-picked' : ''}">
-      <button class="region-row__pick" data-pick="${r.id}" aria-pressed="${sel.has(r.id)}" aria-label="Add ${esc(r.label.replace(' 🍑', ''))} to my workout">${sel.has(r.id) ? '✓' : '+'}</button>
-      <a class="region-row__go" href="#/muscle/${r.id}">${esc(r.label)} <span class="muted small">${r.side === 'front' ? 'front' : 'back'}</span><span aria-hidden="true">›</span></a>
+      <button class="region-row__pick" data-pick="${r.id}" aria-pressed="${sel.has(r.id)}" aria-label="${esc(t('map.add', { name: r.label.replace(' 🍑', '') }))}">${sel.has(r.id) ? '✓' : '+'}</button>
+      <a class="region-row__go" href="#/muscle/${r.id}">${esc(r.label)} <span class="muted small">${t(`map.side.${r.side}`)}</span><span aria-hidden="true">›</span></a>
     </li>`).join('');
 
   root.innerHTML = `
-    <header class="topbar"><div><h1>Body map</h1><p class="muted">Tap a muscle to see what to do.</p></div></header>
-    <div class="seg" role="tablist" aria-label="Body side">
-      <button role="tab" aria-selected="${side === 'front'}" data-side="front">Front</button>
-      <button role="tab" aria-selected="${side === 'back'}" data-side="back">Back</button>
+    <header class="topbar"><div><h1>${t('map.title')}</h1><p class="muted">${t('map.sub')}</p></div></header>
+    <div class="seg" role="tablist" aria-label="${t('map.title')}">
+      <button role="tab" aria-selected="${side === 'front'}" data-side="front">${t('map.front')}</button>
+      <button role="tab" aria-selected="${side === 'back'}" data-side="back">${t('map.back')}</button>
     </div>
     <figure class="body">
-      <svg viewBox="0 0 200 420" aria-label="${side === 'front' ? 'Front' : 'Back'} of the body">
+      <svg viewBox="0 0 200 420" aria-label="${side === 'front' ? t('map.frontOf') : t('map.backOf')}">
         <g class="skin">${BASE}</g>
         ${side === 'back' ? '<path class="spine" d="M100 72 L100 182" />' : ''}
         ${regionSvg}
       </svg>
     </figure>
-    ${sel.size ? `<div class="build-bar"><span>${sel.size} picked</span><button class="btn btn--primary" data-act="build">Build my workout</button></div>` : ''}
+    ${sel.size ? `<div class="build-bar"><span>${t('map.picked', { n: sel.size })}</span><button class="btn btn--primary" data-act="build">${t('map.build')}</button></div>` : ''}
     <section class="card">
-      <h3>All muscles</h3>
-      <p class="muted small">Tap ＋ to pick several, then build a workout.</p>
+      <h3>${t('map.all')}</h3>
+      <p class="muted small">${t('map.allSub')}</p>
       <ul class="region-list">${list}</ul>
     </section>`;
 

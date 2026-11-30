@@ -1,6 +1,7 @@
 // Peach Ass · calendar, weekly streak, strength chart, badges.  ✍️ Claude · 2026-12-01
 import { state, today, parseDay, weekKey, toDisplay } from './store.js';
 import { data, esc, exName } from './ui.js';
+import { t, locale } from './i18n.js';
 
 // ---------- streak ----------
 function weekCounts() {
@@ -58,12 +59,12 @@ export function computeBadges() {
   const allRegions = data.cards.regions.map((r) => r.id);
   const increased = state.sessions.some((s) => s.items.some((it) => data.cards.exercises[it.id]?.kind === 'weight' && it.prevUsed != null && it.used > it.prevUsed + 0.01));
   return [
-    { id: 'first', icon: '🌱', name: 'First workout', hint: 'Finish your first workout', earned: n >= 1 },
-    { id: 'five', icon: '🖐️', name: '5 workouts', hint: `${Math.min(n, 5)} of 5`, earned: n >= 5 },
-    { id: 'ten', icon: '🔟', name: '10 workouts', hint: `${Math.min(n, 10)} of 10`, earned: n >= 10 },
-    { id: 'streak4', icon: '🔥', name: '4-week streak', hint: 'Hit your goal 4 weeks in a row', earned: bestStreak() >= 4 },
-    { id: 'heavier', icon: '🏋️‍♀️', name: 'First weight increase', hint: 'Lift more than last time', earned: increased },
-    { id: 'explorer', icon: '🗺️', name: 'Tried every body region', hint: `${allRegions.filter((r) => regions.has(r)).length} of ${allRegions.length} regions`, earned: allRegions.every((r) => regions.has(r)) },
+    { id: 'first', icon: '🌱', name: t('b.first'), hint: t('b.first.h'), earned: n >= 1 },
+    { id: 'five', icon: '🖐️', name: t('b.five'), hint: t('b.of', { n: Math.min(n, 5), of: 5 }), earned: n >= 5 },
+    { id: 'ten', icon: '🔟', name: t('b.ten'), hint: t('b.of', { n: Math.min(n, 10), of: 10 }), earned: n >= 10 },
+    { id: 'streak4', icon: '🔥', name: t('b.streak4'), hint: t('b.streak4.h'), earned: bestStreak() >= 4 },
+    { id: 'heavier', icon: '🏋️‍♀️', name: t('b.heavier'), hint: t('b.heavier.h'), earned: increased },
+    { id: 'explorer', icon: '🗺️', name: t('b.explorer'), hint: t('b.explorer.h', { n: allRegions.filter((r) => regions.has(r)).length, of: allRegions.length }), earned: allRegions.every((r) => regions.has(r)) },
   ];
 }
 
@@ -77,28 +78,28 @@ function calendarHTML() {
   const first = new Date(m.getFullYear(), m.getMonth(), 1);
   const lead = (first.getDay() + 6) % 7;
   const count = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-  const t = today();
+  const todayKey = today();
   const cells = [];
   for (let i = 0; i < lead; i++) cells.push('<span></span>');
   let inMonth = 0;
   for (let d = 1; d <= count; d++) {
     const k = today(new Date(m.getFullYear(), m.getMonth(), d));
     const on = days.has(k); if (on) inMonth++;
-    cells.push(`<span class="day ${on ? 'day--gym' : ''} ${k === t ? 'day--today' : ''}" ${on ? 'aria-label="' + d + ', gym day"' : ''}>${d}</span>`);
+    cells.push(`<span class="day ${on ? 'day--gym' : ''} ${k === todayKey ? 'day--today' : ''}" ${on ? `aria-label="${t('pr.gymDay', { d })}"` : ''}>${d}</span>`);
   }
-  const title = m.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const title = m.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
   return `
     <section class="card cal">
       <div class="cal__head">
-        <button class="icon-btn" data-cal="-1" aria-label="Previous month">‹</button>
+        <button class="icon-btn" data-cal="-1" aria-label="${t('pr.prev')}">‹</button>
         <h3>${esc(title)}</h3>
-        <button class="icon-btn" data-cal="1" aria-label="Next month">›</button>
+        <button class="icon-btn" data-cal="1" aria-label="${t('pr.next')}">›</button>
       </div>
       <div class="cal__grid" aria-hidden="false">
-        ${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<b>${x}</b>`).join('')}
+        ${t('pr.days').map((x) => `<b>${x}</b>`).join('')}
         ${cells.join('')}
       </div>
-      <p class="muted small">${inMonth} gym day${inMonth === 1 ? '' : 's'} this month 🍑</p>
+      <p class="muted small">${t('pr.month', { n: inMonth })}</p>
     </section>`;
 }
 
@@ -108,12 +109,12 @@ let chartEx = null;
 function chartHTML() {
   const ids = Object.keys(state.ex).filter((id) => state.ex[id].log?.length && data.cards.exercises[id]);
   if (!ids.length) {
-    return `<section class="card"><h3>Strength</h3><p class="muted">Finish a workout and your progress shows up here.</p></section>`;
+    return `<section class="card"><h3>${t('pr.strength')}</h3><p class="muted">${t('pr.empty')}</p></section>`;
   }
   if (!ids.includes(chartEx)) chartEx = ids[0];
   const card = data.cards.exercises[chartEx];
   const log = state.ex[chartEx].log;
-  const unit = card.kind === 'weight' ? state.profile.units : card.kind === 'time' ? 's' : 'reps';
+  const unit = card.kind === 'weight' ? state.profile.units : card.kind === 'time' ? t('unit.s') : t('unit.reps');
   const ys = log.map((l) => (card.kind === 'weight' ? toDisplay(l.used) : l.used));
   const W = 320; const H = 180; const L = 40; const R = 14; const T = 14; const B = 30;
   let lo = Math.min(...ys); let hi = Math.max(...ys);
@@ -124,15 +125,15 @@ function chartHTML() {
   const ticks = [lo, (lo + hi) / 2, hi].map((v) => Math.round(v));
   const pts = ys.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   const area = `${x(0).toFixed(1)},${H - B} ${pts} ${x(ys.length - 1).toFixed(1)},${H - B}`;
-  const fmtD = (s) => parseDay(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const fmtD = (s) => parseDay(s).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   const lastI = ys.length - 1;
   return `
     <section class="card">
-      <h3>Strength</h3>
-      <label class="field"><span>Exercise</span>
+      <h3>${t('pr.strength')}</h3>
+      <label class="field"><span>${t('pr.exercise')}</span>
         <select id="chart-ex">${ids.map((id) => `<option value="${esc(id)}" ${id === chartEx ? 'selected' : ''}>${esc(exName(id))}</option>`).join('')}</select>
       </label>
-      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(card.name)}: from ${ys[0]} to ${ys[lastI]} ${esc(unit)}">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('pr.chartLabel', { name: card.name, a: ys[0], b: ys[lastI], u: unit }))}">
         ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="chart__grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="chart__label">${v}</text>`).join('')}
         <polygon points="${area}" class="chart__area"/>
         <polyline points="${pts}" class="chart__line" fill="none"/>
@@ -140,7 +141,7 @@ function chartHTML() {
         <text x="${x(0)}" y="${H - 8}" text-anchor="${log.length === 1 ? 'middle' : 'start'}" class="chart__label">${esc(fmtD(log[0].date))}</text>
         ${log.length > 1 ? `<text x="${x(lastI)}" y="${H - 8}" text-anchor="end" class="chart__label">${esc(fmtD(log[lastI].date))}</text>` : ''}
       </svg>
-      <p class="muted small">Working ${card.kind === 'weight' ? 'weight' : esc(unit)} each time (${esc(unit)}). Latest: <b>${ys[lastI]} ${esc(unit)}</b>.</p>
+      <p class="muted small">${t('pr.chartNote', { what: card.kind === 'weight' ? t('pr.weight') : esc(unit), u: esc(unit), v: ys[lastI] })}</p>
     </section>`;
 }
 
@@ -149,17 +150,17 @@ export function renderProgress(root) {
   const wk = thisWeek();
   const badges = computeBadges();
   root.innerHTML = `
-    <header class="topbar"><div><h1>Progress</h1><p class="muted">Every visit counts.</p></div></header>
+    <header class="topbar"><div><h1>${t('pr.title')}</h1><p class="muted">${t('pr.sub')}</p></div></header>
     <section class="stats">
-      <div class="stat"><b>${state.sessions.length}</b><span>workouts</span></div>
-      <div class="stat"><b>${wk.done}/${wk.goal}</b><span>this week</span></div>
-      <div class="stat"><b>${streak}</b><span>week streak 🔥</span></div>
+      <div class="stat"><b>${state.sessions.length}</b><span>${t('pr.workouts')}</span></div>
+      <div class="stat"><b>${wk.done}/${wk.goal}</b><span>${t('pr.week')}</span></div>
+      <div class="stat"><b>${streak}</b><span>${t('pr.streak')}</span></div>
     </section>
     ${calendarHTML()}
     ${chartHTML()}
     <section class="card">
-      <h3>Badges</h3>
-      <ul class="badges">${badges.map((b) => `<li class="badge ${b.earned ? 'badge--on' : ''}"><span aria-hidden="true">${b.icon}</span><b>${esc(b.name)}</b><small>${b.earned ? 'Earned!' : esc(b.hint)}</small></li>`).join('')}</ul>
+      <h3>${t('pr.badges')}</h3>
+      <ul class="badges">${badges.map((b) => `<li class="badge ${b.earned ? 'badge--on' : ''}"><span aria-hidden="true">${b.icon}</span><b>${esc(b.name)}</b><small>${b.earned ? t('pr.earned') : esc(b.hint)}</small></li>`).join('')}</ul>
     </section>`;
   root.querySelectorAll('[data-cal]').forEach((b) => b.addEventListener('click', () => {
     const now = new Date();

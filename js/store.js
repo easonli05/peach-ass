@@ -1,5 +1,6 @@
 // Peach Ass · local storage, units, backup.  ✍️ Claude · 2026-12-01
 // Everything lives on her phone in localStorage under one key. Weights are stored in kg.
+import { t } from './i18n.js';
 
 const KEY = 'peach-ass-v1';
 
@@ -7,7 +8,7 @@ function blank() {
   return {
     version: 1,
     onboarded: false,
-    profile: { name: '', goal: '', days: 3, rest: 60, units: 'kg' },
+    profile: { name: '', goal: '', days: 3, rest: 60, units: 'kg', lang: 'zh' },
     favourites: [],
     selected: [],        // body-map regions picked for "Build my workout"
     ex: {},              // per exercise: { working, hard, log: [{ date, used, rating }] }
@@ -36,6 +37,7 @@ function normalise(s) {
     days: [2, 3, 4].includes(Number(p.days)) ? Number(p.days) : 3,
     rest: [45, 60, 75, 90, 120].includes(Number(p.rest)) ? Number(p.rest) : 60,
     units: p.units === 'lb' ? 'lb' : 'kg',
+    lang: p.lang === 'en' ? 'en' : 'zh',
   };
   const sessions = Array.isArray(s.sessions) ? s.sessions : [];
   const ex = s.ex && typeof s.ex === 'object' && !Array.isArray(s.ex) ? s.ex : {};
@@ -71,7 +73,7 @@ export function replaceAll(next) {
   swapState(normalise(next));
   if (!save()) {
     swapState(before); memory = before;
-    throw new Error("Couldn't save on this phone (storage is full or blocked). Nothing was changed.");
+    throw new Error(t('err.storage'));
   }
 }
 
@@ -84,15 +86,16 @@ export function backupText() {
 
 export function parseBackup(text) {
   let data;
-  try { data = JSON.parse(text); } catch (_) { throw new Error("That file isn't a Peach Ass backup (it isn't valid JSON)."); }
+  try { data = JSON.parse(text); } catch (_) { throw new Error(t('err.json')); }
   if (!data || data.app !== 'peach-ass' || data.version !== 1 || !Array.isArray(data.sessions)) {
-    throw new Error("That file isn't a Peach Ass backup.");
+    throw new Error(t('err.notBackup'));
   }
-  const bad = () => { throw new Error('That backup looks damaged, so nothing was changed.'); };
+  const bad = () => { throw new Error(t('err.damaged')); };
   const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const isNum = (n) => typeof n === 'number' && isFinite(n);
   if (data.profile != null && (typeof data.profile !== 'object' || Array.isArray(data.profile))) bad();
   if (data.profile?.units != null && !['kg', 'lb'].includes(data.profile.units)) bad();
+  if (data.profile?.lang != null && !['en', 'zh'].includes(data.profile.lang)) bad();
   for (const s of data.sessions) {
     if (!s || typeof s !== 'object' || !isDay(s.date) || typeof s.startedAt !== 'string' || !Array.isArray(s.items)) bad();
     for (const it of s.items) {

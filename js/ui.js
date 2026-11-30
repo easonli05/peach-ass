@@ -4,8 +4,28 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// The data the app ships with (filled by app.js at start).
-export const data = { db: new Map(), cards: null };
+import { t } from './i18n.js';
+
+// The data the app ships with (filled by app.js at start). `cards` is the English
+// content with the Chinese overlay applied when the app is in Chinese.
+export const data = { db: new Map(), cards: null, base: null, zh: null };
+
+export function applyLang(lang) {
+  const c = JSON.parse(JSON.stringify(data.base));
+  const z = data.zh;
+  if (lang === 'zh' && z) {
+    for (const r of c.regions) if (z.regions?.[r.id]) r.label = z.regions[r.id];
+    for (const [id, e] of Object.entries(c.exercises)) {
+      Object.assign(e, z.exercises?.[id] || {});
+      e.chip = z.chips?.[e.chip] || e.chip;
+    }
+    for (const [id, st] of Object.entries(c.stretches)) Object.assign(st, z.stretches?.[id] || {});
+    c.warmup = c.warmup.map((w) => ({ ...w, ...(z.warmup?.[w.id] || {}) }));
+    Object.assign(c.refuel, z.refuel || {});
+    for (const [k, p] of Object.entries(c.plans)) if (z.plans?.[k]) p.label = z.plans[k];
+  }
+  data.cards = c;
+}
 
 export function exName(id) {
   return data.cards.exercises[id]?.name || data.cards.stretches[id]?.name || data.db.get(id)?.name || id;
@@ -25,10 +45,10 @@ export function demoHTML(images, alt, art = '🍑') {
   if (!b) return `<div class="demo"><img src="${esc(a)}" alt="${esc(alt)}" decoding="async"></div>`;
   return `
     <div class="demo" data-demo>
-      <img class="demo__img demo__img--a" src="${esc(a)}" alt="${esc(alt)}: start position" decoding="async">
-      <img class="demo__img demo__img--b" src="${esc(b)}" alt="${esc(alt)}: end position" decoding="async">
-      <span class="demo__tag" aria-hidden="true">Start</span>
-      <button class="demo__pause" type="button" aria-label="Pause the demo" data-demo-pause>❚❚</button>
+      <img class="demo__img demo__img--a" src="${esc(a)}" alt="${esc(alt)}: ${t('demo.startPos')}" decoding="async">
+      <img class="demo__img demo__img--b" src="${esc(b)}" alt="${esc(alt)}: ${t('demo.endPos')}" decoding="async">
+      <span class="demo__tag" aria-hidden="true">${t('demo.start')}</span>
+      <button class="demo__pause" type="button" aria-label="${t('demo.pause')}" data-demo-pause>❚❚</button>
     </div>`;
 }
 
@@ -44,13 +64,13 @@ export function startDemos(root) {
     const tick = () => {
       if (paused || !document.contains(el)) return;
       const end = el.classList.toggle('demo--end');
-      if (tag) tag.textContent = end ? 'End' : 'Start';
+      if (tag) tag.textContent = end ? t('demo.end') : t('demo.start');
     };
     demoTimers.push(setInterval(tick, 1200));
     btn?.addEventListener('click', () => {
       paused = !paused;
       btn.textContent = paused ? '▶' : '❚❚';
-      btn.setAttribute('aria-label', paused ? 'Play the demo' : 'Pause the demo');
+      btn.setAttribute('aria-label', paused ? t('demo.play') : t('demo.pause'));
     });
   });
 }
@@ -59,10 +79,10 @@ export function stepsHTML(card, title) {
   const n = card.steps.length;
   return `
     <section class="card steps">
-      <h3>${esc(title)} <span class="muted">· ${n} steps</span></h3>
+      <h3>${esc(title)} <span class="muted">· ${t('steps.count', { n })}</span></h3>
       <ol>${card.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-      <p class="feel feel--yes"><b>✓ You should feel it in:</b> ${esc(card.feel)}</p>
-      <p class="feel feel--no"><b>✗ Not in:</b> ${esc(card.notIn)}</p>
+      <p class="feel feel--yes"><b>${t('steps.feel')}</b> ${esc(card.feel)}</p>
+      <p class="feel feel--no"><b>${t('steps.not')}</b> ${esc(card.notIn)}</p>
     </section>`;
 }
 
@@ -70,9 +90,9 @@ export function moreDetailHTML(dbEntry) {
   if (!dbEntry?.instructions?.length) return '';
   return `
     <details class="more">
-      <summary>More detail</summary>
-      <ol>${dbEntry.instructions.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-      <p class="muted small">From free-exercise-db.</p>
+      <summary>${t('more.title')}</summary>
+      <ol lang="en">${dbEntry.instructions.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+      <p class="muted small">${t('more.source')}</p>
     </details>`;
 }
 

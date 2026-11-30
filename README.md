@@ -49,8 +49,10 @@ Change files, bump `VERSION` in `sw.js`, push. The phone picks up the new versio
 | `js/session.js` | guided workout, rest timer, progression |
 | `js/progress.js` | calendar, weekly streak, strength chart, badges |
 | `js/store.js` | localStorage, units, backup |
-| `js/ui.js` | shared helpers (photo demo, step card, toast, chime) |
-| `data/cards.json` | our own step cards, stretches, warm-up, refuel, plans |
+| `js/ui.js` | shared helpers (photo demo, step card, toast, chime, language overlay) |
+| `js/i18n.js` | all app text in 繁體中文 and English |
+| `data/cards.json` | our own step cards, stretches, warm-up, refuel, plans (English) |
+| `data/cards.zh.json` | the same content in Traditional Chinese |
 | `data/exercises.json`, `data/images/` | generated from free-exercise-db |
 | `tools/build-preview.mjs` | makes `.preview/` for viewing as a Claude artifact (not needed for the real app) |
 

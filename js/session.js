@@ -2,6 +2,7 @@
 import { state, save, today, fmtWeight, toDisplay, fromDisplay, fmtDelta } from './store.js';
 import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, unlockAudio, chime, keepAwake, toast } from './ui.js';
 import { computeBadges } from './progress.js';
+import { t, quote } from './i18n.js';
 
 const SETS = 3;
 const REPS = 10;
@@ -19,12 +20,12 @@ export function stepDown(card, v) {
   const min = card.kind === 'weight' ? 0 : 1;
   return Math.max(min, v - (STEP[card.step] ?? 2.5));
 }
-export const stepWord = (card) => ({ dumbbell: 'next pair up', machine: 'next pin', cable: 'next pin', barbell: '+2.5 kg', bodyweight: '+2 reps', time: '+5 seconds' }[card.step]);
+export const stepWord = (card) => t(`step.${card.step}`);
 
 export function fmtValue(card, v) {
   if (card.kind === 'weight') return fmtWeight(v);
-  if (card.kind === 'time') return `${v} s`;
-  return `${v} reps`;
+  if (card.kind === 'time') return t('val.time', { v });
+  return t('val.reps', { v });
 }
 
 export function suggestion(id) {
@@ -40,12 +41,14 @@ export function suggestion(id) {
 export function coachLine(id) {
   const card = data.cards.exercises[id];
   const s = suggestion(id);
-  const what = card.kind === 'time' ? `${SETS} holds of ${s.value} seconds` :
-    card.kind === 'reps' ? `${SETS} sets of ${s.value} reps` : `${SETS} sets of ${REPS}`;
-  if (s.first) return card.kind === 'weight' ? `${what}. Start light: ${fmtWeight(s.value)}.` : `${what}. Go slow and steady.`;
-  if (s.lighter) return `${what}. The last two felt hard, so go one step lighter today${card.kind === 'weight' ? `: ${fmtWeight(s.value)}` : ''}.`;
-  if (card.kind === 'weight') return s.up ? `${what} at ${fmtWeight(s.value)}. That's up from last time. You've got this!` : `${what} at ${fmtWeight(s.value)}, same as last time.`;
-  return s.up ? `${what}. That's up from last time!` : `${what}, same as last time.`;
+  const what = card.kind === 'time' ? t('coach.time', { sets: SETS, v: s.value }) :
+    card.kind === 'reps' ? t('coach.reps', { sets: SETS, v: s.value }) : t('coach.weight', { sets: SETS, reps: REPS });
+  const w = fmtWeight(s.value);
+  const weighted = card.kind === 'weight';
+  if (s.first) return weighted ? t('coach.firstW', { what, w }) : t('coach.first', { what });
+  if (s.lighter) return weighted ? t('coach.lighterW', { what, w }) : t('coach.lighter', { what });
+  if (weighted) return s.up ? t('coach.upW', { what, w }) : t('coach.sameW', { what, w });
+  return s.up ? t('coach.up', { what }) : t('coach.same', { what });
 }
 
 // ---------- building a workout ----------
@@ -54,7 +57,7 @@ export function planForToday() {
   const rot = data.cards.rotation[days] || data.cards.rotation['3'];
   const key = rot[state.sessions.length % rot.length];
   const plan = data.cards.plans[key];
-  return { label: plan.label, ids: plan.exercises.slice() };
+  return { plan: key, label: plan.label, ids: plan.exercises.slice() };
 }
 
 export function buildFromRegions(regionIds, first = null) {
@@ -71,15 +74,31 @@ export function buildFromRegions(regionIds, first = null) {
   }
   // Fewer than 4? Top up from the full-body plan so the session is worth the trip.
   for (const x of data.cards.plans.full.exercises) { if (ids.length >= 4) break; if (!ids.includes(x)) ids.push(x); }
-  const label = regions.length === 1 ? regions[0].label : regions.map((r) => r.label.replace(/ 🍑/, '')).join(' + ');
-  return { label, ids };
+  const regionIds2 = regions.map((r) => r.id);
+  return { regionIds: regionIds2, label: regionsLabel(regionIds2), ids };
 }
 
-export function startSession({ label, ids }) {
+function regionsLabel(ids) {
+  const rs = ids.map((id) => data.cards.regions.find((r) => r.id === id)).filter(Boolean);
+  return rs.length === 1 ? rs[0].label : rs.map((r) => r.label.replace(/ 🍑/, '')).join(' + ');
+}
+
+// A workout's name in the current language (stored as a plan key or region ids; old records keep their text).
+export function sessionLabel(x) {
+  if (x?.plan && data.cards.plans[x.plan]) return data.cards.plans[x.plan].label;
+  if (Array.isArray(x?.regionIds) && x.regionIds.length) return regionsLabel(x.regionIds);
+  return x?.label || '';
+}
+
+export function refuelText(v) {
+  return typeof v === 'number' ? (data.cards.refuel.options[v] ?? '') : (v || '');
+}
+
+export function startSession({ label, ids, plan = null, regionIds = null }) {
   state.active = {
     id: `s${Date.now()}`,
     startedAt: new Date().toISOString(),
-    label,
+    label, plan, regionIds,
     stage: 'warmup',
     warm: {},
     idx: 0,
@@ -124,34 +143,34 @@ export function renderSession(root, go) {
 
 function progressDots(a) {
   const stages = ['warmup', 'exercise', 'stretch', 'refuel', 'summary'];
-  const names = ['Warm up', 'Workout', 'Stretch', 'Refuel', 'Done'];
+  const names = ['warmup', 'exercise', 'stretch', 'refuel', 'done'].map((k) => t(`flow.${k}`));
   const cur = stages.indexOf(a.stage);
-  return `<ol class="flow" aria-label="Workout steps">${names.map((n, i) =>
+  return `<ol class="flow" aria-label="${t('flow.label')}">${names.map((n, i) =>
     `<li class="${i < cur ? 'is-done' : ''} ${i === cur ? 'is-now' : ''}" ${i === cur ? 'aria-current="step"' : ''}>${n}</li>`).join('')}</ol>`;
 }
 
 function header(a, title, sub = '') {
-  const end = a.stage === 'summary' ? '' : `<button class="btn-text" data-act="end">End</button>`;
+  const end = a.stage === 'summary' ? '' : `<button class="btn-text" data-act="end">${t('ses.end')}</button>`;
   return `
     <header class="topbar">
-      <div><p class="eyebrow">${esc(a.label)}</p><h1>${title}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div>
+      <div><p class="eyebrow">${esc(sessionLabel(a))}</p><h1>${title}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div>
       ${end}
     </header>
     ${progressDots(a)}
     ${a.confirmEnd ? `
-      <section class="card confirm" role="alertdialog" aria-label="End workout">
-        <p><b>End this workout?</b></p>
-        <p class="muted">You can finish now and keep the sets you've done, or throw it away.</p>
-        <div class="row"><button class="btn btn--primary" data-act="finish-now">Finish now</button>
-        <button class="btn" data-act="keep-going">Keep going</button></div>
-        <button class="btn-text danger" data-act="discard">Throw this workout away</button>
+      <section class="card confirm" role="alertdialog" aria-label="${t('ses.endQ')}">
+        <p><b>${t('ses.endQ')}</b></p>
+        <p class="muted">${t('ses.endSub')}</p>
+        <div class="row"><button class="btn btn--primary" data-act="finish-now">${t('ses.finishNow')}</button>
+        <button class="btn" data-act="keep-going">${t('ses.keepGoing')}</button></div>
+        <button class="btn-text danger" data-act="discard">${t('ses.discard')}</button>
       </section>` : ''}`;
 }
 
 function warmupView(a) {
   const first = exName(a.items[0]?.id);
   const items = data.cards.warmup.map((w) => {
-    const text = w.id === 'practice' ? `1 light practice set: ${first}` : w.text;
+    const text = w.id === 'practice' ? t('warm.practice', { name: first }) : w.text;
     return `
       <label class="check" for="w-${w.id}">
         <input type="checkbox" id="w-${w.id}" data-warm="${w.id}" ${a.warm[w.id] ? 'checked' : ''}>
@@ -161,10 +180,10 @@ function warmupView(a) {
   }).join('');
   const list = a.items.map((it) => `<li>${esc(exName(it.id))}</li>`).join('');
   return `
-    ${header(a, 'Warm up', 'About 5 minutes. Tick them off as you go.')}
+    ${header(a, t('warm.title'), t('warm.sub'))}
     <section class="stack">${items}</section>
-    <section class="card"><h3>Today's exercises</h3><ol class="plain-list">${list}</ol></section>
-    <button class="btn btn--primary btn--big" data-act="to-exercise">I'm warm. Let's go!</button>`;
+    <section class="card"><h3>${t('warm.today')}</h3><ol class="plain-list">${list}</ol></section>
+    <button class="btn btn--primary btn--big" data-act="to-exercise">${t('warm.go')}</button>`;
 }
 
 function restHTML(a) {
@@ -172,10 +191,10 @@ function restHTML(a) {
   const card = data.cards.exercises[a.items[a.idx].id];
   return `
     <section class="card rest" aria-live="polite">
-      <p class="eyebrow">Rest</p>
+      <p class="eyebrow">${t('rest.title')}</p>
       <p class="rest__time" id="rest-time">0:00</p>
-      <p class="rest__cue" id="rest-cue">“${esc(card.cues[0])}”</p>
-      <div class="row"><button class="btn" data-act="rest-add">+15 s</button><button class="btn" data-act="rest-skip">Skip rest</button></div>
+      <p class="rest__cue" id="rest-cue">${quote(esc(card.cues[0]))}</p>
+      <div class="row"><button class="btn" data-act="rest-add">${t('rest.add')}</button><button class="btn" data-act="rest-skip">${t('rest.skip')}</button></div>
     </section>`;
 }
 
@@ -196,33 +215,33 @@ function exerciseView(a) {
   } else if (done >= SETS) {
     tracker = `
       <section class="card rate">
-        <h3>How did that feel?</h3>
+        <h3>${t('rate.q')}</h3>
         <div class="rate__row">
-          <button class="btn rate__btn" data-rate="easy">😌<br>Easy</button>
-          <button class="btn rate__btn" data-rate="right">🙂<br>Just right</button>
-          <button class="btn rate__btn" data-rate="hard">😮‍💨<br>Hard</button>
+          <button class="btn rate__btn" data-rate="easy">😌<br>${t('rate.easy')}</button>
+          <button class="btn rate__btn" data-rate="right">🙂<br>${t('rate.right')}</button>
+          <button class="btn rate__btn" data-rate="hard">😮‍💨<br>${t('rate.hard')}</button>
         </div>
-        <p class="muted small">Easy means you could have done 3+ more reps. This sets your weight for next time.</p>
+        <p class="muted small">${t('rate.help')}</p>
       </section>`;
   } else {
     const wField = card.kind === 'weight' ? `
-      <label class="field"><span>Weight (${esc(state.profile.units)})</span>
+      <label class="field"><span>${t('set.weight', { u: esc(state.profile.units) })}</span>
         <input id="in-w" type="number" inputmode="decimal" step="0.5" min="0" value="${toDisplay(wVal)}" data-kg="${wVal}"></label>` : '';
-    const rLabel = card.kind === 'time' ? 'Seconds' : 'Reps';
+    const rLabel = card.kind === 'time' ? t('unit.seconds') : t('unit.repsLabel');
     const rField = `<label class="field"><span>${rLabel}</span>
         <input id="in-r" type="number" inputmode="numeric" step="1" min="1" value="${rVal}"></label>`;
     tracker = `
       <section class="card tracker" id="tracker">
-        <div class="tracker__head"><h3>Set ${done + 1} of ${SETS}</h3><div class="marks" aria-label="${done} of ${SETS} sets done">${marks}</div></div>
+        <div class="tracker__head"><h3>${t('set.title', { n: done + 1, of: SETS })}</h3><div class="marks" aria-label="${t('set.marks', { n: done, of: SETS })}">${marks}</div></div>
         <div class="fields">${wField}${rField}</div>
-        ${a.rest ? '' : `<button class="btn btn--primary btn--big" data-act="set-done">Done with this set</button>`}
+        ${a.rest ? '' : `<button class="btn btn--primary btn--big" data-act="set-done">${t('set.done')}</button>`}
       </section>`;
   }
 
   const rest = restHTML(a);
 
   return `
-    ${header(a, esc(card.name), `Exercise ${a.idx + 1} of ${a.items.length}`)}
+    ${header(a, esc(card.name), t('ses.exOf', { n: a.idx + 1, of: a.items.length }))}
     ${rest}
     ${demoHTML(db?.images, card.name)}
     <p class="coach"><span aria-hidden="true">🍑</span> ${esc(coachLine(it.id))}</p>
@@ -230,7 +249,7 @@ function exerciseView(a) {
     ${stepsHTML(card, card.name)}
     <p class="hint">${esc(card.startHint)}</p>
     ${moreDetailHTML(db)}
-    <button class="btn-text" data-act="skip-ex">Skip this exercise</button>`;
+    <button class="btn-text" data-act="skip-ex">${t('ses.skipEx')}</button>`;
 }
 
 function stretchList(a) {
@@ -252,55 +271,55 @@ function stretchView(a) {
     return `
       <article class="stretch ${on ? 'is-done' : ''}">
         ${demoHTML(db?.images, c.name, c.art)}
-        <p class="coach"><span aria-hidden="true">⏱</span> ${esc(c.hold)}. No bouncing.</p>
+        <p class="coach"><span aria-hidden="true">⏱</span> ${esc(t('str.hold', { h: c.hold }))}</p>
         ${stepsHTML(c, c.name)}
-        <button class="btn ${on ? '' : 'btn--soft'}" data-stretch="${id}">${on ? '✓ Done' : 'Mark as done'}</button>
+        <button class="btn ${on ? '' : 'btn--soft'}" data-stretch="${id}">${on ? t('str.done') : t('str.mark')}</button>
       </article>`;
-  }).join('') || `<p class="card">No stretches needed. Nice and easy!</p>`;
+  }).join('') || `<p class="card">${t('str.none')}</p>`;
   return `
-    ${header(a, 'Stretch', 'About 5 minutes. Hold each one 20–30 seconds.')}
+    ${header(a, t('str.title'), t('str.sub'))}
     ${restHTML(a)}
     <section class="stack">${cards}</section>
-    <button class="btn btn--primary btn--big" data-act="to-refuel">Next: refuel</button>`;
+    <button class="btn btn--primary btn--big" data-act="to-refuel">${t('str.next')}</button>`;
 }
 
 function refuelView(a) {
   const r = data.cards.refuel;
   return `
-    ${header(a, 'Refuel', esc(r.hint))}
+    ${header(a, t('ref.title'), esc(r.hint))}
     <section class="card">
       <h3>${esc(r.title)}</h3>
-      <div class="chips">${r.options.map((o) => `<button class="chip ${a.refuel === o ? 'chip--on' : ''}" aria-pressed="${a.refuel === o}" data-refuel="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+      <div class="chips">${r.options.map((o, i) => `<button class="chip ${a.refuel === i ? 'chip--on' : ''}" aria-pressed="${a.refuel === i}" data-refuel="${i}">${esc(o)}</button>`).join('')}</div>
     </section>
-    <button class="btn btn--primary btn--big" data-act="to-summary">See my summary</button>`;
+    <button class="btn btn--primary btn--big" data-act="to-summary">${t('ref.summary')}</button>`;
 }
 
 function summaryView(a) {
   const rec = state.sessions.find((s) => s.id === a.id);
-  if (!rec) return '<p>Saved.</p>';
+  if (!rec) return `<p>${t('sum.saved')}</p>`;
   const sets = rec.items.reduce((n, it) => n + it.sets.length, 0);
   const mins = Math.max(1, Math.round((new Date(rec.endedAt) - new Date(rec.startedAt)) / 60000));
   const wins = [];
   for (const it of rec.items) {
     const card = data.cards.exercises[it.id];
     if (it.prevUsed != null && it.used > it.prevUsed + 0.01) {
-      const d = card.kind === 'weight' ? `+${fmtDelta(it.used - it.prevUsed)}` : `+${it.used - it.prevUsed} ${card.kind === 'time' ? 's' : 'reps'}`;
-      wins.push(`${d} on ${card.name.toLowerCase()}! 🎉`);
+      const d = card.kind === 'weight' ? `+${fmtDelta(it.used - it.prevUsed)}` : `+${it.used - it.prevUsed} ${card.kind === 'time' ? t('unit.s') : t('unit.reps')}`;
+      wins.push(t('sum.up', { d, name: card.name.toLowerCase() }));
     }
-    if (it.rating === 'easy') wins.push(`Next time: ${fmtValue(card, it.next)} on ${card.name.toLowerCase()} (${stepWord(card)}).`);
+    if (it.rating === 'easy') wins.push(t('sum.nextTime', { v: fmtValue(card, it.next), name: card.name.toLowerCase(), step: stepWord(card) }));
   }
   const badges = (a.newBadges || []).map((b) => `<li class="badge badge--on"><span>${b.icon}</span>${esc(b.name)}</li>`).join('');
   return `
-    ${header(a, 'Workout done! 🎉', 'You showed up. That is the hardest part.')}
+    ${header(a, t('sum.title'), t('sum.sub'))}
     <section class="stats">
-      <div class="stat"><b>${rec.items.length}</b><span>exercises</span></div>
-      <div class="stat"><b>${sets}</b><span>sets</span></div>
-      <div class="stat"><b>${mins}</b><span>minute${mins === 1 ? '' : 's'}</span></div>
+      <div class="stat"><b>${rec.items.length}</b><span>${t('sum.exercises')}</span></div>
+      <div class="stat"><b>${sets}</b><span>${t('sum.sets')}</span></div>
+      <div class="stat"><b>${mins}</b><span>${t('sum.minutes', { n: mins })}</span></div>
     </section>
-    ${wins.length ? `<section class="card"><h3>Wins</h3><ul class="plain-list">${wins.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></section>` : ''}
-    ${badges ? `<section class="card"><h3>New badge!</h3><ul class="badges">${badges}</ul></section>` : ''}
-    ${rec.refuel ? `<p class="muted">Refuel: ${esc(rec.refuel)} 😋</p>` : ''}
-    <button class="btn btn--primary btn--big" data-act="close">Back to home</button>`;
+    ${wins.length ? `<section class="card"><h3>${t('sum.wins')}</h3><ul class="plain-list">${wins.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></section>` : ''}
+    ${badges ? `<section class="card"><h3>${t('sum.badge')}</h3><ul class="badges">${badges}</ul></section>` : ''}
+    ${refuelText(rec.refuel) ? `<p class="muted">${esc(t('sum.refuel', { v: refuelText(rec.refuel) }))}</p>` : ''}
+    <button class="btn btn--primary btn--big" data-act="close">${t('sum.home')}</button>`;
 }
 
 // ---------- actions ----------
@@ -308,7 +327,7 @@ function wire(root, a, go) {
   const rerender = () => { save(); renderSession(root, go); };
   root.querySelectorAll('[data-warm]').forEach((el) => el.addEventListener('change', () => { a.warm[el.dataset.warm] = el.checked; save(); }));
   root.querySelectorAll('[data-stretch]').forEach((el) => el.addEventListener('click', () => { const k = el.dataset.stretch; a.stretchDone[k] = !a.stretchDone[k]; rerender(); }));
-  root.querySelectorAll('[data-refuel]').forEach((el) => el.addEventListener('click', () => { a.refuel = a.refuel === el.dataset.refuel ? null : el.dataset.refuel; rerender(); }));
+  root.querySelectorAll('[data-refuel]').forEach((el) => el.addEventListener('click', () => { const i = Number(el.dataset.refuel); a.refuel = a.refuel === i ? null : i; rerender(); }));
   root.querySelectorAll('[data-rate]').forEach((el) => el.addEventListener('click', () => { rate(a, el.dataset.rate); rerender(); window.scrollTo(0, 0); }));
 
   root.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', () => {
@@ -316,7 +335,7 @@ function wire(root, a, go) {
     unlockAudio();
     if (act === 'end') { a.confirmEnd = true; rerender(); window.scrollTo(0, 0); }
     if (act === 'keep-going') { a.confirmEnd = false; rerender(); }
-    if (act === 'discard') { state.active = null; save(); keepAwake(false); toast('Workout thrown away.'); go('home'); }
+    if (act === 'discard') { state.active = null; save(); keepAwake(false); toast(t('ses.discarded')); go('home'); }
     if (act === 'finish-now') {
       a.confirmEnd = false; a.rest = null;
       if (a.items.some((it) => it.sets.length)) { a.stage = 'stretch'; } else { state.active = null; save(); keepAwake(false); go('home'); return; }
@@ -367,9 +386,9 @@ function rate(a, rating) {
   const hard = rating === 'hard' ? prevHard + 1 : 0;
   // Staged on the workout; saved to her history only when the workout is finished (see finish()).
   Object.assign(it, { rating, used, next, prevUsed, hard, staged: true });
-  if (rating === 'easy') toast(`Next time: ${fmtValue(card, next)} 🎉`);
-  else if (hard >= 2) toast('Two hard ones in a row. Next time we go a bit lighter.');
-  else toast(rating === 'hard' ? 'Well done for pushing through!' : 'Nice work!');
+  if (rating === 'easy') toast(t('toast.next', { v: fmtValue(card, next) }));
+  else if (hard >= 2) toast(t('toast.twoHard'));
+  else toast(rating === 'hard' ? t('toast.hard') : t('toast.nice'));
   nextExercise(a);   // the rest that started after the last set keeps running into the next exercise
 }
 
@@ -387,7 +406,7 @@ function finish(a) {
   }));
   const rec = {
     id: a.id, date: today(new Date(a.startedAt)), startedAt: a.startedAt, endedAt: new Date().toISOString(),
-    label: a.label, goal: state.profile.days || 3, regions: [...new Set(items.map((it) => regionOf(it.id)?.id).filter(Boolean))],
+    label: sessionLabel(a), plan: a.plan || null, regionIds: a.regionIds || null, goal: state.profile.days || 3, regions: [...new Set(items.map((it) => regionOf(it.id)?.id).filter(Boolean))],
     items, refuel: a.refuel,
   };
   if (items.length && !state.sessions.some((s) => s.id === rec.id)) {
@@ -421,7 +440,7 @@ function runRest(root, a, go) {
     if (timeEl) timeEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
     if (left <= 0) {
       clearInterval(restTimer); clearInterval(cueTimer);
-      a.rest = null; save(); chime(); toast(a.stage === 'stretch' ? 'Rest over. Time to stretch!' : 'Rest over. Next set!');
+      a.rest = null; save(); chime(); toast(a.stage === 'stretch' ? t('rest.overStretch') : t('rest.overSet'));
       renderSession(root, go);
       return true;
     }
@@ -431,7 +450,7 @@ function runRest(root, a, go) {
   restTimer = setInterval(tick, 250);
   cueTimer = setInterval(() => {
     cue = (cue + 1) % card.cues.length;
-    if (cueEl) cueEl.textContent = `“${card.cues[cue]}”`;
+    if (cueEl) cueEl.textContent = quote(card.cues[cue]);
   }, 8000);
 }
 
