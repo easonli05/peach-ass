@@ -1,55 +1,159 @@
 {
   "regions": [
-    { "id": "shoulders", "label": "Shoulders", "side": "front", "muscles": ["shoulders"], "exercises": ["Seated_Dumbbell_Press", "Side_Lateral_Raise"], "stretch": "cross-body-shoulder" },
-    { "id": "chest", "label": "Chest", "side": "front", "muscles": ["chest"], "exercises": ["Leverage_Chest_Press", "Incline_Push-Up"], "stretch": "doorway-chest" },
-    { "id": "arms", "label": "Arms", "side": "front", "muscles": ["biceps", "triceps", "forearms"], "exercises": ["Dumbbell_Bicep_Curl", "Triceps_Pushdown_-_Rope_Attachment"], "stretch": "triceps-overhead" },
-    { "id": "core", "label": "Core", "side": "front", "muscles": ["abdominals"], "exercises": ["Dead_Bug", "Plank"], "stretch": "childs-pose" },
-    { "id": "quads", "label": "Front of legs", "side": "front", "muscles": ["quadriceps"], "exercises": ["Leg_Press", "Goblet_Squat", "Leg_Extensions"], "stretch": "standing-quad" },
-    { "id": "inner-thighs", "label": "Inner thighs", "side": "front", "muscles": ["adductors"], "exercises": ["Thigh_Adductor"], "stretch": "butterfly" },
-    { "id": "upper-back", "label": "Upper back", "side": "back", "muscles": ["lats", "middle back", "traps"], "exercises": ["Wide-Grip_Lat_Pulldown", "Seated_Cable_Rows"], "stretch": "bench-lat" },
-    { "id": "lower-back", "label": "Lower back", "side": "back", "muscles": ["lower back"], "exercises": ["Hyperextensions_Back_Extensions"], "stretch": "childs-pose" },
-    { "id": "glutes", "label": "Glutes 🍑", "side": "back", "muscles": ["glutes", "abductors"], "exercises": ["Barbell_Hip_Thrust", "One-Legged_Cable_Kickback", "Butt_Lift_Bridge", "Thigh_Abductor"], "stretch": "figure-4" },
-    { "id": "hamstrings", "label": "Back of legs", "side": "back", "muscles": ["hamstrings"], "exercises": ["Seated_Leg_Curl", "Stiff-Legged_Dumbbell_Deadlift"], "stretch": "seated-hamstring" },
-    { "id": "calves", "label": "Calves", "side": "back", "muscles": ["calves"], "exercises": ["Standing_Calf_Raises"], "stretch": "wall-calf" }
+    {
+      "id": "shoulders",
+      "label": "Shoulders",
+      "side": "front",
+      "muscles": [
+        "shoulders"
+      ],
+      "exercises": [
+        "Leverage_Shoulder_Press",
+        "Reverse_Machine_Flyes"
+      ],
+      "stretch": "cross-body-shoulder"
+    },
+    {
+      "id": "chest",
+      "label": "Chest",
+      "side": "front",
+      "muscles": [
+        "chest"
+      ],
+      "exercises": [
+        "Leverage_Chest_Press",
+        "Butterfly"
+      ],
+      "stretch": "doorway-chest"
+    },
+    {
+      "id": "arms",
+      "label": "Arms",
+      "side": "front",
+      "muscles": [
+        "biceps",
+        "triceps",
+        "forearms"
+      ],
+      "exercises": [
+        "Machine_Bicep_Curl",
+        "Triceps_Pushdown_-_Rope_Attachment"
+      ],
+      "stretch": "triceps-overhead"
+    },
+    {
+      "id": "core",
+      "label": "Core",
+      "side": "front",
+      "muscles": [
+        "abdominals"
+      ],
+      "exercises": [
+        "Dead_Bug",
+        "Plank"
+      ],
+      "stretch": "childs-pose"
+    },
+    {
+      "id": "quads",
+      "label": "Front of legs",
+      "side": "front",
+      "muscles": [
+        "quadriceps"
+      ],
+      "exercises": [
+        "Leg_Press",
+        "Leg_Extensions"
+      ],
+      "stretch": "standing-quad"
+    },
+    {
+      "id": "inner-thighs",
+      "label": "Inner thighs",
+      "side": "front",
+      "muscles": [
+        "adductors"
+      ],
+      "exercises": [
+        "Thigh_Adductor"
+      ],
+      "stretch": "butterfly"
+    },
+    {
+      "id": "upper-back",
+      "label": "Upper back",
+      "side": "back",
+      "muscles": [
+        "lats",
+        "middle back",
+        "traps"
+      ],
+      "exercises": [
+        "Wide-Grip_Lat_Pulldown",
+        "Seated_Cable_Rows"
+      ],
+      "stretch": "bench-lat"
+    },
+    {
+      "id": "lower-back",
+      "label": "Lower back",
+      "side": "back",
+      "muscles": [
+        "lower back"
+      ],
+      "exercises": [
+        "Hyperextensions_Back_Extensions"
+      ],
+      "stretch": "childs-pose"
+    },
+    {
+      "id": "glutes",
+      "label": "Glutes 🍑",
+      "side": "back",
+      "muscles": [
+        "glutes",
+        "abductors"
+      ],
+      "exercises": [
+        "Butt_Lift_Bridge",
+        "Thigh_Abductor",
+        "One-Legged_Cable_Kickback"
+      ],
+      "stretch": "figure-4"
+    },
+    {
+      "id": "hamstrings",
+      "label": "Back of legs",
+      "side": "back",
+      "muscles": [
+        "hamstrings"
+      ],
+      "exercises": [
+        "Seated_Leg_Curl",
+        "Lying_Leg_Curls"
+      ],
+      "stretch": "seated-hamstring"
+    },
+    {
+      "id": "calves",
+      "label": "Calves",
+      "side": "back",
+      "muscles": [
+        "calves"
+      ],
+      "exercises": [
+        "Seated_Calf_Raise"
+      ],
+      "stretch": "wall-calf"
+    }
   ],
-
   "exercises": {
-    "Seated_Dumbbell_Press": {
-      "name": "Seated dumbbell shoulder press",
-      "chip": "Dumbbells",
-      "kind": "weight", "step": "dumbbell", "start": 4,
-      "startHint": "Start with 4 kg dumbbells (one in each hand).",
-      "steps": [
-        "Set a bench so the back is straight up, then sit with your back flat against it.",
-        "Hold a dumbbell in each hand at shoulder height, palms facing forward.",
-        "Push both dumbbells straight up until your arms are almost straight.",
-        "Lower them slowly back to your shoulders."
-      ],
-      "feel": "the top of your shoulders",
-      "notIn": "your lower back or neck",
-      "cues": ["Back flat on the bench", "Ribs down, don't arch", "Slow on the way down"],
-      "youtube": ""
-    },
-    "Side_Lateral_Raise": {
-      "name": "Dumbbell lateral raise",
-      "chip": "Dumbbells",
-      "kind": "weight", "step": "dumbbell", "start": 2,
-      "startHint": "Start very light: 2 kg dumbbells. This one is harder than it looks.",
-      "steps": [
-        "Stand tall with a light dumbbell in each hand by your sides.",
-        "Bend your elbows just a little and keep them like that.",
-        "Lift your arms out to the sides until your hands reach shoulder height.",
-        "Lower them slowly, taking about 2 seconds."
-      ],
-      "feel": "the sides of your shoulders",
-      "notIn": "your neck or the top of your traps",
-      "cues": ["Shoulders down, away from ears", "Lead with your elbows", "No swinging"],
-      "youtube": ""
-    },
     "Leverage_Chest_Press": {
       "name": "Machine chest press",
       "chip": "Machine",
-      "kind": "weight", "step": "machine", "start": 10,
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
       "startHint": "Start on the lightest pin or two.",
       "steps": [
         "Set the seat so the handles line up with the middle of your chest.",
@@ -59,45 +163,19 @@
       ],
       "feel": "your chest and the back of your arms",
       "notIn": "the front of your shoulders",
-      "cues": ["Shoulders back on the pad", "Don't lock your elbows", "Slow return"],
-      "youtube": ""
-    },
-    "Incline_Push-Up": {
-      "name": "Incline push-up (hands on bench)",
-      "chip": "Bench",
-      "kind": "reps", "step": "bodyweight", "start": 8,
-      "startHint": "No weight needed. A higher bench makes it easier.",
-      "steps": [
-        "Put your hands on the edge of a bench, a little wider than your shoulders.",
-        "Walk your feet back until your body is one straight line from head to heels.",
-        "Bend your elbows and lower your chest towards the bench.",
-        "Push the bench away to come back up."
+      "cues": [
+        "Shoulders back on the pad",
+        "Don't lock your elbows",
+        "Slow return"
       ],
-      "feel": "your chest and the back of your arms",
-      "notIn": "your lower back",
-      "cues": ["Body straight like a plank", "Squeeze your bum", "Elbows angled back, not out wide"],
-      "youtube": ""
-    },
-    "Dumbbell_Bicep_Curl": {
-      "name": "Dumbbell bicep curl",
-      "chip": "Dumbbells",
-      "kind": "weight", "step": "dumbbell", "start": 4,
-      "startHint": "Start with 4 kg dumbbells.",
-      "steps": [
-        "Stand tall with a dumbbell in each hand, palms facing forward.",
-        "Keep your elbows tucked in at your sides.",
-        "Bend your elbows and bring the dumbbells up towards your shoulders.",
-        "Lower them slowly until your arms are straight again."
-      ],
-      "feel": "the front of your upper arms",
-      "notIn": "your back or shoulders",
-      "cues": ["Elbows glued to your sides", "No swinging", "Slow on the way down"],
       "youtube": ""
     },
     "Triceps_Pushdown_-_Rope_Attachment": {
       "name": "Cable triceps pushdown (rope)",
       "chip": "Cable",
-      "kind": "weight", "step": "cable", "start": 5,
+      "kind": "weight",
+      "step": "cable",
+      "start": 5,
       "startHint": "Start on the lightest pin.",
       "steps": [
         "Clip the rope to the top of the cable machine.",
@@ -107,13 +185,19 @@
       ],
       "feel": "the back of your upper arms",
       "notIn": "your shoulders or wrists",
-      "cues": ["Elbows stay still", "Spread the rope at the bottom", "Stand tall"],
+      "cues": [
+        "Elbows stay still",
+        "Spread the rope at the bottom",
+        "Stand tall"
+      ],
       "youtube": ""
     },
     "Dead_Bug": {
       "name": "Dead bug",
       "chip": "Mat",
-      "kind": "reps", "step": "bodyweight", "start": 8,
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 8,
       "startHint": "No weight. Count each side as one rep.",
       "steps": [
         "Lie on your back with your arms pointing straight up to the ceiling.",
@@ -123,13 +207,19 @@
       ],
       "feel": "your tummy",
       "notIn": "your lower back",
-      "cues": ["Lower back stays on the mat", "Breathe out as you stretch", "Slow and controlled"],
+      "cues": [
+        "Lower back stays on the mat",
+        "Breathe out as you stretch",
+        "Slow and controlled"
+      ],
       "youtube": ""
     },
     "Plank": {
       "name": "Plank",
       "chip": "Mat",
-      "kind": "time", "step": "time", "start": 20,
+      "kind": "time",
+      "step": "time",
+      "start": 20,
       "startHint": "Start with 20 seconds. Knees down is fine too.",
       "steps": [
         "Lie face down, then rest on your forearms with elbows under your shoulders.",
@@ -139,13 +229,19 @@
       ],
       "feel": "your tummy",
       "notIn": "your lower back",
-      "cues": ["Hips level, not too high", "Squeeze your bum", "Keep breathing"],
+      "cues": [
+        "Hips level, not too high",
+        "Squeeze your bum",
+        "Keep breathing"
+      ],
       "youtube": ""
     },
     "Leg_Press": {
       "name": "Leg press",
       "chip": "Machine",
-      "kind": "weight", "step": "machine", "start": 20,
+      "kind": "weight",
+      "step": "machine",
+      "start": 20,
       "startHint": "Start with no extra plates, or the lightest setting.",
       "steps": [
         "Sit in the machine with your back and bum flat on the seat.",
@@ -155,29 +251,19 @@
       ],
       "feel": "the front of your thighs and your bum",
       "notIn": "your knees or lower back",
-      "cues": ["Don't lock your knees", "Knees follow your toes", "Bum stays on the seat"],
-      "youtube": ""
-    },
-    "Goblet_Squat": {
-      "name": "Goblet squat",
-      "chip": "Dumbbell",
-      "kind": "weight", "step": "dumbbell", "start": 6,
-      "startHint": "Start with one 6 kg dumbbell or kettlebell.",
-      "steps": [
-        "Hold one dumbbell upright against your chest with both hands.",
-        "Stand with feet a little wider than your hips, toes pointing slightly out.",
-        "Sit down and back like you're sitting on a low chair.",
-        "Push through your whole foot to stand back up."
+      "cues": [
+        "Don't lock your knees",
+        "Knees follow your toes",
+        "Bum stays on the seat"
       ],
-      "feel": "the front of your thighs and your bum",
-      "notIn": "your knees or lower back",
-      "cues": ["Chest up", "Knees push out", "Heels stay down"],
       "youtube": ""
     },
     "Leg_Extensions": {
       "name": "Leg extension",
       "chip": "Machine",
-      "kind": "weight", "step": "machine", "start": 10,
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
       "startHint": "Start on the lightest pin.",
       "steps": [
         "Set the back pad so your knees line up with the machine's pivot point.",
@@ -187,13 +273,19 @@
       ],
       "feel": "the front of your thighs",
       "notIn": "your knees",
-      "cues": ["Squeeze at the top", "Slow on the way down", "Bum stays on the seat"],
+      "cues": [
+        "Squeeze at the top",
+        "Slow on the way down",
+        "Bum stays on the seat"
+      ],
       "youtube": ""
     },
     "Thigh_Adductor": {
       "name": "Hip adductor machine",
       "chip": "Machine",
-      "kind": "weight", "step": "machine", "start": 15,
+      "kind": "weight",
+      "step": "machine",
+      "start": 15,
       "startHint": "Start on a light pin. Set a small stretch to begin with.",
       "steps": [
         "Sit in the machine with your back against the pad.",
@@ -203,13 +295,19 @@
       ],
       "feel": "your inner thighs",
       "notIn": "your knees or groin pulling sharply",
-      "cues": ["Sit tall", "Slow on the way out", "Squeeze for 1 second"],
+      "cues": [
+        "Sit tall",
+        "Slow on the way out",
+        "Squeeze for 1 second"
+      ],
       "youtube": ""
     },
     "Wide-Grip_Lat_Pulldown": {
       "name": "Lat pulldown",
       "chip": "Cable",
-      "kind": "weight", "step": "cable", "start": 15,
+      "kind": "weight",
+      "step": "cable",
+      "start": 15,
       "startHint": "Start on a light pin, around 15 kg.",
       "steps": [
         "Set the knee pad so your thighs fit snugly under it.",
@@ -219,13 +317,19 @@
       ],
       "feel": "the sides of your back",
       "notIn": "your arms or neck",
-      "cues": ["Chest up", "Pull your elbows down", "Shoulders away from your ears"],
+      "cues": [
+        "Chest up",
+        "Pull your elbows down",
+        "Shoulders away from your ears"
+      ],
       "youtube": ""
     },
     "Seated_Cable_Rows": {
       "name": "Seated cable row",
       "chip": "Cable",
-      "kind": "weight", "step": "cable", "start": 15,
+      "kind": "weight",
+      "step": "cable",
+      "start": 15,
       "startHint": "Start on a light pin, around 15 kg.",
       "steps": [
         "Sit on the bench and put your feet on the foot plates, knees a little bent.",
@@ -235,13 +339,19 @@
       ],
       "feel": "the middle of your back",
       "notIn": "your lower back",
-      "cues": ["Sit tall, don't rock", "Squeeze shoulder blades", "Elbows close to your body"],
+      "cues": [
+        "Sit tall, don't rock",
+        "Squeeze shoulder blades",
+        "Elbows close to your body"
+      ],
       "youtube": ""
     },
     "Hyperextensions_Back_Extensions": {
       "name": "Back extension (hyperextension bench)",
       "chip": "Bench",
-      "kind": "reps", "step": "bodyweight", "start": 10,
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 10,
       "startHint": "No weight. Arms crossed on your chest.",
       "steps": [
         "Set the pad so it sits just below your hip bones.",
@@ -251,30 +361,20 @@
       ],
       "feel": "your lower back and bum",
       "notIn": "a sharp pinch in your back",
-      "cues": ["Stop at straight", "Squeeze your bum to lift", "Slow and smooth"],
-      "youtube": ""
-    },
-    "Barbell_Hip_Thrust": {
-      "name": "Hip thrust",
-      "chip": "Barbell",
-      "kind": "weight", "step": "barbell", "start": 20,
-      "startHint": "Start with just the bar (20 kg) and a bar pad. A hip thrust machine works too.",
-      "steps": [
-        "Sit on the floor, upper back against the bench.",
-        "Feet flat, hip-width apart, knees bent.",
-        "Push through your heels and lift your hips until your body is flat like a table.",
-        "Squeeze your bum for 1 second, then lower slowly."
+      "cues": [
+        "Stop at straight",
+        "Squeeze your bum to lift",
+        "Slow and smooth"
       ],
-      "feel": "your bum",
-      "notIn": "your lower back",
-      "cues": ["Chin tucked", "Push through heels", "Squeeze at the top"],
       "youtube": ""
     },
     "One-Legged_Cable_Kickback": {
       "name": "Cable glute kickback",
       "chip": "Cable",
-      "kind": "weight", "step": "cable", "start": 5,
-      "startHint": "Start on the lightest pin. Do all reps on one leg, then switch.",
+      "kind": "weight",
+      "step": "cable",
+      "start": 5,
+      "startHint": "Start on the lightest pin. Do all reps on one leg, then switch. Hold the machine with both hands.",
       "steps": [
         "Clip an ankle strap to the lowest cable and wrap it around one ankle.",
         "Face the machine and hold the frame with both hands.",
@@ -283,13 +383,19 @@
       ],
       "feel": "your bum",
       "notIn": "your lower back",
-      "cues": ["Don't arch your back", "Squeeze your bum", "Slow on the way back"],
+      "cues": [
+        "Don't arch your back",
+        "Squeeze your bum",
+        "Slow on the way back"
+      ],
       "youtube": ""
     },
     "Butt_Lift_Bridge": {
       "name": "Glute bridge",
       "chip": "Mat",
-      "kind": "reps", "step": "bodyweight", "start": 12,
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 12,
       "startHint": "No weight. Later you can rest a dumbbell on your hips.",
       "steps": [
         "Lie on your back with knees bent and feet flat on the floor.",
@@ -299,13 +405,19 @@
       ],
       "feel": "your bum",
       "notIn": "your lower back",
-      "cues": ["Push through heels", "Squeeze at the top", "Ribs down"],
+      "cues": [
+        "Push through heels",
+        "Squeeze at the top",
+        "Ribs down"
+      ],
       "youtube": ""
     },
     "Thigh_Abductor": {
       "name": "Hip abductor machine",
       "chip": "Machine",
-      "kind": "weight", "step": "machine", "start": 15,
+      "kind": "weight",
+      "step": "machine",
+      "start": 15,
       "startHint": "Start on a light pin.",
       "steps": [
         "Sit in the machine with your back against the pad.",
@@ -315,14 +427,20 @@
       ],
       "feel": "the side of your bum",
       "notIn": "your knees",
-      "cues": ["Sit tall", "Pause when wide", "Slow on the way in"],
+      "cues": [
+        "Sit tall",
+        "Pause when wide",
+        "Slow on the way in"
+      ],
       "youtube": ""
     },
     "Seated_Leg_Curl": {
-      "name": "Seated or lying leg curl",
+      "name": "Seated leg curl",
       "chip": "Machine",
-      "kind": "weight", "step": "machine", "start": 10,
-      "startHint": "Start on the lightest pin. The lying machine works the same way.",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start on the lightest pin.",
       "steps": [
         "Set the back pad so your knees line up with the machine's pivot point.",
         "Rest the back of your ankles on the low pad and lower the thigh pad onto your legs.",
@@ -331,138 +449,437 @@
       ],
       "feel": "the back of your thighs",
       "notIn": "your knees or lower back",
-      "cues": ["Hold the handles", "Squeeze at the bottom", "Slow on the way up"],
-      "youtube": ""
-    },
-    "Stiff-Legged_Dumbbell_Deadlift": {
-      "name": "Dumbbell Romanian deadlift",
-      "chip": "Dumbbells",
-      "kind": "weight", "step": "dumbbell", "start": 6,
-      "startHint": "Start with 6 kg dumbbells.",
-      "steps": [
-        "Stand with feet hip-width apart, a dumbbell in each hand in front of your thighs.",
-        "Bend your knees a little and keep them like that.",
-        "Push your bum back and slide the dumbbells down your legs, back flat.",
-        "Stop when you feel a stretch in the back of your legs, then stand up tall."
+      "cues": [
+        "Hold the handles",
+        "Squeeze at the bottom",
+        "Slow on the way up"
       ],
-      "feel": "the back of your thighs and your bum",
-      "notIn": "your lower back",
-      "cues": ["Bum back, like closing a door with it", "Dumbbells close to your legs", "Back flat"],
       "youtube": ""
     },
-    "Standing_Calf_Raises": {
-      "name": "Standing calf raise",
+    "Leverage_Shoulder_Press": {
+      "name": "Machine shoulder press",
       "chip": "Machine",
-      "kind": "weight", "step": "machine", "start": 20,
-      "startHint": "Start light. No machine? Use a step and hold a wall.",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start on the lightest pin or two.",
       "steps": [
-        "Set the shoulder pads to your height and step under them.",
-        "Put the balls of your feet on the edge of the block, heels hanging off.",
-        "Rise up onto your toes as high as you can.",
-        "Lower your heels slowly below the block."
+        "Set the seat so the handles sit just above your shoulders.",
+        "Sit with your back flat against the pad and feet flat on the floor.",
+        "Hold the handles and push them up until your arms are almost straight.",
+        "Lower them slowly back to shoulder height."
+      ],
+      "feel": "the top of your shoulders",
+      "notIn": "your lower back or neck",
+      "cues": [
+        "Back flat on the pad",
+        "Don't lock your elbows",
+        "Slow on the way down"
+      ],
+      "youtube": ""
+    },
+    "Reverse_Machine_Flyes": {
+      "name": "Reverse fly machine",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start on the lightest pin. It's the chest fly machine, sitting the other way round.",
+      "steps": [
+        "Sit facing the pad, with your chest against it.",
+        "Set the seat so the handles are at shoulder height, then hold them with arms straight in front of you.",
+        "Open your arms out wide to the sides, like a big hug in reverse.",
+        "Bring the handles back together slowly."
+      ],
+      "feel": "the back of your shoulders and upper back",
+      "notIn": "your neck",
+      "cues": [
+        "Chest stays on the pad",
+        "Shoulders down, away from ears",
+        "Soft elbows"
+      ],
+      "youtube": ""
+    },
+    "Butterfly": {
+      "name": "Chest fly machine (pec deck)",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start on the lightest pin.",
+      "steps": [
+        "Set the seat so the handles are at chest height.",
+        "Sit with your back flat on the pad and hold the handles.",
+        "Bring the handles together in front of your chest, squeezing your chest.",
+        "Let them open back out slowly, only as far as is comfortable."
+      ],
+      "feel": "your chest",
+      "notIn": "the front of your shoulders",
+      "cues": [
+        "Back on the pad",
+        "Squeeze in the middle",
+        "Don't let it pull you back too far"
+      ],
+      "youtube": ""
+    },
+    "Machine_Bicep_Curl": {
+      "name": "Machine bicep curl",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start on the lightest pin.",
+      "steps": [
+        "Set the seat so your armpits rest on the top of the arm pad.",
+        "Rest the back of your upper arms on the pad and hold the handles.",
+        "Bend your elbows to pull the handles towards your shoulders.",
+        "Lower them slowly until your arms are almost straight."
+      ],
+      "feel": "the front of your upper arms",
+      "notIn": "your shoulders or wrists",
+      "cues": [
+        "Upper arms stay on the pad",
+        "Pause at the top",
+        "Slow on the way down"
+      ],
+      "youtube": ""
+    },
+    "Lying_Leg_Curls": {
+      "name": "Lying leg curl",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start on the lightest pin.",
+      "steps": [
+        "Lie face down on the machine, knees just off the end of the pad.",
+        "Set the roller so it sits on the back of your ankles, just above your shoes.",
+        "Hold the handles and bend your knees to pull the roller towards your bum.",
+        "Lower it slowly until your legs are almost straight."
+      ],
+      "feel": "the back of your thighs",
+      "notIn": "your lower back or knees",
+      "cues": [
+        "Hips stay down on the pad",
+        "Squeeze at the top",
+        "Slow on the way down"
+      ],
+      "youtube": ""
+    },
+    "Seated_Calf_Raise": {
+      "name": "Seated calf raise",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start light: one or two small plates, or the lightest pin.",
+      "steps": [
+        "Sit on the machine and put the balls of your feet on the foot bar, heels hanging off.",
+        "Set the knee pad so it rests snugly on top of your thighs, then release the safety lever.",
+        "Push up onto your toes as high as you can.",
+        "Lower your heels slowly below the bar for a stretch. Put the lever back when you finish."
       ],
       "feel": "your calves",
-      "notIn": "your knees or lower back",
-      "cues": ["Pause at the top", "Full stretch at the bottom", "Knees soft, not locked"],
+      "notIn": "your knees or ankles",
+      "cues": [
+        "Pause at the top",
+        "Full stretch at the bottom",
+        "Slow and smooth"
+      ],
       "youtube": ""
     }
   },
-
   "stretches": {
     "cross-body-shoulder": {
-      "name": "Shoulder cross-body stretch", "dbId": "Shoulder_Stretch", "art": "🙆",
+      "name": "Shoulder cross-body stretch",
+      "dbId": "Shoulder_Stretch",
+      "art": "🙆",
       "hold": "Hold 20–30 s each side",
-      "steps": ["Stand tall and bring one arm straight across your chest.", "Hold it just above the elbow with your other hand.", "Gently pull it closer to your chest.", "Breathe and hold. Then switch arms."],
-      "feel": "the back of your shoulder", "notIn": "your elbow",
-      "cues": ["Shoulder down", "No bouncing", "Breathe slowly"], "youtube": ""
+      "steps": [
+        "Stand tall and bring one arm straight across your chest.",
+        "Hold it just above the elbow with your other hand.",
+        "Gently pull it closer to your chest.",
+        "Breathe and hold. Then switch arms."
+      ],
+      "feel": "the back of your shoulder",
+      "notIn": "your elbow",
+      "cues": [
+        "Shoulder down",
+        "No bouncing",
+        "Breathe slowly"
+      ],
+      "youtube": ""
     },
     "doorway-chest": {
-      "name": "Doorway chest stretch", "dbId": null, "art": "🚪",
+      "name": "Doorway chest stretch",
+      "dbId": null,
+      "art": "🚪",
       "hold": "Hold 20–30 s",
-      "steps": ["Stand in a doorway (or by a pillar).", "Put your forearms on the frame, elbows at shoulder height.", "Take a small step forward until you feel a stretch.", "Breathe and hold."],
-      "feel": "your chest", "notIn": "the front of your shoulder",
-      "cues": ["Small step, gentle stretch", "No bouncing", "Stand tall"], "youtube": ""
+      "steps": [
+        "Stand in a doorway (or by a pillar).",
+        "Put your forearms on the frame, elbows at shoulder height.",
+        "Take a small step forward until you feel a stretch.",
+        "Breathe and hold."
+      ],
+      "feel": "your chest",
+      "notIn": "the front of your shoulder",
+      "cues": [
+        "Small step, gentle stretch",
+        "No bouncing",
+        "Stand tall"
+      ],
+      "youtube": ""
     },
     "triceps-overhead": {
-      "name": "Triceps overhead stretch", "dbId": "Triceps_Stretch", "art": "💪",
+      "name": "Triceps overhead stretch",
+      "dbId": "Triceps_Stretch",
+      "art": "💪",
       "hold": "Hold 20–30 s each side",
-      "steps": ["Lift one arm up and bend the elbow so your hand drops behind your head.", "Hold that elbow with your other hand.", "Gently pull the elbow towards your head.", "Breathe and hold. Then switch arms."],
-      "feel": "the back of your upper arm", "notIn": "your neck",
-      "cues": ["Head stays tall", "Gentle pull", "No bouncing"], "youtube": ""
+      "steps": [
+        "Lift one arm up and bend the elbow so your hand drops behind your head.",
+        "Hold that elbow with your other hand.",
+        "Gently pull the elbow towards your head.",
+        "Breathe and hold. Then switch arms."
+      ],
+      "feel": "the back of your upper arm",
+      "notIn": "your neck",
+      "cues": [
+        "Head stays tall",
+        "Gentle pull",
+        "No bouncing"
+      ],
+      "youtube": ""
     },
     "childs-pose": {
-      "name": "Child's pose", "dbId": "Childs_Pose", "art": "🧘",
+      "name": "Child's pose",
+      "dbId": "Childs_Pose",
+      "art": "🧘",
       "hold": "Hold 20–30 s",
-      "steps": ["Kneel on a mat with your knees apart.", "Sit back towards your heels.", "Walk your hands forward along the floor.", "Rest your forehead down and breathe into your back."],
-      "feel": "your lower back and sides", "notIn": "your knees",
-      "cues": ["Breathe into your back", "Let your shoulders melt", "No bouncing"], "youtube": ""
+      "steps": [
+        "Kneel on a mat with your knees apart.",
+        "Sit back towards your heels.",
+        "Walk your hands forward along the floor.",
+        "Rest your forehead down and breathe into your back."
+      ],
+      "feel": "your lower back and sides",
+      "notIn": "your knees",
+      "cues": [
+        "Breathe into your back",
+        "Let your shoulders melt",
+        "No bouncing"
+      ],
+      "youtube": ""
     },
     "standing-quad": {
-      "name": "Standing quad stretch", "dbId": "Standing_Elevated_Quad_Stretch", "art": "🦩",
+      "name": "Standing quad stretch",
+      "dbId": "Standing_Elevated_Quad_Stretch",
+      "art": "🦩",
       "hold": "Hold 20–30 s each side",
-      "steps": ["Stand with your back to a bench, about one big step away.", "Rest the top of one foot on the bench behind you.", "Bend your standing knee a little and tuck your bum under.", "Breathe and hold. Then switch legs. Hold a wall if you wobble."],
-      "feel": "the front of your thigh", "notIn": "your knee",
-      "cues": ["Tuck your bum under", "Knees close together", "No bouncing"], "youtube": ""
+      "steps": [
+        "Stand with your back to a bench, about one big step away.",
+        "Rest the top of one foot on the bench behind you.",
+        "Bend your standing knee a little and tuck your bum under.",
+        "Breathe and hold. Then switch legs. Hold a wall if you wobble."
+      ],
+      "feel": "the front of your thigh",
+      "notIn": "your knee",
+      "cues": [
+        "Tuck your bum under",
+        "Knees close together",
+        "No bouncing"
+      ],
+      "youtube": ""
     },
     "butterfly": {
-      "name": "Butterfly stretch", "dbId": null, "art": "🦋",
+      "name": "Butterfly stretch",
+      "dbId": null,
+      "art": "🦋",
       "hold": "Hold 20–30 s",
-      "steps": ["Sit on a mat and put the soles of your feet together.", "Hold your feet or ankles with your hands.", "Sit up tall and let your knees drop towards the floor.", "Breathe and hold. Lean forward a little for more."],
-      "feel": "your inner thighs", "notIn": "your knees",
-      "cues": ["Sit tall", "Let gravity do the work", "No bouncing your knees"], "youtube": ""
+      "steps": [
+        "Sit on a mat and put the soles of your feet together.",
+        "Hold your feet or ankles with your hands.",
+        "Sit up tall and let your knees drop towards the floor.",
+        "Breathe and hold. Lean forward a little for more."
+      ],
+      "feel": "your inner thighs",
+      "notIn": "your knees",
+      "cues": [
+        "Sit tall",
+        "Let gravity do the work",
+        "No bouncing your knees"
+      ],
+      "youtube": ""
     },
     "figure-4": {
-      "name": "Figure-4 glute stretch", "dbId": null, "art": "🍑",
+      "name": "Figure-4 glute stretch",
+      "dbId": null,
+      "art": "🍑",
       "hold": "Hold 20–30 s each side",
-      "steps": ["Lie on your back with both knees bent.", "Cross one ankle over the other knee, like the number 4.", "Hold behind the bottom thigh and gently pull it towards you.", "Breathe and hold. Then switch sides."],
-      "feel": "your bum", "notIn": "your knee",
-      "cues": ["Head stays down", "Gentle pull", "No bouncing"], "youtube": ""
+      "steps": [
+        "Lie on your back with both knees bent.",
+        "Cross one ankle over the other knee, like the number 4.",
+        "Hold behind the bottom thigh and gently pull it towards you.",
+        "Breathe and hold. Then switch sides."
+      ],
+      "feel": "your bum",
+      "notIn": "your knee",
+      "cues": [
+        "Head stays down",
+        "Gentle pull",
+        "No bouncing"
+      ],
+      "youtube": ""
     },
     "seated-hamstring": {
-      "name": "Seated hamstring stretch", "dbId": "Seated_Floor_Hamstring_Stretch", "art": "🙇",
+      "name": "Seated hamstring stretch",
+      "dbId": "Seated_Floor_Hamstring_Stretch",
+      "art": "🙇",
       "hold": "Hold 20–30 s each side",
-      "steps": ["Sit on a mat with one leg straight out in front of you.", "Bend the other leg and rest that foot against your inner thigh.", "Lean forward from your hips towards the straight leg's foot.", "Stop at a gentle stretch, breathe and hold. Then switch."],
-      "feel": "the back of your thigh", "notIn": "behind your knee",
-      "cues": ["Lead with your chest", "Back long, not rounded", "No bouncing"], "youtube": ""
+      "steps": [
+        "Sit on a mat with one leg straight out in front of you.",
+        "Bend the other leg and rest that foot against your inner thigh.",
+        "Lean forward from your hips towards the straight leg's foot.",
+        "Stop at a gentle stretch, breathe and hold. Then switch."
+      ],
+      "feel": "the back of your thigh",
+      "notIn": "behind your knee",
+      "cues": [
+        "Lead with your chest",
+        "Back long, not rounded",
+        "No bouncing"
+      ],
+      "youtube": ""
     },
     "wall-calf": {
-      "name": "Wall calf stretch", "dbId": "Calf_Stretch_Hands_Against_Wall", "art": "🧱",
+      "name": "Wall calf stretch",
+      "dbId": "Calf_Stretch_Hands_Against_Wall",
+      "art": "🧱",
       "hold": "Hold 20–30 s each side",
-      "steps": ["Stand facing a wall and put your hands on it.", "Step one foot back, keeping that leg straight.", "Press the back heel into the floor.", "Lean into the wall, breathe and hold. Then switch."],
-      "feel": "the calf of your back leg", "notIn": "your heel or ankle",
-      "cues": ["Back heel down", "Toes point forward", "No bouncing"], "youtube": ""
+      "steps": [
+        "Stand facing a wall and put your hands on it.",
+        "Step one foot back, keeping that leg straight.",
+        "Press the back heel into the floor.",
+        "Lean into the wall, breathe and hold. Then switch."
+      ],
+      "feel": "the calf of your back leg",
+      "notIn": "your heel or ankle",
+      "cues": [
+        "Back heel down",
+        "Toes point forward",
+        "No bouncing"
+      ],
+      "youtube": ""
     },
     "bench-lat": {
-      "name": "Lat stretch on a bench", "dbId": null, "art": "🛋️",
+      "name": "Lat stretch on a bench",
+      "dbId": null,
+      "art": "🛋️",
       "hold": "Hold 20–30 s",
-      "steps": ["Kneel in front of a bench.", "Rest your elbows on the bench and put your palms together.", "Sit your hips back towards your heels.", "Let your chest sink down, breathe and hold."],
-      "feel": "the sides of your back", "notIn": "your shoulders pinching",
-      "cues": ["Chest sinks down", "Breathe into your sides", "No bouncing"], "youtube": ""
+      "steps": [
+        "Kneel in front of a bench.",
+        "Rest your elbows on the bench and put your palms together.",
+        "Sit your hips back towards your heels.",
+        "Let your chest sink down, breathe and hold."
+      ],
+      "feel": "the sides of your back",
+      "notIn": "your shoulders pinching",
+      "cues": [
+        "Chest sinks down",
+        "Breathe into your sides",
+        "No bouncing"
+      ],
+      "youtube": ""
     }
   },
-
   "warmup": [
-    { "id": "cardio", "text": "Walk or bike for 3–5 minutes", "hint": "Easy pace. You can still chat." },
-    { "id": "arms", "text": "Arm circles", "hint": "10 forwards, 10 backwards." },
-    { "id": "legs", "text": "Leg swings", "hint": "10 each leg, hold a wall for balance." },
-    { "id": "practice", "text": "1 light practice set of your first exercise", "hint": "About half your usual weight, 10 easy reps." }
+    {
+      "id": "cardio",
+      "text": "Walk or bike for 3–5 minutes",
+      "hint": "Easy pace. You can still chat."
+    },
+    {
+      "id": "arms",
+      "text": "Arm circles",
+      "hint": "10 forwards, 10 backwards."
+    },
+    {
+      "id": "legs",
+      "text": "Leg swings",
+      "hint": "10 each leg, hold a wall for balance."
+    },
+    {
+      "id": "practice",
+      "text": "1 light practice set of your first exercise",
+      "hint": "About half your usual weight, 10 easy reps."
+    }
   ],
-
   "refuel": {
     "title": "Pick something with protein + carbs",
     "hint": "Within an hour or two is great. No need to count anything.",
-    "options": ["Greek yogurt + fruit", "Egg + toast", "Chicken rice bowl", "Soy milk + banana"]
+    "options": [
+      "Greek yogurt + fruit",
+      "Egg + toast",
+      "Chicken rice bowl",
+      "Soy milk + banana"
+    ]
   },
-
   "plans": {
-    "lower": { "label": "Lower body", "exercises": ["Leg_Press", "Barbell_Hip_Thrust", "Seated_Leg_Curl", "Thigh_Abductor", "Standing_Calf_Raises"] },
-    "upper": { "label": "Upper body", "exercises": ["Wide-Grip_Lat_Pulldown", "Leverage_Chest_Press", "Seated_Cable_Rows", "Seated_Dumbbell_Press", "Plank"] },
-    "glutes": { "label": "Glutes + core", "exercises": ["Barbell_Hip_Thrust", "Stiff-Legged_Dumbbell_Deadlift", "One-Legged_Cable_Kickback", "Thigh_Abductor", "Dead_Bug"] },
-    "full": { "label": "Full body", "exercises": ["Goblet_Squat", "Seated_Cable_Rows", "Leverage_Chest_Press", "Butt_Lift_Bridge", "Dead_Bug"] }
+    "lower": {
+      "label": "Lower body",
+      "exercises": [
+        "Leg_Press",
+        "Butt_Lift_Bridge",
+        "Seated_Leg_Curl",
+        "Thigh_Abductor",
+        "Seated_Calf_Raise"
+      ]
+    },
+    "upper": {
+      "label": "Upper body",
+      "exercises": [
+        "Wide-Grip_Lat_Pulldown",
+        "Leverage_Chest_Press",
+        "Seated_Cable_Rows",
+        "Leverage_Shoulder_Press",
+        "Plank"
+      ]
+    },
+    "glutes": {
+      "label": "Glutes + core",
+      "exercises": [
+        "Butt_Lift_Bridge",
+        "One-Legged_Cable_Kickback",
+        "Thigh_Abductor",
+        "Lying_Leg_Curls",
+        "Dead_Bug"
+      ]
+    },
+    "full": {
+      "label": "Full body",
+      "exercises": [
+        "Leg_Press",
+        "Seated_Cable_Rows",
+        "Leverage_Chest_Press",
+        "Butt_Lift_Bridge",
+        "Dead_Bug"
+      ]
+    }
   },
   "rotation": {
-    "2": ["lower", "upper"],
-    "3": ["lower", "upper", "full"],
-    "4": ["lower", "upper", "glutes", "full"]
+    "2": [
+      "lower",
+      "upper"
+    ],
+    "3": [
+      "lower",
+      "upper",
+      "full"
+    ],
+    "4": [
+      "lower",
+      "upper",
+      "glutes",
+      "full"
+    ]
   }
 }

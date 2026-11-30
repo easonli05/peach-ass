@@ -2,29 +2,25 @@
 
 Things the blueprint left open, and what I chose. Each is easy to change.
 
-## Exercise matches (free-exercise-db, checked 2026-12-01; licence confirmed as the Unlicense)
+## Exercise list (free-exercise-db, checked 2026-12-01; licence confirmed as the Unlicense)
 
-| Blueprint | Database entry | Note |
-|---|---|---|
-| Seated dumbbell shoulder press | `Seated_Dumbbell_Press` | beginner |
-| Dumbbell lateral raise | `Side_Lateral_Raise` | beginner |
-| Machine chest press | `Leverage_Chest_Press` | beginner |
-| Incline push-up (hands on bench) | `Incline_Push-Up` | beginner |
-| Dumbbell bicep curl | `Dumbbell_Bicep_Curl` | beginner |
-| Cable triceps pushdown (rope) | `Triceps_Pushdown_-_Rope_Attachment` | beginner |
-| Dead bug / Plank | `Dead_Bug` / `Plank` | beginner |
-| Leg press / Leg extension | `Leg_Press` / `Leg_Extensions` | beginner |
-| Goblet squat | `Goblet_Squat` | listed as kettlebell; card says dumbbell or kettlebell |
-| Hip adductor / abductor machine | `Thigh_Adductor` / `Thigh_Abductor` | beginner |
-| Lat pulldown | `Wide-Grip_Lat_Pulldown` | beginner |
-| Seated cable row | `Seated_Cable_Rows` | beginner |
-| Back extension | `Hyperextensions_Back_Extensions` | beginner |
-| Hip thrust | `Barbell_Hip_Thrust` | **intermediate** in the database. No beginner hip thrust exists; kept because the blueprint asks for it by name and it's the example card. Starts with just the bar. |
-| Cable glute kickback | `One-Legged_Cable_Kickback` | **intermediate** in the database; the only cable kickback. The beginner alternative (`Glute_Kickback`) is bodyweight, so kept the cable one. |
-| Glute bridge | `Butt_Lift_Bridge` | beginner (the database's "Glute Bridge" is a barbell, intermediate) |
-| Seated or lying leg curl | `Seated_Leg_Curl` | card mentions the lying machine works the same |
-| Dumbbell Romanian deadlift | `Stiff-Legged_Dumbbell_Deadlift` | beginner; no dumbbell RDL entry. Card teaches the RDL (soft knees). |
-| Standing calf raise | `Standing_Calf_Raises` | machine, beginner |
+**Eason's change, 2026-12-01:** no barbell, nothing risky for a beginner, machines preferred (機械器材). So the free-weight moves were swapped for machines. Every exercise below is "beginner" in the database.
+
+| Region | Exercises (database entry) |
+|---|---|
+| Shoulders | Machine shoulder press (`Leverage_Shoulder_Press`) · Reverse fly machine (`Reverse_Machine_Flyes`) |
+| Chest | Machine chest press (`Leverage_Chest_Press`) · Chest fly machine / pec deck (`Butterfly`) |
+| Arms | Machine bicep curl (`Machine_Bicep_Curl`) · Cable triceps pushdown, rope (`Triceps_Pushdown_-_Rope_Attachment`) |
+| Core | Dead bug (`Dead_Bug`) · Plank (`Plank`): mat only, the safest core moves, so no machine |
+| Front of legs | Leg press (`Leg_Press`) · Leg extension (`Leg_Extensions`) |
+| Inner thighs | Hip adductor machine (`Thigh_Adductor`) |
+| Upper back | Lat pulldown (`Wide-Grip_Lat_Pulldown`) · Seated cable row (`Seated_Cable_Rows`) |
+| Lower back | Back extension bench (`Hyperextensions_Back_Extensions`), bodyweight only |
+| Glutes 🍑 | Glute bridge (`Butt_Lift_Bridge`, mat) · Hip abductor machine (`Thigh_Abductor`) · Cable glute kickback (`One-Legged_Cable_Kickback`) |
+| Back of legs | Seated leg curl (`Seated_Leg_Curl`) · Lying leg curl (`Lying_Leg_Curls`) |
+| Calves | Seated calf raise (`Seated_Calf_Raise`) |
+
+Removed from the blueprint list: barbell hip thrust (the database has no hip thrust machine; the glute bridge is the same movement without the bar), seated dumbbell press, dumbbell lateral raise, incline push-up, dumbbell curl, goblet squat, dumbbell Romanian deadlift (hip hinge with free weights is the riskiest for a beginner's back), standing calf raise machine (weight sits on the shoulders; the seated one doesn't). Cable glute kickback is "intermediate" in the database but is a light cable machine move, kept as the only machine glute option with photos besides the abductor.
 
 **Stretches.** Photos used where the database has the same stretch: cross-body shoulder (`Shoulder_Stretch`), triceps (`Triceps_Stretch`), child's pose (`Childs_Pose`), hamstring (`Seated_Floor_Hamstring_Stretch`), wall calf (`Calf_Stretch_Hands_Against_Wall`). The standing quad stretch uses `Standing_Elevated_Quad_Stretch`, so the card teaches the foot-on-bench version (easier to balance) to match the photo. Doorway chest, butterfly, figure-4 and the bench lat stretch have no matching photo, so they show a simple picture tile instead of a wrong photo. Core and lower back share child's pose (cobra skipped: one stretch per region is enough).
 
@@ -44,8 +40,8 @@ Things the blueprint left open, and what I chose. Each is easy to change.
 - **Preview build** (`tools/build-preview.mjs`): makes a copy for viewing as a Claude artifact. It turns off the service worker, keeps routes in memory and adds a "fill with sample workouts" button. None of that is in the real app.
 
 ## Not sure / please check
-- Starting weights (e.g. leg press 20 kg, lat pulldown 15 kg) are guesses for a beginner; machines differ between gyms. She can type any weight and the app remembers it.
-- The hip thrust and cable kickback are "intermediate" in the database (see above).
+- Starting weights (e.g. leg press 20 kg, lat pulldown 15 kg, most machines 10 kg) are guesses for a beginner; machines differ between gyms. She can type any weight and the app remembers it.
+- Cable glute kickback is "intermediate" in the database (see above).
 - The body map is a simple drawn figure, not anatomical art.
 - Not yet tested on a real iPhone (only desktop Chrome at 375 / 390 / 430 widths, light and dark, offline mode).
 

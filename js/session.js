@@ -99,7 +99,16 @@ let cueTimer = null;
 export function renderSession(root, go) {
   clearInterval(restTimer); clearInterval(cueTimer);
   const a = state.active;
-  if (!a) { go('home'); return; }
+  if (a) {
+    // Drop exercises that are no longer in the app (e.g. after the exercise list changed).
+    const known = a.items.filter((it) => data.cards.exercises[it.id]);
+    if (known.length !== a.items.length) {
+      a.items = known; a.idx = Math.min(a.idx, Math.max(0, known.length - 1)); a.rest = null;
+      if (!known.length) state.active = null;
+      save();
+    }
+  }
+  if (!state.active) { go('home'); return; }
   keepAwake(a.stage !== 'summary');
   const view = { warmup: warmupView, exercise: exerciseView, stretch: stretchView, refuel: refuelView, summary: summaryView }[a.stage];
   root.innerHTML = view(a);

@@ -70,6 +70,7 @@ function home() {
   const streak = weeklyStreak();
   const last = state.sessions[state.sessions.length - 1];
   const plan = planForToday();
+  const favs = state.favourites.filter((id) => data.cards.exercises[id]);
   const lastTxt = last
     ? `${esc(last.label)} · ${new Date(last.startedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`
     : 'Nothing yet. Today could be day one!';
@@ -95,7 +96,7 @@ function home() {
       <div class="card mini__card"><p class="eyebrow">Last workout</p><p>${lastTxt}</p></div>
       <div class="card mini__card"><p class="eyebrow">Streak</p><p><b class="big">${streak}</b> week${streak === 1 ? '' : 's'} 🔥</p></div>
     </section>
-    ${state.favourites.length ? `<section class="card"><h3>Favourites ♥</h3><ul class="plain-list links">${state.favourites.map((id) => `<li><a href="#/exercise/${esc(id)}">${esc(exName(id))}</a></li>`).join('')}</ul></section>` : ''}`;
+    ${favs.length ? `<section class="card"><h3>Favourites ♥</h3><ul class="plain-list links">${favs.map((id) => `<li><a href="#/exercise/${esc(id)}">${esc(exName(id))}</a></li>`).join('')}</ul></section>` : ''}`;
 }
 
 function exCard(id) {
