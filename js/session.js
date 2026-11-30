@@ -349,7 +349,8 @@ function rate(a, rating) {
   const rec = state.ex[it.id];
   const prevUsed = rec?.log?.length ? rec.log[rec.log.length - 1].used : null;
   const next = rating === 'easy' ? stepUp(card, used) : used;   // never more than one step
-  const hard = rating === 'hard' ? (rec?.hard || 0) + 1 : 0;
+  const prevHard = Number.isInteger(rec?.hard) && rec.hard >= 0 ? rec.hard : 0;
+  const hard = rating === 'hard' ? prevHard + 1 : 0;
   // Staged on the workout; saved to her history only when the workout is finished (see finish()).
   Object.assign(it, { rating, used, next, prevUsed, hard, staged: true });
   if (rating === 'easy') toast(`Next time: ${fmtValue(card, next)} 🎉`);
@@ -380,13 +381,13 @@ function finish(a) {
     for (const it of a.items) {                      // commit progression for rated exercises
       // Commit ratings staged by this version, plus pending ones from e23be7e (it saved `hard`
       // but no `staged` flag). Ratings from 2c657b8 have no `hard`: they were committed at rating time.
-      const pending = it.staged === true || (it.staged === undefined && typeof it.hard === 'number');
+      const pending = it.staged === true || (it.staged === undefined && 'hard' in it);
       if (!it.rating || !pending) continue;
       it.staged = false;
       const ex = state.ex[it.id] || (state.ex[it.id] = { working: it.used, hard: 0, log: [] });
       ex.log.push({ date: rec.date, used: it.used, rating: it.rating });
       ex.working = it.next;
-      ex.hard = it.hard;
+      ex.hard = Number.isInteger(it.hard) && it.hard >= 0 ? it.hard : (it.rating === 'hard' ? 1 : 0);   // never trust a bad counter
     }
   }
   state.selected = [];
