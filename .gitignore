@@ -1,3 +1,4 @@
 .cache/
 .preview/
 .DS_Store
+tools/.wger-cache/

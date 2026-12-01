@@ -1,5 +1,6 @@
 // Peach Ass · router and screens.  ✍️ Claude · 2026-12-01
 import { state, save, backupText, parseBackup, replaceAll, resetAll, today } from './store.js';
+import { wgerViewHTML, wgerDescHTML } from './ui.js';
 import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, applyLang, exerciseVideos, regionTips, videoButtonsHTML, tipsHTML, creator } from './ui.js';
 import { t, setLang, getLang, locale, quote } from './i18n.js';
 import { cheerOfTheDay, princessOn } from './cheers.js';
@@ -249,6 +250,7 @@ function exercise(id) {
       <div><p class="eyebrow">${esc(r.label)} · ${esc(card.chip)}</p><h1>${esc(card.name)}</h1></div>
       <button class="heart ${fav ? 'heart--on' : ''}" data-fav="${esc(id)}" aria-pressed="${fav}" aria-label="${fav ? t('fav.remove') : t('fav.save')}">${fav ? '♥' : '♡'}</button></header>
     ${demoHTML(db?.images, card.name)}
+    ${wgerViewHTML(id, card.name)}
     <p class="coach"><span aria-hidden="true">🍑</span> ${esc(coachLine(id))}</p>
     ${stepsHTML(card, card.name)}
     ${videoButtonsHTML(exerciseVideos(id))}
@@ -258,7 +260,8 @@ function exercise(id) {
     ${hasOpenWorkout() ? `<button class="btn btn--primary btn--big" data-act="now">${t('today.add')}</button>`
     : `<button class="btn btn--primary btn--big" data-act="now">${t('ex.now')}</button>
     <p class="muted small center">${t('ex.nowSub')}</p>`}
-    ${moreDetailHTML(db)}`;
+    ${moreDetailHTML(db)}
+    ${wgerDescHTML(id)}`;
   startDemos(main);
   wireFavs(main, () => exercise(id));
   main.querySelector('[data-act="ask-coach"]')?.addEventListener('click', () => askAbout(id, 'exercise', go));
@@ -394,6 +397,7 @@ function settings() {
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
       <p class="small">${t('credit.ai')}</p>
+      <p class="small">${t('credit.wger', { link: '<a href="https://wger.de" target="_blank" rel="noopener">wger.de</a>' })}</p>
       <p class="small">${t('credit.rbh', { link: '<a href="https://github.com/giavinh79/react-body-highlighter" target="_blank" rel="noopener">react-body-highlighter</a>' })}</p>
       ${creator() ? `<p class="small">${t('vid.credit', { handle: `<a href="${esc(creator().profile)}" target="_blank" rel="noopener">${esc(creator().handle)}</a>` })}</p>` : ''}
       <p class="small" id="offline-status">${offlineStatus()}</p>
@@ -585,6 +589,8 @@ async function boot() {
     try { data.cheers = await fetch('data/cheers.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.cheers = null; }
     // Optional: Ariel's demo links. A missing or broken file just means no buttons.
     try { data.videos = await fetch('data/videos.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.videos = null; }
+    // Optional: wger.de extras (descriptions, another view). Cached in the background like the photos; missing = none.
+    try { data.wger = await fetch('data/wger.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.wger = null; }
     data.db = new Map(ex.map((e) => [e.id, e]));
     data.base = cards; data.zh = zh;
     setLang(state.profile.lang);

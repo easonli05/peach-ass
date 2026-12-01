@@ -162,3 +162,12 @@ Eason: "the 公主 wording should be within the princess mode". With Princess mo
 - Trade-off Eason accepted: she can't zoom in to read; the app's text is already large.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## wger.de as an extra tutorial source (Eason, 2026-12-01)
+- Our step cards stay the main teaching; wger only adds. `tools/build-wger.mjs` (one-off, cached, ~1 request a second, no account) matched our 20 exercises to wger and wrote `tools/wger-matches.json` (confidence, alternatives, what was kept or skipped and why) and `data/wger.json` + `data/wger/images/`. The app never calls wger.
+- **Pictures:** only reusable licences (CC BY-SA 3.0/4.0, CC BY 4.0, CC0) with an author; plus checked by eye: pictures with a copyright notice, a commercial watermark, the same commercial style or from the same uploader as watermarked ones, near-copies, and one that shows another move were skipped (reasons in the script). Kept: 7 pictures for 4 exercises (Everkinetic line drawings and one plank drawing). At most 2 per exercise.
+- **Descriptions:** none of our 20 has Traditional Chinese on wger (the plank's Chinese text is Simplified, so it isn't used); English is shown with a note. Three were left out after reading them (abduction text contradicts itself; adduction text is unclear and cut off; the triceps text is about a lat bar, she uses the rope).
+- **App:** "另一個角度 / Another view" under our demo (never instead of it), each picture with "author · licence · wger.de"; "wger 說明 / wger description" under 更多細節, collapsed, with its credit and "follow the steps above if it differs"; About & credits line with a link. `data/wger.json` and the pictures are filled in the background with the photos (not the install step) and work offline after that.
+- Eason checks the matches before this goes live.
+
+<sub>✍️ Claude · 2026-12-01</sub>

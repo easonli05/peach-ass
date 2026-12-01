@@ -1,0 +1,1101 @@
+{
+ "_note": "Our exercises → best wger match. Check every non-\"high\" match by hand (and the high ones if you like) before data/wger.json goes live. Low or unmatched ones are left out of data/wger.json.",
+ "generatedAt": "2026-12-01T08:33:42.552Z",
+ "toCheck": [
+  {
+   "id": "Plank",
+   "ours": "Plank",
+   "confidence": "medium",
+   "match": "Plank"
+  },
+  {
+   "id": "Hyperextensions_Back_Extensions",
+   "ours": "Back extension (hyperextension bench)",
+   "confidence": "medium",
+   "match": "Hyperextensions"
+  },
+  {
+   "id": "One-Legged_Cable_Kickback",
+   "ours": "Cable glute kickback",
+   "confidence": "medium",
+   "match": "Glute Kickback (Machine)"
+  },
+  {
+   "id": "Leverage_Shoulder_Press",
+   "ours": "Machine shoulder press",
+   "confidence": "medium",
+   "match": "Shoulder Press, on Machine"
+  },
+  {
+   "id": "Butterfly",
+   "ours": "Chest fly machine (pec deck)",
+   "confidence": "medium",
+   "match": "Butterfly"
+  },
+  {
+   "id": "Machine_Bicep_Curl",
+   "ours": "Machine bicep curl",
+   "confidence": "medium",
+   "match": "Biceps Curl Machine"
+  }
+ ],
+ "matches": {
+  "Leverage_Chest_Press": {
+   "ours": "Machine chest press",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "chest"
+   ],
+   "match": {
+    "wgerId": 129,
+    "name": "Chest Press",
+    "url": "https://wger.de/en/exercise/129/view",
+    "equipment": [],
+    "muscles": [
+     "chest"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 379,
+     "name": "Leverage Machine Chest Press",
+     "equipment": [],
+     "score": 1.1
+    },
+    {
+     "wgerId": 1831,
+     "name": "Hammerstrength Decline Chest Press",
+     "equipment": [],
+     "score": 1.1
+    },
+    {
+     "wgerId": 1918,
+     "name": "Legend Chest Press",
+     "equipment": [],
+     "score": 1.08
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 593,
+     "kept": false,
+     "reason": "same commercial 3D style as the watermarked WeightTraining.guide pictures: provenance unclear"
+    },
+    {
+     "wgerImage": 681,
+     "kept": false,
+     "reason": "no author given"
+    }
+   ]
+  },
+  "Triceps_Pushdown_-_Rope_Attachment": {
+   "ours": "Cable triceps pushdown (rope)",
+   "ourEquipment": "cable",
+   "ourMuscles": [
+    "triceps"
+   ],
+   "match": {
+    "wgerId": 1185,
+    "name": "Triceps Pushdown",
+    "url": "https://wger.de/en/exercise/1185/view",
+    "equipment": [
+     "Cable machine"
+    ],
+    "muscles": [
+     "triceps"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 805,
+     "name": "Tricep Pushdown on Cable",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 1.1
+    },
+    {
+     "wgerId": 2541,
+     "name": "Triceps Pushdown Isometric",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 1.08
+    },
+    {
+     "wgerId": 1969,
+     "name": "Single-arm cable pushdown",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 1.05
+    }
+   ],
+   "descriptionSkipped": "one line about a lat bar, but she uses the rope",
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 415,
+     "kept": false,
+     "reason": "shows \"© February 2008 HOIST® Fitness Systems\" (a copyright notice, not CC)"
+    }
+   ]
+  },
+  "Dead_Bug": {
+   "ours": "Dead bug",
+   "ourEquipment": "body only",
+   "ourMuscles": [
+    "abdominals"
+   ],
+   "match": {
+    "wgerId": 178,
+    "name": "Deadbug",
+    "url": "https://wger.de/en/exercise/178/view",
+    "equipment": [],
+    "muscles": [
+     "abs"
+    ],
+    "nameScore": 1,
+    "score": 1.15
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 2752,
+     "name": "Dead Bug (Custom)",
+     "equipment": [],
+     "score": 0.58
+    },
+    {
+     "wgerId": 2760,
+     "name": "Dead Bug Breathing (Custom)",
+     "equipment": [],
+     "score": 0.55
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  },
+  "Plank": {
+   "ours": "Plank",
+   "ourEquipment": "body only",
+   "ourMuscles": [
+    "abdominals"
+   ],
+   "match": {
+    "wgerId": 458,
+    "name": "Plank",
+    "url": "https://wger.de/en/exercise/458/view",
+    "equipment": [
+     "none (bodyweight exercise)"
+    ],
+    "muscles": [
+     "obliquus externus abdominis",
+     "abs"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "medium",
+   "alternatives": [
+    {
+     "wgerId": 1307,
+     "name": "Front Plank",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 1.2
+    },
+    {
+     "wgerId": 1091,
+     "name": "Plank Shoulder Taps",
+     "equipment": [
+      "Gym mat"
+     ],
+     "score": 1.07
+    },
+    {
+     "wgerId": 580,
+     "name": "Side Plank",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 1.05
+    }
+   ],
+   "chinese": "no (wger's Chinese text is zh-Hans)",
+   "images": [
+    {
+     "wgerImage": 346,
+     "kept": true,
+     "file": "data/wger/images/458-346.png",
+     "license": "CC BY-SA 4.0",
+     "author": "utkb"
+    },
+    {
+     "wgerImage": 347,
+     "kept": false,
+     "reason": "the same picture as image 346"
+    },
+    {
+     "wgerImage": 348,
+     "kept": false,
+     "reason": "the same picture as image 346"
+    },
+    {
+     "wgerImage": 349,
+     "kept": false,
+     "reason": "the same picture as image 346"
+    },
+    {
+     "wgerImage": 350,
+     "kept": false,
+     "reason": "the same picture as image 346"
+    },
+    {
+     "wgerImage": 351,
+     "kept": false,
+     "reason": "looks the same as image 346 (a near-identical copy)"
+    },
+    {
+     "wgerImage": 352,
+     "kept": false,
+     "reason": "doesn't show a plank (a seated leg-raise move filed under this exercise)"
+    },
+    {
+     "wgerImage": 353,
+     "kept": false,
+     "reason": "not checked as a plank picture; the plank already has one clear picture"
+    },
+    {
+     "wgerImage": 354,
+     "kept": false,
+     "license": "CC BY-SA 4.0",
+     "author": "utkb",
+     "reason": "only 1 picture(s) kept for this exercise"
+    }
+   ]
+  },
+  "Leg_Press": {
+   "ours": "Leg press",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "quadriceps"
+   ],
+   "match": {
+    "wgerId": 371,
+    "name": "Leg Press",
+    "url": "https://wger.de/en/exercise/371/view",
+    "equipment": [],
+    "muscles": [
+     "hamstrings",
+     "calves",
+     "glutes",
+     "quads"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 375,
+     "name": "Leg Press on Hackenschmidt Machine",
+     "equipment": [],
+     "score": 1.12
+    },
+    {
+     "wgerId": 2677,
+     "name": "Single leg press",
+     "equipment": [],
+     "score": 1.08
+    },
+    {
+     "wgerId": 1735,
+     "name": "Single-leg side glute press",
+     "equipment": [
+      "Incline bench"
+     ],
+     "score": 1.08
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 573,
+     "kept": false,
+     "reason": "no author given"
+    }
+   ]
+  },
+  "Leg_Extensions": {
+   "ours": "Leg extension",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "quadriceps"
+   ],
+   "match": {
+    "wgerId": 369,
+    "name": "Leg Extension",
+    "url": "https://wger.de/en/exercise/369/view",
+    "equipment": [],
+    "muscles": [
+     "quads"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 71,
+     "name": "Single Leg Extension",
+     "equipment": [],
+     "score": 1.08
+    },
+    {
+     "wgerId": 2535,
+     "name": "Leg Extension Isometric",
+     "equipment": [],
+     "score": 1.08
+    },
+    {
+     "wgerId": 2664,
+     "name": "Seated Knee Extension with Overpressure",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.76
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 386,
+     "kept": false,
+     "reason": "same commercial 3D style as the watermarked WeightTraining.guide pictures (and the same uploader): provenance unclear"
+    },
+    {
+     "wgerImage": 569,
+     "kept": false,
+     "reason": "no author given"
+    }
+   ]
+  },
+  "Thigh_Adductor": {
+   "ours": "Hip adductor machine",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "adductors"
+   ],
+   "match": {
+    "wgerId": 12,
+    "name": "Seated Hip Adduction",
+    "url": "https://wger.de/en/exercise/12/view",
+    "equipment": [],
+    "muscles": [
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 1.05
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 1748,
+     "name": "Machine Hip Abduction",
+     "equipment": [],
+     "score": 0.72
+    },
+    {
+     "wgerId": 1672,
+     "name": "Seated Hip Abduction",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.67
+    },
+    {
+     "wgerId": 1862,
+     "name": "Hip Circles",
+     "equipment": [],
+     "score": 0.55
+    }
+   ],
+   "descriptionSkipped": "unclear set-up wording and the text ends mid-word",
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 570,
+     "kept": false,
+     "reason": "no author given"
+    }
+   ]
+  },
+  "Wide-Grip_Lat_Pulldown": {
+   "ours": "Lat pulldown",
+   "ourEquipment": "cable",
+   "ourMuscles": [
+    "lats"
+   ],
+   "match": {
+    "wgerId": 723,
+    "name": "Wide-grip Pulldown",
+    "url": "https://wger.de/en/exercise/723/view",
+    "equipment": [
+     "Cable machine"
+    ],
+    "muscles": [
+     "lats"
+    ],
+    "nameScore": 1,
+    "score": 1.15
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 354,
+     "name": "Lat Pull Down (Leaning Back)",
+     "equipment": [],
+     "score": 1.07
+    },
+    {
+     "wgerId": 355,
+     "name": "Lat Pull Down (Straight Back)",
+     "equipment": [],
+     "score": 1.07
+    },
+    {
+     "wgerId": 1695,
+     "name": "Pull-Ups (Wide Grip)",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.78
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  },
+  "Seated_Cable_Rows": {
+   "ours": "Seated cable row",
+   "ourEquipment": "cable",
+   "ourMuscles": [
+    "middle back"
+   ],
+   "match": {
+    "wgerId": 1117,
+    "name": "Seated Cable Row",
+    "url": "https://wger.de/en/exercise/1117/view",
+    "equipment": [
+     "Cable machine"
+    ],
+    "muscles": [
+     "lats"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 1621,
+     "name": "Unilateral Cable row",
+     "equipment": [
+      "Bench",
+      "Cable machine"
+     ],
+     "score": 1.13
+    },
+    {
+     "wgerId": 1725,
+     "name": "Seated Row (Machine)",
+     "equipment": [],
+     "score": 1.13
+    },
+    {
+     "wgerId": 1928,
+     "name": "Seated V-Grip Row",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 1.08
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 370,
+     "kept": false,
+     "reason": "carries a WeightTraining.guide watermark (a commercial site): the CC label is doubtful"
+    },
+    {
+     "wgerImage": 374,
+     "kept": false,
+     "reason": "carries a WeightTraining.guide watermark (a commercial site): the CC label is doubtful"
+    }
+   ]
+  },
+  "Hyperextensions_Back_Extensions": {
+   "ours": "Back extension (hyperextension bench)",
+   "ourEquipment": "other",
+   "ourMuscles": [
+    "lower back"
+   ],
+   "match": {
+    "wgerId": 301,
+    "name": "Hyperextensions",
+    "url": "https://wger.de/en/exercise/301/view",
+    "equipment": [],
+    "muscles": [
+     "trapezius"
+    ],
+    "nameScore": 1,
+    "score": 1.05
+   },
+   "confidence": "medium",
+   "alternatives": [
+    {
+     "wgerId": 1348,
+     "name": "Lower Back Extensions",
+     "equipment": [],
+     "score": 1.05
+    },
+    {
+     "wgerId": 369,
+     "name": "Leg Extension",
+     "equipment": [],
+     "score": 0.55
+    },
+    {
+     "wgerId": 1263,
+     "name": "Back bridge",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.5
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 719,
+     "kept": false,
+     "reason": "no author given"
+    },
+    {
+     "wgerImage": 11,
+     "kept": true,
+     "file": "data/wger/images/301-11.png",
+     "license": "CC BY-SA 3.0",
+     "author": "Everkinetic"
+    },
+    {
+     "wgerImage": 12,
+     "kept": true,
+     "file": "data/wger/images/301-12.png",
+     "license": "CC BY-SA 3.0",
+     "author": "Everkinetic"
+    }
+   ]
+  },
+  "One-Legged_Cable_Kickback": {
+   "ours": "Cable glute kickback",
+   "ourEquipment": "cable",
+   "ourMuscles": [
+    "glutes"
+   ],
+   "match": {
+    "wgerId": 1723,
+    "name": "Glute Kickback (Machine)",
+    "url": "https://wger.de/en/exercise/1723/view",
+    "equipment": [],
+    "muscles": [
+     "glutes"
+    ],
+    "nameScore": 0.93,
+    "score": 1.08
+   },
+   "confidence": "medium",
+   "alternatives": [
+    {
+     "wgerId": 1131,
+     "name": "Cable glute extension",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 0.87
+    },
+    {
+     "wgerId": 265,
+     "name": "Glute Bridge",
+     "equipment": [],
+     "score": 0.7
+    },
+    {
+     "wgerId": 1528,
+     "name": "Glute Drive",
+     "equipment": [],
+     "score": 0.65
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  },
+  "Butt_Lift_Bridge": {
+   "ours": "Glute bridge",
+   "ourEquipment": "body only",
+   "ourMuscles": [
+    "glutes"
+   ],
+   "match": {
+    "wgerId": 265,
+    "name": "Glute Bridge",
+    "url": "https://wger.de/en/exercise/265/view",
+    "equipment": [],
+    "muscles": [
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 1906,
+     "name": "Hip Bridge",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 1.15
+    },
+    {
+     "wgerId": 1103,
+     "name": "walking bridge",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 1.05
+    },
+    {
+     "wgerId": 1740,
+     "name": "Single Leg Glute Bridge",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 1.05
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 712,
+     "kept": false,
+     "reason": "no author given"
+    }
+   ]
+  },
+  "Thigh_Abductor": {
+   "ours": "Hip abductor machine",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "abductors"
+   ],
+   "match": {
+    "wgerId": 1748,
+    "name": "Machine Hip Abduction",
+    "url": "https://wger.de/en/exercise/1748/view",
+    "equipment": [],
+    "muscles": [
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 1.05
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 1672,
+     "name": "Seated Hip Abduction",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.67
+    },
+    {
+     "wgerId": 1862,
+     "name": "Hip Circles",
+     "equipment": [],
+     "score": 0.55
+    },
+    {
+     "wgerId": 1863,
+     "name": "Hip Crossover",
+     "equipment": [],
+     "score": 0.55
+    }
+   ],
+   "descriptionSkipped": "contradicts itself (inner thighs on the pads, then push outward) and claims it reduces knee injuries",
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 610,
+     "kept": false,
+     "reason": "no author given"
+    }
+   ]
+  },
+  "Seated_Leg_Curl": {
+   "ours": "Seated leg curl",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "hamstrings"
+   ],
+   "match": {
+    "wgerId": 364,
+    "name": "Leg Curl",
+    "url": "https://wger.de/en/exercise/364/view",
+    "equipment": [],
+    "muscles": [
+     "hamstrings",
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 371,
+     "name": "Leg Press",
+     "equipment": [],
+     "score": 0.7
+    },
+    {
+     "wgerId": 1294,
+     "name": "Single-leg hamstring curl",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.55
+    },
+    {
+     "wgerId": 1603,
+     "name": "Leg curl with elastic",
+     "equipment": [
+      "Resistance band"
+     ],
+     "score": 0.55
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 399,
+     "kept": false,
+     "reason": "uploaded by the same person as the watermarked pictures: provenance unclear"
+    }
+   ]
+  },
+  "Leverage_Shoulder_Press": {
+   "ours": "Machine shoulder press",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "shoulders"
+   ],
+   "match": {
+    "wgerId": 543,
+    "name": "Shoulder Press, on Machine",
+    "url": "https://wger.de/en/exercise/543/view",
+    "equipment": [],
+    "muscles": [
+     "shoulders"
+    ],
+    "nameScore": 0.95,
+    "score": 1.15
+   },
+   "confidence": "medium",
+   "alternatives": [
+    {
+     "wgerId": 569,
+     "name": "Shoulder Press, on Multi Press",
+     "equipment": [],
+     "score": 1.05
+    },
+    {
+     "wgerId": 1716,
+     "name": "Incline Shoulder Press Up",
+     "equipment": [
+      "Bench"
+     ],
+     "score": 1.05
+    },
+    {
+     "wgerId": 1508,
+     "name": "High-Incline Smith Machine Press",
+     "equipment": [],
+     "score": 0.76
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 195,
+     "kept": true,
+     "file": "data/wger/images/543-195.png",
+     "license": "CC BY-SA 3.0",
+     "author": "wger.de"
+    },
+    {
+     "wgerImage": 196,
+     "kept": true,
+     "file": "data/wger/images/543-196.png",
+     "license": "CC BY-SA 3.0",
+     "author": "wger.de"
+    }
+   ]
+  },
+  "Reverse_Machine_Flyes": {
+   "ours": "Reverse fly machine",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "shoulders"
+   ],
+   "match": {
+    "wgerId": 139,
+    "name": "Butterfly Reverse",
+    "url": "https://wger.de/en/exercise/139/view",
+    "equipment": [],
+    "muscles": [
+     "shoulders"
+    ],
+    "nameScore": 1,
+    "score": 1
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 1904,
+     "name": "Pec Deck",
+     "equipment": [],
+     "score": 0.73
+    },
+    {
+     "wgerId": 1775,
+     "name": "Pec deck rear delt fly",
+     "equipment": [],
+     "score": 0.72
+    },
+    {
+     "wgerId": 926,
+     "name": "Machine chest fly",
+     "equipment": [],
+     "score": 0.72
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  },
+  "Butterfly": {
+   "ours": "Chest fly machine (pec deck)",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "chest"
+   ],
+   "match": {
+    "wgerId": 135,
+    "name": "Butterfly",
+    "url": "https://wger.de/en/exercise/135/view",
+    "equipment": [],
+    "muscles": [
+     "chest"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "medium",
+   "alternatives": [
+    {
+     "wgerId": 926,
+     "name": "Machine chest fly",
+     "equipment": [],
+     "score": 1.2
+    },
+    {
+     "wgerId": 1904,
+     "name": "Pec Deck",
+     "equipment": [],
+     "score": 1.15
+    },
+    {
+     "wgerId": 137,
+     "name": "Butterfly Narrow Grip",
+     "equipment": [],
+     "score": 1.02
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 111,
+     "kept": true,
+     "file": "data/wger/images/135-111.png",
+     "license": "CC BY-SA 3.0",
+     "author": "Everkinetic"
+    },
+    {
+     "wgerImage": 112,
+     "kept": true,
+     "file": "data/wger/images/135-112.png",
+     "license": "CC BY-SA 3.0",
+     "author": "Everkinetic"
+    }
+   ]
+  },
+  "Machine_Bicep_Curl": {
+   "ours": "Machine bicep curl",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "biceps"
+   ],
+   "match": {
+    "wgerId": 1424,
+    "name": "Biceps Curl Machine",
+    "url": "https://wger.de/en/exercise/1424/view",
+    "equipment": [],
+    "muscles": [
+     "biceps"
+    ],
+    "nameScore": 1,
+    "score": 1.15
+   },
+   "confidence": "medium",
+   "alternatives": [
+    {
+     "wgerId": 2633,
+     "name": "Preacher Curl Machine",
+     "equipment": [],
+     "score": 1.15
+    },
+    {
+     "wgerId": 95,
+     "name": "Biceps Curl With Cable",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 0.83
+    },
+    {
+     "wgerId": 1608,
+     "name": "Bodyweight Biceps Curl",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.82
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  },
+  "Lying_Leg_Curls": {
+   "ours": "Lying leg curl",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "hamstrings"
+   ],
+   "match": {
+    "wgerId": 364,
+    "name": "Leg Curl",
+    "url": "https://wger.de/en/exercise/364/view",
+    "equipment": [],
+    "muscles": [
+     "hamstrings",
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 1.2
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 365,
+     "name": "Leg Curls (laying)",
+     "equipment": [],
+     "score": 0.87
+    },
+    {
+     "wgerId": 366,
+     "name": "Leg Curls (sitting)",
+     "equipment": [],
+     "score": 0.87
+    },
+    {
+     "wgerId": 371,
+     "name": "Leg Press",
+     "equipment": [],
+     "score": 0.7
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 399,
+     "kept": false,
+     "reason": "uploaded by the same person as the watermarked pictures: provenance unclear"
+    }
+   ]
+  },
+  "Seated_Calf_Raise": {
+   "ours": "Seated calf raise",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "calves"
+   ],
+   "match": {
+    "wgerId": 590,
+    "name": "Sitting Calf Raises",
+    "url": "https://wger.de/en/exercise/590/view",
+    "equipment": [],
+    "muscles": [
+     "soleus"
+    ],
+    "nameScore": 1,
+    "score": 1.15
+   },
+   "confidence": "high",
+   "alternatives": [
+    {
+     "wgerId": 1243,
+     "name": "Double Leg Calf Raise",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.83
+    },
+    {
+     "wgerId": 1274,
+     "name": "Sitting Calf Stretch (Dorsiflexion)",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.83
+    },
+    {
+     "wgerId": 702,
+     "name": "Calf raises, one legged",
+     "equipment": [],
+     "score": 0.78
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  }
+ }
+}

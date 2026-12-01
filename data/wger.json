@@ -1,0 +1,345 @@
+{
+ "_note": "Extra tutorial content from wger.de (free, open-source exercise database). Each description and image keeps its own licence and author. Built by tools/build-wger.mjs; the app never calls wger at runtime.",
+ "source": "https://wger.de",
+ "exercises": {
+  "Leverage_Chest_Press": {
+   "wgerId": 129,
+   "name": "Chest Press",
+   "url": "https://wger.de/en/exercise/129/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "• Adjust the seat height so that the grips are parallel to your chest.\n• Use your legs to push the foot forward pedal.\n• Bring the handles to the start position.\n• Keep your back in contact with the back pad, press outwards.\n• Press the handles away from your chest and exhale.\n• Allow the handles to come in gently until they reach your chest.\n• Allow the handles to return to your chest as you inhale.",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "wger.de"
+    }
+   },
+   "images": []
+  },
+  "Triceps_Pushdown_-_Rope_Attachment": {
+   "wgerId": 1185,
+   "name": "Triceps Pushdown",
+   "url": "https://wger.de/en/exercise/1185/view",
+   "confidence": "high",
+   "description": {},
+   "images": []
+  },
+  "Dead_Bug": {
+   "wgerId": 178,
+   "name": "Deadbug",
+   "url": "https://wger.de/en/exercise/178/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "Lie on your back, with your hips and knees bent to 90°. Raise both arms toward the ceiling. Pull your lower back to the floor to eliminate the gap. Start by pressing one leg out, and tapping the heel to the floor. \"As you extend one leg, exhale as much as you can, keeping your lower back glued to the floor,\" Dunham says. When you can’t exhale any more, pull your knee back to the starting position. Make this more difficult by holding weight in your hands, or by lowering opposite arm and leg.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "Metin"
+    }
+   },
+   "images": []
+  },
+  "Plank": {
+   "wgerId": 458,
+   "name": "Plank",
+   "url": "https://wger.de/en/exercise/458/view",
+   "confidence": "medium",
+   "description": {
+    "en": {
+     "text": "Get into a position on the floor supporting your weight on your forearms and toes. Arms are bent and directly below the shoulder.\nKeep your body straight at all times and hold this position as long as possible. To increase difficulty an arm or leg can be raised while performing this exercise.",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "YYCfit / BFad07"
+    }
+   },
+   "images": [
+    {
+     "file": "data/wger/images/458-346.png",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "utkb",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/458/view",
+     "original": "https://wger.de/media/exercise-images/458/b7bd9c28-9f1d-4647-bd17-ab6a3adf5770.png",
+     "isMain": true
+    }
+   ]
+  },
+  "Leg_Press": {
+   "wgerId": 371,
+   "name": "Leg Press",
+   "url": "https://wger.de/en/exercise/371/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "The leg press is a weight training exercise in which the individual pushes a weight or resistance away from them using their legs.",
+     "license": "CC0 1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "author": "BFad07"
+    }
+   },
+   "images": []
+  },
+  "Leg_Extensions": {
+   "wgerId": 369,
+   "name": "Leg Extension",
+   "url": "https://wger.de/en/exercise/369/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "The leg extension is a resistance weight training exercise that targets the quadriceps muscle in the legs. The exercise is done using a machine called the Leg Extension Machine. There are various manufacturers of these machines and each one is slightly different. Most gym and weight rooms will have the machine in their facility. The leg extension is an isolated exercise targeting one specific muscle group, the quadriceps. It should not be considered as a total leg workout, such as the squat or deadlift. The exercise consists of bending the leg at the knee and extending the legs, then lowering them back to the original position.",
+     "license": "CC0 1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "author": "BFad07"
+    }
+   },
+   "images": []
+  },
+  "Thigh_Adductor": {
+   "wgerId": 12,
+   "name": "Seated Hip Adduction",
+   "url": "https://wger.de/en/exercise/12/view",
+   "confidence": "high",
+   "description": {},
+   "images": []
+  },
+  "Wide-Grip_Lat_Pulldown": {
+   "wgerId": 723,
+   "name": "Wide-grip Pulldown",
+   "url": "https://wger.de/en/exercise/723/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "Starting position:\n• Arms extended overhead, feeling a stretch in your lats.\n• Keep your shoulders depressed (don’t shrug upward).\nPulling phase (concentric):\n• Pull the bar down to your upper chest or collarbone area by driving your elbows down and back.\n• Keep your chest lifted and squeeze your shoulder blades together at the bottom.",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "tuckerm"
+    }
+   },
+   "images": []
+  },
+  "Seated_Cable_Rows": {
+   "wgerId": 1117,
+   "name": "Seated Cable Row",
+   "url": "https://wger.de/en/exercise/1117/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "• Take a seat on the machine with your feet planted, a little wider than shoulder width. Drive the heels, and squeeze the glutes. Grab onto the cable handle.\n• Sit up tall with a slight bend through the knees. Tighten up the abs and low back to maintain a perpendicular angle to the floor with your torso.\n• Roll the shoulders back and down. Squeeze them together as you row, thinking about pinching a pencil in between them. As you do this, pull the handle back towards you, landing right above your belly button.\n• Pause here for a moment before returning the handle, still squeezing the shoulder blades. Once you've returned the weight to the stack, then allow the shoulder blades to relax, without pulling the torso forward.\n• Repeat the movement.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "Franpol"
+    }
+   },
+   "images": []
+  },
+  "Hyperextensions_Back_Extensions": {
+   "wgerId": 301,
+   "name": "Hyperextensions",
+   "url": "https://wger.de/en/exercise/301/view",
+   "confidence": "medium",
+   "description": {
+    "en": {
+     "text": "Lie on the hyperextension pillow with your navel at the front edge, allowing your upper body to hang freely. Tighten all your back muscles and raise your torso until you're horizontal, but no higher. Lower yourself slowly, maintaining a steady flow of muscles.",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "wger.de"
+    }
+   },
+   "images": [
+    {
+     "file": "data/wger/images/301-11.png",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "Everkinetic",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/301/view",
+     "original": "https://wger.de/media/exercise-images/128/Hyperextensions-1.png",
+     "isMain": false
+    },
+    {
+     "file": "data/wger/images/301-12.png",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "Everkinetic",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/301/view",
+     "original": "https://wger.de/media/exercise-images/128/Hyperextensions-2.png",
+     "isMain": false
+    }
+   ]
+  },
+  "One-Legged_Cable_Kickback": {
+   "wgerId": 1723,
+   "name": "Glute Kickback (Machine)",
+   "url": "https://wger.de/en/exercise/1723/view",
+   "confidence": "medium",
+   "description": {
+    "en": {
+     "text": "Drive through your heel, not your toes, to hit the glute.\nDon’t hyperextend your lower back at the top.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "barry"
+    }
+   },
+   "images": []
+  },
+  "Butt_Lift_Bridge": {
+   "wgerId": 265,
+   "name": "Glute Bridge",
+   "url": "https://wger.de/en/exercise/265/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "Lie on you back with your hips and knees flexed, feet on the ground. From this position, raise your butt off of the ground to a height where your body makes a straight line from your knees to your shoulders. To make the exercise more intense, you can add weight by letting a barbell rest on your hips as you complete the motion, or you can put your feet on a slightly higher surface such as a step or a bench.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "tdprice12"
+    }
+   },
+   "images": []
+  },
+  "Thigh_Abductor": {
+   "wgerId": 1748,
+   "name": "Machine Hip Abduction",
+   "url": "https://wger.de/en/exercise/1748/view",
+   "confidence": "high",
+   "description": {},
+   "images": []
+  },
+  "Seated_Leg_Curl": {
+   "wgerId": 364,
+   "name": "Leg Curl",
+   "url": "https://wger.de/en/exercise/364/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "The leg curl, also known as the hamstring curl, is an isolation exercise that targets the hamstring muscles. The exercise involves flexing the lower leg against resistance towards the buttocks. Other exercises that can be used to strengthen the hamstrings are the glute-ham raise and the deadlift.",
+     "license": "CC0 1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "author": "BFad07"
+    }
+   },
+   "images": []
+  },
+  "Leverage_Shoulder_Press": {
+   "wgerId": 543,
+   "name": "Shoulder Press, on Machine",
+   "url": "https://wger.de/en/exercise/543/view",
+   "confidence": "medium",
+   "description": {},
+   "images": [
+    {
+     "file": "data/wger/images/543-195.png",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "wger.de",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/543/view",
+     "original": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-2.png",
+     "isMain": true
+    },
+    {
+     "file": "data/wger/images/543-196.png",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "wger.de",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/543/view",
+     "original": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-1.png",
+     "isMain": false
+    }
+   ]
+  },
+  "Reverse_Machine_Flyes": {
+   "wgerId": 139,
+   "name": "Butterfly Reverse",
+   "url": "https://wger.de/en/exercise/139/view",
+   "confidence": "high",
+   "description": {},
+   "images": []
+  },
+  "Butterfly": {
+   "wgerId": 135,
+   "name": "Butterfly",
+   "url": "https://wger.de/en/exercise/135/view",
+   "confidence": "medium",
+   "description": {
+    "en": {
+     "text": "Sit on the butterfly machine, the feet have a good contact with the floor, the upper arms are parallel to the floor. Press your arms together till the handles are practically together (but aren't!). Go slowly back. The weights should stay all the time in the air.",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "wger.de"
+    }
+   },
+   "images": [
+    {
+     "file": "data/wger/images/135-111.png",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "Everkinetic",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/135/view",
+     "original": "https://wger.de/media/exercise-images/98/Butterfly-machine-2.png",
+     "isMain": true
+    },
+    {
+     "file": "data/wger/images/135-112.png",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "Everkinetic",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/135/view",
+     "original": "https://wger.de/media/exercise-images/98/Butterfly-machine-1.png",
+     "isMain": false
+    }
+   ]
+  },
+  "Machine_Bicep_Curl": {
+   "wgerId": 1424,
+   "name": "Biceps Curl Machine",
+   "url": "https://wger.de/en/exercise/1424/view",
+   "confidence": "medium",
+   "description": {
+    "en": {
+     "text": "The biceps curl machine is designed to isolate the biceps muscles and provide a controlled range of motion. Sit on the machine with your back against the pad and adjust the seat so your arms are aligned with the machine's handles or pads. Grip the handles firmly, keeping your elbows fixed in place, and curl the handles upward by contracting your biceps. Slowly lower the handles to the starting position, maintaining control throughout the movement.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "hpmbala@gmail.com"
+    }
+   },
+   "images": []
+  },
+  "Lying_Leg_Curls": {
+   "wgerId": 364,
+   "name": "Leg Curl",
+   "url": "https://wger.de/en/exercise/364/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "The leg curl, also known as the hamstring curl, is an isolation exercise that targets the hamstring muscles. The exercise involves flexing the lower leg against resistance towards the buttocks. Other exercises that can be used to strengthen the hamstrings are the glute-ham raise and the deadlift.",
+     "license": "CC0 1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "author": "BFad07"
+    }
+   },
+   "images": []
+  },
+  "Seated_Calf_Raise": {
+   "wgerId": 590,
+   "name": "Sitting Calf Raises",
+   "url": "https://wger.de/en/exercise/590/view",
+   "confidence": "high",
+   "description": {
+    "en": {
+     "text": "Sit on a bench for calf raises and check that the feet are half free and that you can completely stretch the calf muscles down. Pull your calves up, going as far (up) as you can. Make at the highest point a short pause of 1 or 2 seconds and go down.",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+     "author": "wger.de"
+    }
+   },
+   "images": []
+  }
+ }
+}

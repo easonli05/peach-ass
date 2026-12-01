@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); one at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v30';
+const VERSION = 'peach-ass-v31';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -19,7 +19,9 @@ const SHELL = [
 ];
 const OPTIONAL = ['data/videos.json'];   // Ariel's demo links: nice to have, edited by hand
 const PARALLEL = 1;           // photos are fetched one at a time
-const isPhoto = (url) => new URL(url, self.location).pathname.includes('/data/images/');
+// Photos are kept across versions: the exercise photos and wger.de pictures (data/wger/images/). data/wger.json
+// itself is fetched fresh for each version.
+const isPhoto = (url) => { const p = new URL(url, self.location).pathname; return p.includes('/data/images/') || p.includes('/data/wger/images/'); };
 const isThumb = (url) => new URL(url, self.location).pathname.includes('/data/thumbs/');
 // Thumbnails always skip the browser's HTTP cache, so a stale drawing can never be stored under a new version.
 const fresh = (u) => new Request(u, { cache: 'reload' });
@@ -88,7 +90,13 @@ async function photoList() {
   const cache = await caches.open(VERSION);
   const res = (await cache.match('data/exercises.json')) || (await fetch('data/exercises.json'));
   const list = await res.json();
-  return [...new Set(list.flatMap((e) => e.images || []))];
+  // wger.de extras: the file and its pictures are filled in the background, one at a time, like the photos.
+  let wger = [];
+  try {
+    const w = (await cache.match('data/wger.json')) || (await fetch('data/wger.json'));
+    if (w.ok) { const j = await w.clone().json(); wger = ['data/wger.json', ...Object.values(j.exercises || {}).flatMap((e) => (e.images || []).map((i) => i.file))]; }
+  } catch (_) { /* offline or missing: no extras this time */ }
+  return [...new Set([...list.flatMap((e) => e.images || []), ...wger])];
 }
 
 async function photoCount() {

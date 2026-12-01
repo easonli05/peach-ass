@@ -4,7 +4,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 
 // The data the app ships with (filled by app.js at start). `cards` is the English
 // content with the Chinese overlay applied when the app is in Chinese.
@@ -145,6 +145,38 @@ export function moreDetailHTML(dbEntry) {
       <ol lang="en">${dbEntry.instructions.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
       <p class="muted small">${t('more.source')}</p>
     </details>`;
+}
+
+// ---------- wger.de (extra tutorial source; our step cards stay the main teaching) ----------
+// data/wger.json is built once by tools/build-wger.mjs; the app never calls wger. Every picture and text keeps its
+// own credit: author · licence · wger.de.
+const wgerOf = (id) => (data.wger && Object.prototype.hasOwnProperty.call(data.wger.exercises || {}, id) ? data.wger.exercises[id] : null);
+const wgerCredit = (c, source) => `<p class="wger-credit">${c.author ? `${esc(c.author)} · ` : ''}<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a> · <a href="${esc(source)}" target="_blank" rel="noopener">wger.de</a></p>`;
+// "另一個角度 / Another view": wger's picture(s) under our own start/end demo (never instead of it).
+export function wgerViewHTML(id, name) {
+  const w = wgerOf(id);
+  if (!w || !w.images?.length) return '';
+  return `<section class="wger-view" aria-label="${esc(t('wger.view'))}">
+    <p class="eyebrow">${t('wger.view')}</p>
+    ${w.images.map((img) => `<figure>
+      <img src="${esc(img.file)}" alt="${esc(t('wger.alt', { name }))}" loading="lazy" decoding="async" onerror="this.closest('figure').hidden = true">
+      <figcaption>${wgerCredit(img, img.source || w.url)}</figcaption>
+    </figure>`).join('')}
+  </section>`;
+}
+// "wger 說明 / wger description" under 更多細節, collapsed: Traditional Chinese if wger has it, otherwise English.
+export function wgerDescHTML(id) {
+  const w = wgerOf(id);
+  const d = w && (w.description?.zh || w.description?.en);
+  if (!d) return '';
+  const isEn = !w.description?.zh;
+  return `<details class="more wger-desc">
+    <summary>${t('wger.desc')}</summary>
+    <p class="wger-desc__text" ${isEn ? 'lang="en"' : ''}>${esc(d.text).replace(/\n/g, '<br>')}</p>
+    ${isEn && getLang() === 'zh' ? `<p class="muted small">${t('wger.onlyEn')}</p>` : ''}
+    <p class="muted small">${t('wger.cardsWin')}</p>
+    ${wgerCredit(d, w.url)}
+  </details>`;
 }
 
 let toastTimer;
