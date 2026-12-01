@@ -673,6 +673,25 @@ if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
   });
   // Going to the background (or coming back) is also a safe moment, on the same screens.
   document.addEventListener('visibilitychange', () => { reloadForUpdate(routeName()); });
+  // Checking for a new version: an iPhone Home Screen app can go a day without checking on its own (Eason,
+  // 2026-12-01: Ruby's icon stayed on an old version while Safari had the new one). So the app asks when it opens,
+  // when it comes back to the front and when it comes back online, at most once a minute. A failed check (offline,
+  // bad signal) doesn't count, so the next trigger (coming back online, back to the front) tries again at once. A
+  // trigger inside the minute isn't dropped: one more check runs when the minute is up, if the app is still in front.
+  // ✍️ Claude · 2026-12-01
+  let swReg = null; let lastCheck = 0; let retry = null;
+  const checkForUpdate = () => {
+    if (!swReg || navigator.onLine === false) return;
+    const wait = 60000 - (Date.now() - lastCheck);
+    if (wait > 0) {
+      if (!retry) retry = setTimeout(() => { retry = null; if (document.visibilityState === 'visible') checkForUpdate(); }, wait);
+      return;
+    }
+    lastCheck = Date.now();
+    try { swReg.update().catch(() => { lastCheck = 0; }); } catch (_) { /* not supported */ }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+  window.addEventListener('online', checkForUpdate);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.onLine) tellWorker('fill'); });
   window.addEventListener('load', async () => {
     try {
@@ -681,6 +700,8 @@ if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
       const newest = reg.installing || reg.waiting;
       if (newest) watchWorker(newest, reg); else if (reg.active) setSw('ready');
       reg.addEventListener('updatefound', () => watchWorker(reg.installing, reg));
+      swReg = reg;
+      if (reg.active) checkForUpdate();   // on open (not during the very first install)
     } catch (err) { console.warn('Offline setup failed', err); setSw('failed'); }
   });
 }
