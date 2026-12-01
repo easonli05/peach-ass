@@ -121,6 +121,10 @@ const EN = {
   'off.photos': ({ have, total }) => `Works offline ✓ · photos ${have} / ${total}`,
   'off.fetching': 'Downloading photos…', 'off.fill': 'Download missing photos', 'off.needNet': 'Connect to the internet first, then try again.',
   'demo.missing': 'The photo shows up once you’re back online.',
+  // Ariel Yu demo links
+  'vid.demo': ({ title }) => `▶ Watch Ariel's demo: ${title}`, 'vid.net': 'Needs internet', 'vid.tips': 'Common mistakes',
+  'vid.skip23': '⚠ Only follow moves 1 and 4. Skip moves 2 and 3, they’re hard on the shoulders.',
+  'vid.credit': ({ handle }) => `Demo video links go to Ariel Yu's (${handle}) Instagram. All videos belong to her.`,
   // store errors
   'err.json': "That file isn't a Peach Ass backup (it isn't valid JSON).", 'err.notBackup': "That file isn't a Peach Ass backup.",
   'err.damaged': 'That backup looks damaged, so nothing was changed.', 'err.storage': "Couldn't save on this phone (storage is full or blocked). Nothing was changed.",
@@ -228,6 +232,9 @@ const ZH = {
   'off.photos': ({ have, total }) => `可以離線使用 ✓ · 照片 ${have} / ${total}`,
   'off.fetching': '正在下載照片…', 'off.fill': '下載缺少的照片', 'off.needNet': '請先連上網路，再試一次。',
   'demo.missing': '連上網路後，照片就會出現。',
+  'vid.demo': ({ title }) => `▶ 看 Ariel 示範：${title}`, 'vid.net': '需要網路', 'vid.tips': '常見錯誤',
+  'vid.skip23': '⚠ 只看第 1 和第 4 個動作。第 2、3 個動作對肩膀負擔大，請跳過。',
+  'vid.credit': ({ handle }) => `示範影片連結來自 Ariel Yu（${handle}）的 Instagram，版權屬於她。`,
   'err.json': '這不是 Peach Ass 的備份檔（不是有效的 JSON）。', 'err.notBackup': '這不是 Peach Ass 的備份檔。',
   'err.damaged': '這個備份看起來壞掉了，所以沒有做任何變更。', 'err.storage': '無法存到這支手機（空間滿了或被封鎖），沒有做任何變更。',
   'err.load': '教練載入失敗', 'err.loadSub': '請在有網路時打開一次 App，之後就能離線使用。',

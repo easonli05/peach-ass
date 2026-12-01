@@ -8,7 +8,31 @@ import { t } from './i18n.js';
 
 // The data the app ships with (filled by app.js at start). `cards` is the English
 // content with the Chinese overlay applied when the app is in Chinese.
-export const data = { db: new Map(), cards: null, base: null, zh: null };
+export const data = { db: new Map(), cards: null, base: null, zh: null, videos: null };
+
+// ---------- Ariel Yu's demo links (data/videos.json, edited by hand) ----------
+// Plain links that open her public Reels in Instagram / Safari. Nothing of hers is downloaded or embedded.
+// Her "lower" / "upper" tips map to our regions; shoulders, chest, core and lower back get none.
+const REGION_GROUP = { quads: 'lower', 'inner-thighs': 'lower', glutes: 'lower', hamstrings: 'lower', calves: 'lower', arms: 'upper', 'upper-back': 'upper' };
+const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/www\.instagram\.com\/[A-Za-z0-9_\-./?=&]*$/.test(u) ? u : null);
+const links = (list) => (Array.isArray(list) ? list.filter((v) => v && typeof v.title === 'string' && v.title && safeUrl(v.url)) : []);
+export const exerciseVideos = (id) => links(data.videos?.exercises?.[id]);
+export const warmupVideos = () => links(data.videos?.warmup);
+export const regionTips = (regionId) => (REGION_GROUP[regionId] ? links(data.videos?.regionTips?.[REGION_GROUP[regionId]]) : []);
+export const creator = () => (data.videos?.creator && safeUrl(data.videos.creator.profile) ? data.videos.creator : null);
+
+export function videoButtonsHTML(list) {
+  if (!list.length) return '';
+  return `<section class="vids">${list.map((v) => `${v.warning === 'skip23' ? `<p class="warnbox" role="note">${t('vid.skip23')}</p>` : ''}
+    <a class="btn btn--soft vid" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(t('vid.demo', { title: v.title }))}</a>`).join('')}
+    <p class="vids__note">${t('vid.net')}</p></section>`;
+}
+
+export function tipsHTML(list) {
+  if (!list.length) return '';
+  return `<section class="tips"><h3>${t('vid.tips')} <span class="vids__note">· ${t('vid.net')}</span></h3>
+    <ul class="plain-list links">${list.map((v) => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a></li>`).join('')}</ul></section>`;
+}
 
 export function applyLang(lang) {
   const c = JSON.parse(JSON.stringify(data.base));

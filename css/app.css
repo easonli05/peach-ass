@@ -369,3 +369,14 @@ main:focus, main:focus-visible { outline: none; }
 .demo--missing .demo__missing { display: block; position: absolute; left: 16px; right: 16px; bottom: 14px; text-align: center; font-size: 15px; color: var(--muted); }
 .demo--missing.demo--side { aspect-ratio: 4 / 3; }
 .excard img.img--placeholder { object-fit: contain; padding: 14px; background: var(--surface-2); }
+
+/* Ariel Yu demo links: plain buttons out to Instagram */
+.vids { display: grid; gap: 10px; }
+.vid { justify-content: flex-start; text-align: left; min-height: 52px; }
+.vids__note { font-size: 13px; color: var(--muted); font-weight: 600; }
+.vids > .vids__note { margin-top: -2px; padding-left: 4px; }
+/* safety box: fixed peach + dark text in both themes (contrast about 12:1) */
+.warnbox { background: #FFD9C2; color: #3A1A0E; border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 16px; line-height: 1.45; }
+.tips { background: var(--surface); border-radius: var(--r); padding: 14px 18px; box-shadow: var(--shadow); }
+.tips h3 { font-size: 17px; margin-bottom: 6px; }
+.tips a { color: var(--accent); }

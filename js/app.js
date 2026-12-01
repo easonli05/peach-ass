@@ -1,6 +1,6 @@
 // Peach Ass · router and screens.  ✍️ Claude · 2026-12-01
 import { state, save, backupText, parseBackup, replaceAll, resetAll, today } from './store.js';
-import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, applyLang } from './ui.js';
+import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, applyLang, exerciseVideos, regionTips, videoButtonsHTML, tipsHTML, creator } from './ui.js';
 import { t, setLang, getLang, locale, quote } from './i18n.js';
 import { renderBodyMap, togglePick } from './bodymap.js';
 import { renderSession, planForToday, buildFromRegions, startSession, coachLine, stopTimers, sessionLabel } from './session.js';
@@ -136,6 +136,7 @@ function muscle(id) {
       <div><p class="eyebrow">${r.side === 'front' ? t('muscle.front') : t('muscle.back')}</p><h1>${esc(r.label)}</h1>
       <p class="muted">${t('muscle.count', { n: r.exercises.length })}</p></div></header>
     <ul class="exlist">${r.exercises.map(exCard).join('')}</ul>
+    ${tipsHTML(regionTips(r.id))}
     <button class="btn ${picked ? '' : 'btn--soft'} btn--big" data-act="pick">${picked ? t('muscle.added') : t('muscle.add')}</button>
     ${state.selected.length ? `<button class="btn btn--primary btn--big" data-act="build">${t('muscle.build', { n: state.selected.length })}</button>` : ''}`;
   wireFavs(main, () => muscle(id));
@@ -156,6 +157,7 @@ function exercise(id) {
     ${demoHTML(db?.images, card.name)}
     <p class="coach"><span aria-hidden="true">🍑</span> ${esc(coachLine(id))}</p>
     ${stepsHTML(card, card.name)}
+    ${videoButtonsHTML(exerciseVideos(id))}
     <section class="card cues"><h3>${t('ex.remember')}</h3><ul class="chips">${card.cues.map((c) => `<li class="chip">${quote(esc(c))}</li>`).join('')}</ul></section>
     <p class="hint">${esc(card.startHint)}</p>
     ${state.active ? '' : `<button class="btn btn--primary btn--big" data-act="now">${t('ex.now')}</button>
@@ -285,6 +287,7 @@ function settings() {
       <picture class="brand brand--small"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
+      ${creator() ? `<p class="small">${t('vid.credit', { handle: `<a href="${esc(creator().profile)}" target="_blank" rel="noopener">${esc(creator().handle || '@arielyu.fit')}</a>` })}</p>` : ''}
       <p class="small" id="offline-status">${offlineStatus()}</p>
       <button class="btn btn--soft" id="photo-fill" type="button" ${showFillButton() ? '' : 'hidden'}>${t('off.fill')}</button>
       <p class="small muted">${t('set.about3')}</p>
@@ -372,6 +375,8 @@ async function boot() {
       fetch('data/cards.json').then((r) => r.json()),
       fetch('data/cards.zh.json').then((r) => r.json()),
     ]);
+    // Optional: Ariel's demo links. A missing or broken file just means no buttons.
+    try { data.videos = await fetch('data/videos.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.videos = null; }
     data.db = new Map(ex.map((e) => [e.id, e]));
     data.base = cards; data.zh = zh;
     setLang(state.profile.lang);

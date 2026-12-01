@@ -1,0 +1,37 @@
+{
+  "creator": { "name": "Ariel Yu", "handle": "@arielyu.fit", "profile": "https://www.instagram.com/arielyu.fit/" },
+  "exercises": {
+    "Leg_Press": [
+      { "title": "腿推機腳位", "url": "https://www.instagram.com/reel/Df7qA75ALEg/" }
+    ],
+    "One-Legged_Cable_Kickback": [
+      { "title": "滑輪臀部後踢變化", "url": "https://www.instagram.com/reel/DgDZ6SBpAK-/" }
+    ],
+    "Butt_Lift_Bridge": [
+      { "title": "髖推技巧", "url": "https://www.instagram.com/reel/DgLa93-pk7s/" },
+      { "title": "臀部啟動拆解", "url": "https://www.instagram.com/reel/DgYD8wbJ8SL/" }
+    ],
+    "Triceps_Pushdown_-_Rope_Attachment": [
+      { "title": "三頭肌（含滑輪下壓）", "url": "https://www.instagram.com/reel/DgSl36aJsXI/" },
+      { "title": "滑輪練背、三頭", "url": "https://www.instagram.com/reel/DgQjIPLJaUi/", "warning": "skip23" }
+    ],
+    "Wide-Grip_Lat_Pulldown": [
+      { "title": "滑輪練背、三頭", "url": "https://www.instagram.com/reel/DgQjIPLJaUi/", "warning": "skip23" }
+    ],
+    "Seated_Cable_Rows": [
+      { "title": "滑輪練背、三頭", "url": "https://www.instagram.com/reel/DgQjIPLJaUi/", "warning": "skip23" }
+    ]
+  },
+  "warmup": [
+    { "title": "髖關節活動度 7 式", "url": "https://www.instagram.com/reel/DgFtiq1Joex/" }
+  ],
+  "regionTips": {
+    "lower": [
+      { "title": "下肢訓練常見錯誤 1", "url": "https://www.instagram.com/reel/DgQLaBRJ4Jq/" },
+      { "title": "下肢訓練常見錯誤 2", "url": "https://www.instagram.com/reel/DgA9Lk8pP27/" }
+    ],
+    "upper": [
+      { "title": "上肢訓練常見錯誤", "url": "https://www.instagram.com/reel/Df7dAOVJF1m/" }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // Peach Ass · workout session, rest timer, progression.  ✍️ Claude · 2026-12-01
 import { state, save, today, fmtWeight, toDisplay, fromDisplay, fmtDelta } from './store.js';
-import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, unlockAudio, chime, keepAwake, toast } from './ui.js';
+import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, unlockAudio, chime, keepAwake, toast, exerciseVideos, warmupVideos, videoButtonsHTML } from './ui.js';
 import { computeBadges } from './progress.js';
 import { t, quote } from './i18n.js';
 
@@ -182,6 +182,7 @@ function warmupView(a) {
   return `
     ${header(a, t('warm.title'), t('warm.sub'))}
     <section class="stack">${items}</section>
+    ${videoButtonsHTML(warmupVideos())}
     <section class="card"><h3>${t('warm.today')}</h3><ol class="plain-list">${list}</ol></section>
     <button class="btn btn--primary btn--big" data-act="to-exercise">${t('warm.go')}</button>`;
 }
@@ -247,6 +248,7 @@ function exerciseView(a) {
     <p class="coach"><span aria-hidden="true">🍑</span> ${esc(coachLine(it.id))}</p>
     ${tracker}
     ${stepsHTML(card, card.name)}
+    ${videoButtonsHTML(exerciseVideos(it.id))}
     <p class="hint">${esc(card.startHint)}</p>
     ${moreDetailHTML(db)}
     <button class="btn-text" data-act="skip-ex">${t('ses.skipEx')}</button>`;

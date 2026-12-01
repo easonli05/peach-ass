@@ -66,3 +66,11 @@ Removed from the blueprint list: barbell hip thrust (the database has no hip thr
 - **A photo that isn't cached while offline** shows a soft tile with the peach logo and "連上網路後，照片就會出現。" instead of a broken image. On an exercise page the whole demo becomes the tile, even if only one of its two photos is missing.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Ariel Yu demo links (Eason, 2026-12-01)
+- Optional "▶ 看 Ariel 示範 / Watch Ariel's demo" buttons link to public Instagram Reels by Ariel Yu (@arielyu.fit). They are plain links that open the Reel in Instagram or Safari. Nothing of hers is downloaded, embedded, copied or re-hosted (no videos, captions or thumbnails). Credit with a link to her profile is in Settings → About.
+- **Edit `data/videos.json` by hand to add or change links.** `exercises` uses the exercise ids from `data/cards.json`; `warmup` shows on the warm-up screen; `regionTips.lower` shows "常見錯誤 / Common mistakes" on the front-of-legs, inner-thighs, glutes, back-of-legs and calves pages, and `regionTips.upper` on arms and upper back (shoulders, chest, core and lower back get none). Only `https://www.instagram.com/…` links are accepted; anything else, an empty list or a missing/broken file just shows no button.
+- The optional `"warning": "skip23"` field shows a peach safety box above that link: only follow moves 1 and 4, skip 2 and 3 (hard on the shoulders).
+- The Reels need internet (a small "需要網路 / Needs internet" note says so); the step cards stay the main teaching offline. After editing the file, bump `VERSION` in `sw.js` so phones fetch it.
+
+<sub>✍️ Claude · 2026-12-01</sub>
