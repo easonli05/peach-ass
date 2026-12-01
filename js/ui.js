@@ -148,7 +148,7 @@ export function moreDetailHTML(dbEntry) {
 }
 
 let toastTimer;
-export function toast(msg) {
+export function toast(msg, ms = 2600) {
   let el = document.getElementById('toast');
   if (!el) {
     el = document.createElement('div');
@@ -158,7 +158,7 @@ export function toast(msg) {
   el.textContent = msg;
   el.classList.add('toast--show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('toast--show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('toast--show'), ms);
 }
 
 // A soft two-note chime when rest ends. The audio context is unlocked on a tap.

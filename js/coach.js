@@ -2,7 +2,7 @@
 // The chat is kept on the phone in her app data (last 30 messages, so it is in backups); the server keeps none.  ✍️ Claude · 2026-12-01
 import { state, save, today } from './store.js';
 import { t, getLang } from './i18n.js';
-import { esc, exName } from './ui.js';
+import { esc, exName, toast } from './ui.js';
 import { princessOn } from './cheers.js';
 import * as server from './server.js';
 
@@ -34,7 +34,9 @@ export function renderCoach(main, go) {
   goFn = go;
   if (!server.connected()) {
     main.innerHTML = `${top()}<section class="card coach-empty"><p class="coach-empty__icon" aria-hidden="true">👑</p>
-      <h2>${t('coach.notConnected')}</h2><p class="muted">${t('coach.notConnectedSub')}</p></section>`;
+      <h2>${t('coach.notConnected')}</h2><p class="muted">${t('coach.notConnectedSub')}</p></section>
+      ${pasteLinkHTML()}`;
+    wirePasteLink(main, () => renderCoach(main, go));
     return;
   }
   if (!online()) {
@@ -73,6 +75,31 @@ export function renderCoach(main, go) {
   scrollDown(main);
   if (pending && !waiting) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
   loadWeekly(main);
+}
+
+// "Paste the setup link": the way to connect the Home Screen app (it can't receive the link itself).
+export function pasteLinkHTML() {
+  return `<section class="card form paste-link">
+    <h3>${t('srv.pasteTitle')}</h3>
+    <p class="muted small">${t('srv.pasteSub')}</p>
+    <textarea id="paste-link" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://easonli05.github.io/peach-ass/#setup=…" aria-label="${t('srv.pasteTitle')}"></textarea>
+    <button class="btn btn--primary" type="button" data-act="paste-link">${t('srv.pasteGo')}</button>
+    <p class="small" id="paste-status" role="status"></p>
+  </section>`;
+}
+export function wirePasteLink(root, after) {
+  const box = root.querySelector('#paste-link'); const btn = root.querySelector('[data-act="paste-link"]');
+  if (!box || !btn) return;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const ok = await server.connectFromText(box.value);
+    btn.disabled = false;
+    if (!ok) { root.querySelector('#paste-status').textContent = t('srv.pasteBad'); return; }
+    box.value = '';
+    toast(t('srv.linked'));
+    server.backup();
+    after();
+  });
 }
 
 const top = () => `<header class="topbar"><div><h1>${t('coach.title')}</h1><p class="muted">${t('coach.sub')}</p></div></header>`;

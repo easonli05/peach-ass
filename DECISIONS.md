@@ -141,3 +141,9 @@ Eason: "what about using current style but not ai washed". The cream and peach, 
 
 ## Home greeting follows Princess mode (2026-12-01)
 Eason: "the 公主 wording should be within the princess mode". With Princess mode on, the Home heading is still "Ruby公主" / "Princess Ruby". With it off, it is the plain name, or "你" / "there" when no name is saved. The coach's hello line already followed the mode. <sub>✍️ Claude · 2026-12-01</sub>
+
+## Connecting the Home Screen app (Eason, 2026-12-01)
+- On iPhone, a web app added to the Home Screen has its own storage, separate from Safari, and links always open in Safari. So the one-tap link connects Safari only.
+- Inside the app, a "貼上設定連結 / Paste the setup link" box (Coach tab when not connected, and Settings → 連接教練) takes the link, or the whole chat message containing it, with the same checks as the link itself (Eason's server only). After the link opens in a browser tab, the message says to paste it in the Home Screen app too.
+
+<sub>✍️ Claude · 2026-12-01</sub>

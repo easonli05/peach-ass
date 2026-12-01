@@ -6,7 +6,7 @@ import { cheerOfTheDay, princessOn } from './cheers.js';
 import { renderBodyMap } from './bodymap.js';
 import { renderSession, planForToday, buildFromRegions, openToday, addToToday, hasOpenWorkout, requestFinish, coachLine, stopTimers, sessionLabel } from './session.js';
 import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
-import { renderCoach, askAbout } from './coach.js';
+import { renderCoach, askAbout, pasteLinkHTML, wirePasteLink } from './coach.js';
 import * as server from './server.js';
 
 const main = document.getElementById('main');
@@ -433,7 +433,7 @@ function coachCardHTML() {
   const info = server.serverInfo();
   const when = info.lastSyncAt ? new Date(info.lastSyncAt).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : null;
   if (!server.connected()) {
-    return `<section class="card form" id="srv-card">
+    return `${pasteLinkHTML()}<section class="card form" id="srv-card">
       <h3>${t('srv.title')}</h3>
       <p class="muted small">${t('srv.sub')}</p>
       <label class="field"><span>${t('srv.url')}</span><input id="srv-url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…"></label>
@@ -461,6 +461,7 @@ function coachCardHTML() {
 }
 function redrawCoachCard() {
   const el = document.getElementById('srv-card'); if (!el) return;
+  if (el.previousElementSibling?.classList.contains('paste-link')) el.previousElementSibling.remove();   // redrawn below
   el.outerHTML = coachCardHTML(); wireCoachCard();
 }
 function setStatus(s) { srvStatus = s; const el = document.getElementById('srv-status'); if (el) el.textContent = s; }
@@ -485,6 +486,7 @@ async function restoreFromServer() {
 }
 function wireCoachCard() {
   const card = document.getElementById('srv-card'); if (!card) return;
+  wirePasteLink(main, () => settings());
   const on = (k, fn) => card.querySelector(`[data-srv="${k}"]`)?.addEventListener('click', fn);
   on('save', async () => {
     const url = card.querySelector('#srv-url').value; const token = card.querySelector('#srv-token').value;
@@ -571,7 +573,7 @@ async function boot() {
   const setup = window.PEACH_PREVIEW ? null : await server.takeSetupLink();
   current = window.PEACH_PREVIEW ? 'home' : routeFromHash();
   render();
-  if (setup === true) { toast(t('srv.linked')); server.backup(); }   // her workouts so far go up right away (a 409 asks first)
+  if (setup === true) { toast(server.isHomeScreenApp() ? t('srv.linked') : t('srv.linkedSafari'), 8000); server.backup(); }   // her workouts so far go up right away (a 409 asks first)
   else if (setup === false) toast(t('srv.badLink'));
 }
 

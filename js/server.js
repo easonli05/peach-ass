@@ -83,8 +83,22 @@ export async function takeSetupLink(loc = location) {
   const m = /^#setup=([A-Za-z0-9+/_=-]+)$/.exec(loc.hash || '');
   try { history.replaceState(null, '', loc.pathname + loc.search); } catch (_) { try { loc.hash = ''; } catch (__) {} }
   if (!m) return false;
+  return connectFromSetup(m[1]);
+}
+
+// iPhone: a web app on the Home Screen has its own storage, separate from Safari, and links always open in Safari.
+// So inside the Home Screen app she pastes the same link (or the whole message it came in).
+export async function connectFromText(text) {
+  const m = /#setup=([A-Za-z0-9+/_=-]+)/.exec(String(text || ''));
+  return m ? connectFromSetup(m[1]) : false;
+}
+export const isHomeScreenApp = () => {
+  try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (_) { return false; }
+};
+
+async function connectFromSetup(code) {
   try {
-    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    const b64 = code.replace(/-/g, '+').replace(/_/g, '/');
     const json = new TextDecoder().decode(Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0)));
     const o = JSON.parse(json);
     const url = checkUrl(o?.url);
