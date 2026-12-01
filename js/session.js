@@ -1,7 +1,8 @@
 // Peach Ass · workout session, rest timer, progression.  ✍️ Claude · 2026-12-01
 import { state, save, today, fmtWeight, toDisplay, fromDisplay, fmtDelta } from './store.js';
 import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, unlockAudio, chime, keepAwake, toast, exerciseVideos, warmupVideos, videoButtonsHTML } from './ui.js';
-import { computeBadges, regionRecovery, recoveryText } from './progress.js';
+import { computeBadges, regionRecovery, recoveryText, thisWeek, weeklyStreak } from './progress.js';
+import { cheer, cheekyOn } from './cheers.js';
 import { t, quote } from './i18n.js';
 
 const SETS = 3;
@@ -245,6 +246,7 @@ function restHTML(a) {
       <p class="eyebrow">${t('rest.title')}</p>
       <p class="rest__time" id="rest-time">0:00</p>
       <p class="rest__cue" id="rest-cue">${quote(esc(card.cues[0]))}</p>
+      ${a.rest.cheer ? `<p class="rest__cheer">${esc(a.rest.cheer)}</p>` : ''}
       <div class="row"><button class="btn" data-act="rest-add">${t('rest.add')}</button><button class="btn" data-act="rest-skip">${t('rest.skip')}</button></div>
     </section>`;
 }
@@ -322,8 +324,10 @@ function exerciseView(a) {
       </section>`;
   }
 
+  const flash = a.flash; a.flash = null;   // the warm-up banner shows once
   return `
     ${header(a, esc(card.name), t('ses.exOf', { n: a.idx + 1, of: a.items.length }))}
+    ${flash ? `<p class="flash" role="status">${esc(flash)}</p>` : ''}
     ${restHTML(a)}
     ${demoHTML(db?.images, card.name)}
     <p class="coach"><span aria-hidden="true">🍑</span> ${esc(coachLine(it.id))}</p>
@@ -417,7 +421,9 @@ function summaryView(a) {
   }
   const badges = (a.newBadges || []).map((b) => `<li class="badge badge--on"><span>${b.icon}</span>${esc(b.name)}</li>`).join('');
   return `
-    ${header(a, t('sum.title'), t('sum.sub'))}
+    ${header(a, esc(a.headline || t('sum.title')), t('sum.sub'))}
+    ${a.note ? `<aside class="eason-note"><span class="eason-note__from">💌 ${t('cheer.from')}</span><p>${esc(a.note)}</p></aside>` : ''}
+    ${a.weekly ? `<p class="flash flash--small">${esc(a.weekly)}</p>` : ''}
     <section class="stats">
       <div class="stat"><b>${rec.items.length}</b><span>${t('sum.exercises')}</span></div>
       <div class="stat"><b>${sets}</b><span>${t('sum.sets')}</span></div>
@@ -458,7 +464,7 @@ function wire(root, a, go) {
   root.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', () => {
     const act = el.dataset.act;
     unlockAudio();
-    if (act === 'to-exercise') { a.stage = 'exercise'; a.idx = 0; rerender(); top(); }
+    if (act === 'to-exercise') { a.stage = 'exercise'; a.idx = 0; a.flash = cheer('warmupDone'); rerender(); top(); }
     if (act === 'set-done') { setDone(root, a); rerender(); }
     if (act === 'more') { a.items[a.idx].extra = true; rerender(); }
     if (act === 'next') { leave(a, { type: 'jump', to: a.idx + 1 }); rerender(); top(); }
@@ -503,6 +509,7 @@ function setDone(root, a) {
   it.extra = false;
   if (it.rating) { it.rating = null; it.staged = false; }   // more sets after rating: ask again when she leaves
   startRest(a);
+  if (a.rest && Math.random() < 1 / 3) a.rest.cheer = cheer('setDone');
 }
 
 function startRest(a) {
@@ -521,13 +528,17 @@ function rate(a, rating) {
   const hard = rating === 'hard' ? prevHard + 1 : 0;
   // Staged on the workout; saved to her history only when the workout is finished (see finish()).
   Object.assign(it, { rating, used, next, prevUsed, hard, staged: true });
-  if (rating === 'easy') toast(t('toast.next', { v: fmtValue(card, next) }));
+  const heavier = card.kind === 'weight' && prevUsed != null && used > prevUsed + 0.01;
+  const princess = heavier ? cheer('heavier', { delta: fmtDelta(used - prevUsed) }) : cheer('exerciseDone');
+  if (princess) toast(rating === 'easy' ? `${princess} · ${t('toast.next', { v: fmtValue(card, next) })}` : princess);
+  else if (rating === 'easy') toast(t('toast.next', { v: fmtValue(card, next) }));
   else if (hard >= 2) toast(t('toast.twoHard'));
   else toast(rating === 'hard' ? t('toast.hard') : t('toast.nice'));
 }
 
 function finish(a) {
   const before = computeBadges().filter((b) => b.earned).map((b) => b.id);
+  const weekBefore = thisWeek();
   const items = a.items.filter((it) => it.sets.length).map((it) => ({
     id: it.id, sets: it.sets, used: it.used ?? (data.cards.exercises[it.id].kind === 'weight' ? it.sets.at(-1).w : it.sets.at(-1).r),
     rating: it.rating, next: it.next, prevUsed: it.prevUsed ?? null,
@@ -554,6 +565,13 @@ function finish(a) {
   }
   state.selected = [];
   a.newBadges = computeBadges().filter((b) => b.earned && !before.includes(b.id));
+  // 公主 mode: headline, weekly goal, and one note from Eason (the glute tease on glute days, if cheeky mode is on)
+  a.headline = cheer('workoutDone');
+  const weekAfter = thisWeek();
+  a.weekly = weekBefore.done < weekAfter.goal && weekAfter.done >= weekAfter.goal ? cheer('weeklyGoal', { n: weeklyStreak() }) : null;
+  const gluteDay = items.some((it) => regionOf(it.id)?.id === 'glutes');
+  const tease = gluteDay && cheekyOn() ? cheer('teaseGlutes') : null;
+  a.note = tease || (Math.random() < 0.25 ? cheer('fromEason') : null);
   a.stage = 'summary';
   keepAwake(false);
 }

@@ -1,0 +1,48 @@
+{
+  "warmupDone": {
+    "zh": ["暖身完成！公主今天也很認真 👑", "身體準備好了，公主出發吧！", "暖好了～今天的公主閃閃發亮 ✨", "公主的引擎發動了 💨", "暖身 ✓ 接下來交給公主了！"],
+    "en": ["Warm-up done! Princess is ready 👑", "All warmed up. Let's go, Princess!", "Warm-up ✓ Your highness may begin ✨"]
+  },
+  "setDone": {
+    "zh": ["漂亮！公主好穩 💪", "這組完美 👑", "動作超標準，教練都想鼓掌 👏", "慢慢來，公主做得很好", "再一組就好，公主可以的！"],
+    "en": ["Beautiful set, Princess 💪", "Perfect form 👑", "One more, you've got this!"]
+  },
+  "exerciseDone": {
+    "zh": ["這個動作搞定！公主 +1 👑", "完成！下一個也難不倒你", "公主今天的表現：滿分 💯"],
+    "en": ["Done! Princess +1 👑", "Nailed it. Next one's yours too", "Royal performance 💯"]
+  },
+  "heavier": {
+    "zh": ["公主變強了！比上次重 {delta} 🎉", "新紀錄！公主的力量在升級 👑"],
+    "en": ["Princess got stronger! +{delta} 🎉", "New record! Royal strength unlocked 👑"]
+  },
+  "workoutDone": {
+    "zh": ["訓練完成！今天的公主超級帥氣 👑✨", "公主辛苦了，好好吃一頓、好好休息 💕", "你有來，這就是最厲害的一步。驕傲的公主！", "今天也把自己照顧得很好，公主最棒 🍑"],
+    "en": ["Workout done! Princess was amazing today 👑✨", "Well done, Princess. Eat well, rest well 💕", "You showed up, and that's the hardest part. So proud!"]
+  },
+  "weeklyGoal": {
+    "zh": ["這週目標達成！公主連續 {n} 週 🔥👑"],
+    "en": ["Weekly goal done! {n} weeks in a row, Princess 🔥👑"]
+  },
+  "restDay": {
+    "zh": ["今天適合休息，公主也需要美容覺 😴👑"],
+    "en": ["Rest day. Even princesses need their beauty sleep 😴👑"]
+  },
+  "welcomeBack": {
+    "zh": ["歡迎回來，公主！從輕的開始就好 💕"],
+    "en": ["Welcome back, Princess! Start light 💕"]
+  },
+  "fromEason": {
+    "zh": ["我的公主好厲害，為你驕傲 💌", "今天練完記得讓我請你吃好吃的 💌"],
+    "en": ["My princess is amazing. So proud of you 💌", "Done training? Dinner's on me 💌"]
+  },
+  "teaseGlutes": {
+    "en": [
+      "Princess's booty looks extra tasty today 😛🍑",
+      "Glute day done! That peach is getting juicier 😛🍑",
+      "Someone's been working on her peach 😏🍑",
+      "Working that hard on your booty... who's it for? 😏🍑",
+      "Is the peach ripe yet? Let me check 😛🍑",
+      "Today's peach: 10/10 💯🍑 Eason approved"
+    ]
+  }
+}

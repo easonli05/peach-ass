@@ -8,7 +8,7 @@ import { t } from './i18n.js';
 
 // The data the app ships with (filled by app.js at start). `cards` is the English
 // content with the Chinese overlay applied when the app is in Chinese.
-export const data = { db: new Map(), cards: null, base: null, zh: null, videos: null };
+export const data = { db: new Map(), cards: null, base: null, zh: null, videos: null, cheers: null };
 
 // ---------- Ariel Yu's demo links (data/videos.json, edited by hand) ----------
 // Plain links that open her public Reels in Instagram / Safari. Nothing of hers is downloaded or embedded.

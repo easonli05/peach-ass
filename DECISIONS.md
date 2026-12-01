@@ -107,3 +107,12 @@ Checked against his list a–e: already done (commits `9d34349`, `4c62fec`), not
 - The muscle page's old "＋ Add to my workout" (pick for Build my workout) is replaced by "＋ 加入今天的訓練"; picking several muscles still happens with the ＋ buttons on the body map.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## 公主 mode cheers (Eason, 2026-12-01)
+- **All lines live in `data/cheers.json`** (edit by hand; bump `VERSION` in `sw.js` afterwards), grouped by moment with `zh` and `en` lists: `warmupDone` (banner on the first exercise after the warm-up), `setDone` (a line in the rest timer on about 1 set in 3), `exerciseDone` (toast after rating), `heavier` (instead, when she lifted more than last time; `{delta}`), `workoutDone` (summary headline), `weeklyGoal` (on the summary when this workout reaches the week's goal; `{n}` = weeks in a row), `restDay` (Home when nothing is ready), `welcomeBack` (Home when the last workout was 7+ days ago), `fromEason` (a 💌 "Eason 說： / From Eason:" note on about 1 summary in 4). `{name}` is also supported.
+- A random line per moment, never the same line twice in a row (the last line per group is saved with her data).
+- **Glute-day tease (`teaseGlutes`):** English only, by Eason's request, so it shows in English even when the app is in Chinese; the "Eason 說： / From Eason:" label follows the app language. On a workout with at least one glutes exercise with sets, it replaces the `fromEason` note (never two notes). It is the only place that teases about her body; every other line praises effort, strength and showing up.
+- **Settings:** "公主模式 👑 / Princess mode" (on by default; off = the plain messages, no notes) and under it "調皮模式 😛 / Cheeky mode" (on by default; off = glute days get the normal notes). The "{name}公主" greeting on Home stays either way.
+- `data/cheers.json` and `js/cheers.js` are in the service worker's SHELL; a missing or broken cheers file just means plain messages.
+
+<sub>✍️ Claude · 2026-12-01</sub>

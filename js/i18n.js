@@ -133,6 +133,9 @@ const EN = {
   'pick.title': 'Add exercise', 'pick.sub': 'Pick a muscle', 'pick.back': '‹ Muscles', 'pick.cancel': 'Cancel', 'pick.in': 'In the list · go',
   'stale.q': 'Finish your last workout?', 'stale.sub': ({ h }) => `It has been open for ${h} hours.`, 'stale.finish': 'Finish', 'stale.discard': 'Discard',
   'sum.list': 'Today you did', 'sum.item': ({ name, n }) => `${name} · ${n} set${n === 1 ? '' : 's'}`,
+  // 公主 mode
+  'cheer.from': 'From Eason:', 'set.princess': 'Princess mode 👑', 'set.princessSub': 'Warm, personal cheers through the app.',
+  'set.cheeky': 'Cheeky mode 😛', 'set.cheekySub': "A cheeky note from Eason after glute days. Turn off when friends are looking.",
   // recovery (body map + home)
   'rec.ready': 'Ready', 'rec.recovering': ({ d }) => `Recovering · ${d} day${d === 1 ? '' : 's'} ago`,
   'rec.rest': ({ h }) => `Rest today · ${h} h ago`, 'rec.restNow': 'Rest today · just now',
@@ -263,6 +266,8 @@ const ZH = {
   'pick.title': '加動作', 'pick.sub': '選一個部位', 'pick.back': '‹ 部位', 'pick.cancel': '取消', 'pick.in': '已在清單 · 前往',
   'stale.q': '要完成上次的訓練嗎？', 'stale.sub': ({ h }) => `已經開著 ${h} 小時了。`, 'stale.finish': '完成', 'stale.discard': '丟掉',
   'sum.list': '今天做了', 'sum.item': ({ name, n }) => `${name} · ${n} 組`,
+  'cheer.from': 'Eason 說：', 'set.princess': '公主模式 👑', 'set.princessSub': '整個 App 裡溫暖、專屬的打氣話。',
+  'set.cheeky': '調皮模式 😛', 'set.cheekySub': '練完臀部後，Eason 會留一句調皮話。朋友在旁邊時可以關掉。',
   'rec.ready': '可以練', 'rec.recovering': ({ d }) => `恢復中 · ${d} 天前`,
   'rec.rest': ({ h }) => `今天休息 · ${h} 小時前`, 'rec.restNow': '今天休息 · 剛剛',
   'rec.legendTitle': '顏色說明', 'rec.legend.ready': '可以練', 'rec.legend.recovering': '恢復中', 'rec.legend.rest': '今天休息',

@@ -2,6 +2,7 @@
 import { state, save, backupText, parseBackup, replaceAll, resetAll, today } from './store.js';
 import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, applyLang, exerciseVideos, regionTips, videoButtonsHTML, tipsHTML, creator } from './ui.js';
 import { t, setLang, getLang, locale, quote } from './i18n.js';
+import { cheer, princessOn } from './cheers.js';
 import { renderBodyMap } from './bodymap.js';
 import { renderSession, planForToday, buildFromRegions, openToday, addToToday, hasOpenWorkout, finishToStretch, coachLine, stopTimers, sessionLabel } from './session.js';
 import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
@@ -89,6 +90,7 @@ function home() {
   const pips = Array.from({ length: wk.goal }, (_, i) => `<span class="pip ${i < wk.done ? 'pip--on' : ''}"></span>`).join('');
   const cheer = wk.done >= wk.goal ? t('home.cheer.hit') : wk.done === 0 ? t('home.cheer.zero') : t('home.cheer.going');
   main.innerHTML = `
+    ${welcomeBack(last)}
     <header class="hello">
       <p class="eyebrow">${greeting()}</p>
       <h1>${esc(t('home.name', { name: state.profile.name || '' }))} 🍑</h1>
@@ -139,10 +141,19 @@ function openCard() {
     </a>`;
 }
 
+// 公主 mode: a warm welcome when her last workout was 7+ days ago (nothing while a workout is open).
+function welcomeBack(last) {
+  if (!last || hasOpenWorkout()) return '';
+  const when = Date.parse(last.endedAt || last.startedAt);
+  if (isNaN(when) || Date.now() - when < 7 * 86400000) return '';
+  const line = cheer('welcomeBack');
+  return line ? `<p class="flash" role="status">${esc(line)}</p>` : '';
+}
+
 // "Ready today" card: up to 3 recovered regions, one tap to build a workout from them.
 function recCard() {
   const ready = readyRegions(3);
-  if (!ready.length) return `<section class="card rec-card"><p class="rec-card__none">${t('home.recNone')}</p></section>`;
+  if (!ready.length) return `<section class="card rec-card"><p class="rec-card__none">${esc(cheer('restDay') || t('home.recNone'))}</p></section>`;
   const list = ready.map((r) => r.label.replace(' 🍑', '')).join(t('home.recSep'));
   return `<section class="card rec-card">
     <p class="rec-card__title"><i class="bm__dot bm__dot--ready" aria-hidden="true"></i>${esc(t('home.rec', { list }))}</p>
@@ -326,6 +337,10 @@ function settings() {
       <label class="field"><span>${t('set.days')}</span><select id="s-days">${[2, 3, 4].map((d) => opt(d, p.days)).join('')}</select></label>
       <label class="field"><span>${t('set.rest')}</span><select id="s-rest">${[45, 60, 75, 90, 120].map((s) => opt(s, p.rest, t('set.restOpt', { n: s }))).join('')}</select></label>
       <label class="field"><span>${t('set.units')}</span><select id="s-units">${opt('kg', p.units, t('set.kg'))}${opt('lb', p.units, t('set.lb'))}</select></label>
+      <label class="switch" for="s-princess"><span><b>${t('set.princess')}</b><small>${t('set.princessSub')}</small></span>
+        <input id="s-princess" type="checkbox" role="switch" ${princessOn() ? 'checked' : ''}><span class="switch__ui" aria-hidden="true"></span></label>
+      <label class="switch switch--sub ${princessOn() ? '' : 'is-off'}" for="s-cheeky"><span><b>${t('set.cheeky')}</b><small>${t('set.cheekySub')}</small></span>
+        <input id="s-cheeky" type="checkbox" role="switch" ${p.cheeky !== false ? 'checked' : ''} ${princessOn() ? '' : 'disabled'}><span class="switch__ui" aria-hidden="true"></span></label>
     </section>
     <section class="card">
       <h3>${t('set.backup')}</h3>
@@ -362,6 +377,8 @@ function settings() {
   main.querySelector('#s-name').addEventListener('change', (e) => { p.name = e.target.value.trim(); save(); toast(t('set.saved')); });
   main.querySelector('#s-lang').addEventListener('change', (e) => { changeLang(e.target.value); render(); toast(t('set.saved')); });
   bind('#s-goal', 'goal'); bind('#s-days', 'days', Number); bind('#s-rest', 'rest', Number); bind('#s-units', 'units');
+  main.querySelector('#s-princess').addEventListener('change', (e) => { p.princess = e.target.checked; save(); toast(t('set.saved')); settings(); });
+  main.querySelector('#s-cheeky').addEventListener('change', (e) => { p.cheeky = e.target.checked; save(); toast(t('set.saved')); });
 
   const act = (a, fn) => main.querySelector(`[data-act="${a}"]`)?.addEventListener('click', fn);
   act('export', () => {
@@ -440,6 +457,8 @@ async function boot() {
       fetch('data/cards.json').then((r) => r.json()),
       fetch('data/cards.zh.json').then((r) => r.json()),
     ]);
+    // 公主 mode lines (edited by hand). A missing or broken file just means the plain messages.
+    try { data.cheers = await fetch('data/cheers.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.cheers = null; }
     // Optional: Ariel's demo links. A missing or broken file just means no buttons.
     try { data.videos = await fetch('data/videos.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.videos = null; }
     data.db = new Map(ex.map((e) => [e.id, e]));

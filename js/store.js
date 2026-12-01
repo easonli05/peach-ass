@@ -38,6 +38,8 @@ function normalise(s) {
     rest: [45, 60, 75, 90, 120].includes(Number(p.rest)) ? Number(p.rest) : 60,
     units: p.units === 'lb' ? 'lb' : 'kg',
     lang: p.lang === 'en' ? 'en' : 'zh',
+    princess: p.princess !== false,   // 公主模式, on by default
+    cheeky: p.cheeky !== false,       // 調皮模式 (glute-day tease), on by default
   };
   const sessions = Array.isArray(s.sessions) ? s.sessions : [];
   const ex = s.ex && typeof s.ex === 'object' && !Array.isArray(s.ex) ? s.ex : {};
@@ -50,6 +52,7 @@ function normalise(s) {
     profile,
     favourites: Array.isArray(s.favourites) ? s.favourites : [],
     selected: Array.isArray(s.selected) ? s.selected : [],
+    cheerLast: s.cheerLast && typeof s.cheerLast === 'object' && !Array.isArray(s.cheerLast) ? s.cheerLast : {},
     ex,
     sessions,
   };
