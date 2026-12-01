@@ -97,7 +97,7 @@ function home() {
     ${welcomeBack(last)}
     <header class="hello">
       <p class="eyebrow">${greeting()}</p>
-      <h1>${esc(t('home.name', { name: state.profile.name || '' }))} 🍑</h1>
+      <h1>${esc(princessOn() ? t('home.name', { name: state.profile.name || '' }) : (state.profile.name || t('home.there')))} 🍑</h1>
       <div class="week"><div class="pips" aria-hidden="true">${pips}</div>
         <p>${t('home.week', { done: Math.min(wk.done, 99), goal: wk.goal })} ${cheer}</p></div>
     </header>
