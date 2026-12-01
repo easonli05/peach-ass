@@ -87,7 +87,7 @@ function weeklyHTML() {
 let weeklyKey = '';
 async function loadWeekly(main) {
   const lang = getLang(); const princess = princessOn();
-  const key = `${server.serverInfo().url}|${today()}|${lang}|${princess}`;
+  const key = `${server.connectionId()}|${server.serverInfo().url}|${today()}|${lang}|${princess}`;
   const hit = server.cachedWeekly(lang, princess);
   if (hit) { weeklyView = { state: 'ok', text: hit.summary }; weeklyKey = key; paintWeekly(main); return; }
   if (weeklyView.state === 'loading' && weeklyKey === key) return;

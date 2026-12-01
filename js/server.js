@@ -37,6 +37,7 @@ function persist() {
 const isDirty = () => conn.rev !== conn.syncedRev;
 
 export const connected = () => !!(conn.url && conn.token);
+export const connectionId = () => gen;   // changes whenever the connection (or her data, by restore) is swapped
 export const serverInfo = () => ({ url: conn.url, lastSyncAt: conn.lastSyncAt, conflict: conn.conflict, dirty: isDirty() });
 
 // ---------- address and token ----------
@@ -94,8 +95,9 @@ export async function takeSetupLink(loc = location) {
 
 // ---------- calls ----------
 // Each call is tied to the connection it started on. Result: { ok, status, body, stale } or { ok: false, offline: true }.
-async function api(path, { method = 'GET', body, timeout = 30000 } = {}) {
+async function api(path, { method = 'GET', body, timeout = 30000, expect = gen } = {}) {
   if (!connected()) return { ok: false, status: 0, notConnected: true };
+  if (expect !== gen) return { ok: false, status: 0, stale: true };    // asked for on a connection that's gone
   const my = gen; const url = conn.url; const token = conn.token;
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), timeout);
   try {
@@ -133,15 +135,14 @@ const STALE = { ok: false, stale: true };
 // One upload pass. Repeats while her data changed during the upload, so a workout finished meanwhile goes up too.
 // 409 → if the server has workouts this phone doesn't, stop and ask (conflict); otherwise send again on top of the
 // server's newest version.
-async function upload() {
-  const my = gen;
+async function upload(my) {
   for (let round = 0; round < 4; round++) {
     if (!connected() || my !== gen) return STALE;
     if (!isDirty()) return { ok: true };
     const sentRev = conn.rev;
     let base = conn.version; let r;
     for (let tries = 0; tries < 2; tries++) {
-      r = await api('/sync', { method: 'PUT', body: { baseVersion: base, state: snapshot() } });
+      r = await api('/sync', { method: 'PUT', body: { baseVersion: base, state: snapshot() }, expect: my });
       if (r.stale || my !== gen) return STALE;
       if (r.status === 409 && r.body?.latest) {
         const latest = r.body.latest;
@@ -158,35 +159,41 @@ async function upload() {
   return isDirty() ? { ok: false } : { ok: true };
 }
 
-let queued = null;   // an upload waiting its turn is shared; one already running is not (it may hold older data)
+// An upload waiting its turn is shared, but only on the same connection; one already running is not (it may hold
+// older data). Every queued step keeps the connection it was asked on and does nothing if that has changed.
+let queued = null;
 export function backup() {
   if (!connected()) return Promise.resolve({ ok: false, notConnected: true });
   if (conn.conflict) return Promise.resolve({ ok: false, conflict: true });
-  if (queued) return queued;
-  const p = serial(() => { if (queued === p) queued = null; return upload(); });
-  queued = p;
-  return p;
+  const my = gen;
+  if (queued && queued.gen === my) return queued.p;
+  const entry = { gen: my, p: null };
+  entry.p = serial(() => { if (queued === entry) queued = null; return upload(my); });
+  queued = entry;
+  return entry.p;
 }
 export function markDirty() { conn.rev += 1; persist(); }
 
 // After a conflict, "keep this phone's copy": overwrite the server's newest version on purpose.
 export function keepMine() {
+  const my = gen;
   return serial(async () => {
-    const my = gen;
-    const r = await api('/sync');
+    const r = await api('/sync', { expect: my });
     if (r.stale || my !== gen) return STALE;
     if (!r.ok || !Number.isInteger(r.body?.version)) return { ok: false, offline: !!r.offline };
     Object.assign(conn, { version: r.body.version, conflict: false, rev: conn.rev + 1 }); persist();
-    return upload();
+    return upload(my);
   });
 }
 
-// Restore from server: the same checks and path as Import backup.
+// Restore from server: the same checks and path as Import backup. If anything on the phone changed after she said yes
+// (a workout finished meanwhile), nothing is replaced and she is asked again.
 export function restore() {
+  const my = gen; const revAtYes = conn.rev;
   return serial(async () => {
-    const my = gen;
-    const r = await api('/sync');
+    const r = await api('/sync', { expect: my });
     if (r.stale || my !== gen) return STALE;
+    if (conn.rev !== revAtYes) return { ok: false, changed: true };
     if (!r.ok) return { ok: false, offline: !!r.offline, status: r.status };
     if (!r.body?.state) return { ok: false, empty: true };
     replaceAll(parseBackup(JSON.stringify(r.body.state)));   // throws a friendly error if the copy is damaged
@@ -206,8 +213,9 @@ async function syncFirst() {
 
 // ---------- coach ----------
 export async function ask({ question, history, context, lang, princessMode }) {
+  const my = gen;
   await syncFirst();
-  return api('/coach/ask', { method: 'POST', body: { question, history, ...(context ? { context } : {}), lang, princessMode }, timeout: 60000 });
+  return api('/coach/ask', { method: 'POST', body: { question, history, ...(context ? { context } : {}), lang, princessMode }, timeout: 60000, expect: my });
 }
 
 // The weekly card: the server caches per week; the phone asks at most once a day per language and princess setting.
@@ -218,8 +226,9 @@ export function cachedWeekly(lang, princessMode) {
 export async function weekly(lang, princessMode) {
   const hit = cachedWeekly(lang, princessMode);
   if (hit) return { ok: true, summary: hit.summary };
+  const my = gen;
   await syncFirst();
-  const r = await api('/coach/weekly', { method: 'POST', body: { lang, princessMode }, timeout: 60000 });
+  const r = await api('/coach/weekly', { method: 'POST', body: { lang, princessMode }, timeout: 60000, expect: my });
   if (r.stale) return { ok: false, stale: true };
   const s = r.body?.summary;
   // Cached only when her latest workouts are on the server (otherwise it may be a "no data yet" answer).

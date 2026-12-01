@@ -480,6 +480,7 @@ async function restoreFromServer() {
   try {
     const r = await server.restore();
     if (r.ok) { changeLang(state.profile.lang); srvStatus = ''; restoreAsk = false; toast(t('srv.restored')); srvBusy = false; go(state.onboarded ? 'home' : 'welcome'); return; }
+    if (r.changed) { srvBusy = false; restoreAsk = true; srvStatus = t('srv.changed'); redrawCoachCard(); return; }
     srvStatus = r.empty ? t('srv.nothing') : r.offline ? t('srv.fail.unreachable') : r.status === 401 ? t('srv.fail.token') : t('srv.fail.notServer');
   } catch (err) { srvStatus = err.message; }
   srvBusy = false; restoreAsk = false;
