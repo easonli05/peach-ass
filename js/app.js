@@ -4,7 +4,7 @@ import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, reg
 import { t, setLang, getLang, locale, quote } from './i18n.js';
 import { renderBodyMap, togglePick } from './bodymap.js';
 import { renderSession, planForToday, buildFromRegions, startSession, coachLine, stopTimers, sessionLabel } from './session.js';
-import { renderProgress, thisWeek, weeklyStreak } from './progress.js';
+import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
 
 const main = document.getElementById('main');
 const tabs = document.getElementById('tabs');
@@ -88,6 +88,7 @@ function home() {
       <div class="week"><div class="pips" aria-hidden="true">${pips}</div>
         <p>${t('home.week', { done: Math.min(wk.done, 99), goal: wk.goal })} ${cheer}</p></div>
     </header>
+    ${state.active ? '' : recCard()}
     ${state.active ? `<a class="btn btn--primary btn--big" href="#/session">${t('home.continue')}</a>` : `
     <a class="bigbtn bigbtn--main" href="#/start">
       <span class="bigbtn__icon" aria-hidden="true">▶</span>
@@ -102,6 +103,22 @@ function home() {
       <div class="card mini__card"><p class="eyebrow">${t('home.streak')}</p><p><b class="big">${streak}</b> ${t('home.weeks', { n: streak })}</p></div>
     </section>
     ${favs.length ? `<section class="card"><h3>${t('home.favs')}</h3><ul class="plain-list links">${favs.map((id) => `<li><a href="#/exercise/${esc(id)}">${esc(exName(id))}</a></li>`).join('')}</ul></section>` : ''}`;
+  main.querySelector('[data-rec]')?.addEventListener('click', (e) => {
+    if (state.active) { go('session'); return; }
+    startSession(buildFromRegions(e.currentTarget.dataset.rec.split(',')));
+    go('session');
+  });
+}
+
+// "Ready today" card: up to 3 recovered regions, one tap to build a workout from them.
+function recCard() {
+  const ready = readyRegions(3);
+  if (!ready.length) return `<section class="card rec-card"><p class="rec-card__none">${t('home.recNone')}</p></section>`;
+  const list = ready.map((r) => r.label.replace(' 🍑', '')).join(t('home.recSep'));
+  return `<section class="card rec-card">
+    <p class="rec-card__title"><i class="bm__dot bm__dot--ready" aria-hidden="true"></i>${esc(t('home.rec', { list }))}</p>
+    <button class="btn btn--soft" type="button" data-rec="${ready.map((r) => r.id).join(',')}">${t('home.recGo')}</button>
+  </section>`;
 }
 
 function exCard(id) {
@@ -287,6 +304,7 @@ function settings() {
       <picture class="brand brand--small"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
+      <p class="small">${t('credit.rbh', { link: '<a href="https://github.com/giavinh79/react-body-highlighter" target="_blank" rel="noopener">react-body-highlighter</a>' })}</p>
       ${creator() ? `<p class="small">${t('vid.credit', { handle: `<a href="${esc(creator().profile)}" target="_blank" rel="noopener">${esc(creator().handle)}</a>` })}</p>` : ''}
       <p class="small" id="offline-status">${offlineStatus()}</p>
       <button class="btn btn--soft" id="photo-fill" type="button" ${showFillButton() ? '' : 'hidden'}>${t('off.fill')}</button>

@@ -52,6 +52,47 @@ export function bestStreak() {
   return best;
 }
 
+// ---------- recovery ----------
+// For each region: the last time she logged at least one set of an exercise whose primaryMuscles
+// belong to that region (saved workouts only). < 24 h: rest today · 24–48 h: recovering · > 48 h or never: ready.
+const HOUR = 3600000;
+export function regionRecovery(now = Date.now()) {
+  const last = {};
+  for (const s of state.sessions) {
+    const when = Date.parse(s.endedAt || s.startedAt);
+    if (isNaN(when)) continue;
+    for (const it of s.items || []) {
+      if (!it.sets?.length) continue;
+      const muscles = data.db.get(it.id)?.primaryMuscles || [];
+      for (const r of data.cards.regions) {
+        if (r.muscles.some((m) => muscles.includes(m))) last[r.id] = Math.max(last[r.id] || 0, when);
+      }
+    }
+  }
+  const out = {};
+  for (const r of data.cards.regions) {
+    const hours = last[r.id] ? Math.max(0, (now - last[r.id]) / HOUR) : Infinity;
+    out[r.id] = { state: hours < 24 ? 'rest' : hours < 48 ? 'recovering' : 'ready', hours, last: last[r.id] || null };
+  }
+  return out;
+}
+
+export function recoveryText(r) {
+  if (r.state === 'ready') return t('rec.ready');
+  if (r.state === 'recovering') return t('rec.recovering', { d: Math.floor(r.hours / 24) });
+  return r.hours < 1 ? t('rec.restNow') : t('rec.rest', { h: Math.floor(r.hours) });
+}
+
+// Up to 3 ready regions to suggest: the ones trained longest ago (or never) first, then in body-map order.
+export function readyRegions(max = 3) {
+  const rec = regionRecovery();
+  return data.cards.regions
+    .map((r, i) => ({ r, i, last: rec[r.id].last || 0 }))
+    .filter(({ r }) => rec[r.id].state === 'ready')
+    .sort((a, b) => a.last - b.last || a.i - b.i)
+    .slice(0, max).map(({ r }) => r);
+}
+
 // ---------- badges ----------
 export function computeBadges() {
   const n = state.sessions.length;

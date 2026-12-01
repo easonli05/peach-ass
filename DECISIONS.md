@@ -82,3 +82,17 @@ Removed from the blueprint list: barbell hip thrust (the database has no hip thr
 - The service worker caches them best-effort (listed from `data/cards.json`, ~84 KB in all): a missing one never blocks the offline install, and any that failed are retried on the next online open. Unlike photos, thumbnails are **not** carried over from an older version's cache on update: each version fetches its own, and every thumbnail download skips the browser's HTTP cache (`cache: 'reload'`), so a changed or removed drawing is never stuck on an old copy (Codex review). Bump `VERSION` in `sw.js` after adding or changing one.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Offline fix check (Eason, 2026-12-01)
+Checked against his list a–e: already done (commits `9d34349`, `4c62fec`), nothing changed. One deliberate difference: `data/videos.json` and `data/thumbs/*.svg` are cached during install but **best-effort**, not inside the all-or-nothing `cache.addAll(SHELL)`, so a missing optional file can never break the offline install (raised in two Codex reviews). All four of his tests rerun and passing.
+
+## Body map with real muscle shapes + recovery colours (Eason, 2026-12-01)
+- **Shapes:** muscle polygons from react-body-highlighter (MIT, github.com/giavinh79/react-body-highlighter), copied as plain point data into `js/bodydata.js` with the MIT notice; no React. Front and back views; head, neck and knees are plain grey.
+- **Regions:** Shoulders = front + back deltoids · Chest · Arms = biceps, triceps, forearms · Core = abs, obliques · Front of legs = quadriceps · Inner thighs = adductors · Upper back = trapezius, upper back · Lower back · Glutes = gluteal · Back of legs = hamstrings · Calves (incl. soleus). The library's front-view shape named "abductors" actually sits on the **inner** thigh, so it is drawn as Inner thighs (painting it as Glutes would light up the inner thigh as "glutes"). Work on the abductor muscle (hip abductor machine) still counts towards Glutes in the recovery colours, because that uses each region's muscles.
+- **Names** are real buttons in two columns beside the figure (15 px, at least 44×44), with thin lead lines; the layout pushes names apart so they never overlap. Tapping a name or a shape opens that region. Under 320 px wide (narrower than any iPhone) the names hide and the muscle list below the figure does the naming.
+- **Recovery:** for each region, the last saved workout with at least one set of an exercise whose primaryMuscles belong to it: under 24 h "今天休息 / Rest today", 24–48 h "恢復中 / Recovering", over 48 h or never "可以練 / Ready". Colours are tokens (`--rec-ready` soft green, `--rec-recovering` soft peach, `--rec-rest` muted rose) with dark-mode versions; outlines are at least 4.5:1 against the page and every fill, in both themes.
+- **Home:** "今天推薦 / Ready today" lists up to 3 ready regions (the ones trained longest ago first, then body-map order), with "從這些開始 / Start with these" building a workout from them; when nothing is ready: "今天適合休息或伸展 🍑".
+- **Unused photos:** none to delete. `data/images` holds only the 26 photos in use (20 exercises + 6 stretches); the old ones were removed when the list switched to machines (`af6e7d4`).
+- Tested with Playwright's clock control (no debug code added to the app).
+
+<sub>✍️ Claude · 2026-12-01</sub>

@@ -15,6 +15,11 @@
   --skin: #FFE6D7;
   --region: #FFCBAE;
   --region-line: #EE9C78;
+  --rec-ready: #BFE5C8;      /* soft green */
+  --rec-recovering: #FFCFAE; /* soft peach */
+  --rec-rest: #EDC2CC;       /* muted rose */
+  --m-base: #EADFD8;
+  --m-line: #5C3D33;         /* shape outlines + dots: ≥4.5:1 on the page and on every fill */
   --shadow: 0 1px 2px rgba(120, 60, 30, .06), 0 6px 18px rgba(120, 60, 30, .07);
   --display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
   --body: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -25,14 +30,14 @@
   :root:not([data-theme="light"]) {
     --bg: #1F1714; --surface: #2A201C; --surface-2: #362822; --peach: #FFB38A; --accent: #FF8466; --accent-ink: #26130D;
     --ink: #F8EDE6; --muted: #BCA79D; --line: #46342C; --ok: #6FD39C; --danger: #FF8A75;
-    --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --rec-ready: #3D6B49; --rec-recovering: #8C5236; --rec-rest: #7A4352; --m-base: #4A3730; --m-line: #F3E1D8; --shadow: 0 1px 2px rgba(0,0,0,.3);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #1F1714; --surface: #2A201C; --surface-2: #362822; --peach: #FFB38A; --accent: #FF8466; --accent-ink: #26130D;
   --ink: #F8EDE6; --muted: #BCA79D; --line: #46342C; --ok: #6FD39C; --danger: #FF8A75;
-  --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --shadow: 0 1px 2px rgba(0,0,0,.3);
+  --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --rec-ready: #3D6B49; --rec-recovering: #8C5236; --rec-rest: #7A4352; --m-base: #4A3730; --m-line: #F3E1D8; --shadow: 0 1px 2px rgba(0,0,0,.3);
   color-scheme: dark;
 }
 
@@ -386,3 +391,45 @@ main:focus, main:focus-visible { outline: none; }
 .excard img.thumb { width: 96px; height: 96px; object-fit: contain; background: none; border-radius: 0; padding: 0; }
 @media (max-width: 340px) { .excard img.thumb { width: 72px; height: 72px; } }
 @media (max-width: 300px) { .excard img.thumb { width: 60px; height: 60px; } }
+
+/* ---------- body map: anatomical figure + recovery colours ---------- */
+.bm { position: relative; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 38%, 176px) minmax(0, 1fr); align-items: start; }
+.bm__fig svg { display: block; width: 100%; height: auto; }
+.bm__col { position: relative; align-self: stretch; }
+.bm__label {
+  position: absolute; left: 0; right: 0; min-height: 44px; padding: 4px 6px; margin: 0;
+  display: grid; align-content: center; gap: 2px; background: none; border: 0; border-radius: 12px;
+  color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.bm__label--L { text-align: right; justify-items: end; }
+.bm__label--R { text-align: left; justify-items: start; }
+.bm__name { font: 700 15px/1.2 var(--body); }
+.bm__status { display: inline-flex; align-items: center; gap: 5px; font: 600 12.5px/1.25 var(--body); color: var(--ink); }
+.bm__label--L .bm__status { flex-direction: row-reverse; }
+.bm__label:hover, .bm__label:focus-visible, .bm__label.is-tapped { background: var(--surface-2); }
+.bm__label.is-picked .bm__name::after { content: " ✓"; color: var(--accent); }
+.bm__dot { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--m-line); }
+.bm__dot--ready { background: var(--rec-ready); }
+.bm__dot--recovering { background: var(--rec-recovering); }
+.bm__dot--rest { background: var(--rec-rest); }
+.bm__lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.bm__lines line { stroke: var(--m-line); stroke-width: 1; opacity: .6; }
+.bm__lines circle { fill: var(--m-line); }
+.m polygon { stroke: var(--m-line); stroke-width: 5; stroke-linejoin: round; }
+.m--base polygon { fill: var(--m-base); stroke-width: 3; }
+.m--ready polygon { fill: var(--rec-ready); }
+.m--recovering polygon { fill: var(--rec-recovering); }
+.m--rest polygon { fill: var(--rec-rest); }
+.m[data-shape] { cursor: pointer; }
+.m.is-picked polygon { stroke: var(--accent); stroke-width: 14; }
+.m.is-tapped polygon { fill: var(--accent); }
+.bm__legend { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font: 600 14px var(--body); }
+.bm__legend li { display: flex; align-items: center; gap: 6px; }
+.rec-card { display: grid; gap: 12px; }
+.rec-card__title, .rec-card__none { display: flex; align-items: center; gap: 8px; font: 700 18px/1.35 var(--display); }
+@media (max-width: 340px) { .bm__status { font-size: 12px; } .bm__label { padding: 4px 3px; } }
+/* narrower than any iPhone (e.g. a squeezed desktop window): figure alone; the muscle list below names everything */
+@media (max-width: 319px) {
+  .bm { grid-template-columns: 0 minmax(0, 200px) 0; justify-content: center; }
+  .bm__col, .bm__lines { display: none; }
+}
