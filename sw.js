@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); one at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v32';
+const VERSION = 'peach-ass-v33';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -91,12 +91,39 @@ async function photoList() {
   const res = (await cache.match('data/exercises.json')) || (await fetch('data/exercises.json'));
   const list = await res.json();
   // wger.de extras: the file and its pictures are filled in the background, one at a time, like the photos.
-  let wger = [];
-  try {
-    const w = (await cache.match('data/wger.json')) || (await fetch(new Request('data/wger.json', { cache: 'reload' })));   // fresh per version
-    if (w.ok) { const j = await w.clone().json(); wger = ['data/wger.json', ...Object.values(j.exercises || {}).flatMap((e) => (e.images || []).map((i) => i.file))]; }
-  } catch (_) { /* offline or missing: no extras this time */ }
+  const w = await wgerManifest();
+  const wger = w ? ['data/wger.json', ...w.images] : [];
   return [...new Set([...list.flatMap((e) => e.images || []), ...wger])];
+}
+
+// ---------- wger.de manifest: one loader for the page and the background fill ----------
+// The first time this worker version needs it, data/wger.json is fetched fresh (cache: 'reload'), checked, and that
+// same response is stored; after that the stored copy is used (and offline). Only picture paths inside
+// data/wger/images/ are ever fetched or kept.
+const WGER_FILE = /^data\/wger\/images\/[A-Za-z0-9._-]+$/;
+let wgerFresh = null;   // a promise of { json, images } | null, once per worker (= per version)
+async function wgerManifest() {
+  if (!wgerFresh) {
+    wgerFresh = (async () => {
+      const cache = await caches.open(VERSION);
+      try {
+        const res = await fetch(new Request('data/wger.json', { cache: 'reload' }));
+        if (res.ok) {
+          const json = await res.clone().json();
+          if (json && typeof json.exercises === 'object') { await cache.put('data/wger.json', res); return parseWger(json); }
+        }
+      } catch (_) { /* offline: fall back to this version's stored copy */ }
+      const old = await cache.match('data/wger.json');
+      if (old) { try { return parseWger(await old.json()); } catch (_) { /* damaged */ } }
+      wgerFresh = null;   // nothing usable: try again next time
+      return null;
+    })();
+  }
+  return wgerFresh;
+}
+function parseWger(json) {
+  const images = Object.values(json.exercises || {}).flatMap((e) => (Array.isArray(e.images) ? e.images : []).map((i) => i && i.file)).filter((f) => typeof f === 'string' && WGER_FILE.test(f));
+  return { json, images };
 }
 
 async function photoCount() {
@@ -129,8 +156,9 @@ function fillPhotos() {
       for (const u of wanted) if (!(await cache.match(u))) missing.push(u);
       // wger pictures that aren't in the current list (replaced or withdrawn) are removed from every cache.
       try {
-        const keep = new Set(wanted.filter((u) => u.includes('data/wger/images/')).map((u) => new URL(u, self.location).href));
-        if (keep.size) for (const key of await caches.keys()) {
+        const manifest = await wgerManifest();   // pruned only against a manifest that loaded (an empty list clears all)
+        const keep = new Set((manifest ? manifest.images : []).map((u) => new URL(u, self.location).href));
+        if (manifest) for (const key of await caches.keys()) {
           if (!key.startsWith(PREFIX)) continue;
           const cc = await caches.open(key);
           for (const req of await cc.keys()) if (req.url.includes('/data/wger/images/') && !keep.has(req.url)) await cc.delete(req);
@@ -162,6 +190,15 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // The page's request for data/wger.json goes through the same loader as the background fill.
+  if (new URL(req.url).pathname.endsWith('/data/wger.json')) {
+    event.respondWith((async () => {
+      const m = await wgerManifest();
+      if (m) return new Response(JSON.stringify(m.json), { headers: { 'Content-Type': 'application/json' } });
+      return Response.error();
+    })());
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
     const hit = (await cache.match(req, { ignoreSearch: true })) || (isPhoto(req.url) && await caches.match(req, { ignoreSearch: true }));
