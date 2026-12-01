@@ -164,7 +164,8 @@ function setConflict(serverState, kind) {
 async function upload(my) {
   // The first upload from this install to this server: if the server already holds a different backup (another
   // phone, Safari vs the Home Screen app, an older copy), nothing is sent until she chooses which copy to keep.
-  if (conn.version === 0 && !conn.lastSyncAt) {
+  const firstSync = conn.version === 0 && !conn.lastSyncAt;
+  if (firstSync) {
     const g = await api('/sync', { expect: my });
     if (g.stale || my !== gen) return STALE;
     if (!g.ok) return { ok: false, offline: !!g.offline, status: g.status };
@@ -183,6 +184,13 @@ async function upload(my) {
       if (r.stale || my !== gen) return STALE;
       if (r.status === 409 && r.body?.latest) {
         const latest = r.body.latest;
+        // Still the first sync (another install wrote meanwhile): the same rule as above, any difference → ask.
+        if (firstSync && !conn.lastSyncAt) {
+          if (withoutStamp(latest.state) !== withoutStamp(snapshot())) return setConflict(latest.state, 'first');
+          Object.assign(conn, { version: latest.version, lastSyncAt: latest.updatedAt || new Date().toISOString(), syncedRev: sentRev }); persist();
+          r = { ok: true, body: { version: latest.version, updatedAt: latest.updatedAt } };
+          break;
+        }
         const mine = ids(state.sessions);
         if ([...ids(latest.state?.sessions)].some((id) => !mine.has(id))) return setConflict(latest.state, 'missing');
         base = latest.version; continue;
