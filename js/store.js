@@ -64,7 +64,12 @@ function normalise(s) {
 
 export const state = read();
 
+// Goes up on every save, so a restore can tell whether anything changed while it waited.
+let saves = 0;
+export const saveStamp = () => saves;
+
 export function save() {
+  saves++;
   memory = state;
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (_) { return false; }
 }

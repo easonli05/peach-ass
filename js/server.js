@@ -1,7 +1,7 @@
 // Peach Ass · connection to Eason's peach-ass-server (sync + AI coach). See CONNECT-APP.md in that repo.
 // The address and token live in their own localStorage key, never in her app data, so they are never in a backup
 // and never sent anywhere except as the Authorization header to that one address.  ✍️ Claude · 2026-12-01
-import { state, backupText, parseBackup, replaceAll, today } from './store.js';
+import { state, backupText, parseBackup, replaceAll, today, saveStamp } from './store.js';
 
 const KEY = 'peach-ass-server';
 // A one-tap setup link may only point at Eason's own server. Stored as a SHA-256 of its origin so this public repo
@@ -186,14 +186,14 @@ export function keepMine() {
   });
 }
 
-// Restore from server: the same checks and path as Import backup. If anything on the phone changed after she said yes
-// (a workout finished meanwhile), nothing is replaced and she is asked again.
+// Restore from server: the same checks and path as Import backup. If anything on the phone was saved after she said
+// yes (a workout, a setting, a coach reply), nothing is replaced and she is asked again.
 export function restore() {
-  const my = gen; const revAtYes = conn.rev;
+  const my = gen; const savedAtYes = saveStamp();
   return serial(async () => {
     const r = await api('/sync', { expect: my });
     if (r.stale || my !== gen) return STALE;
-    if (conn.rev !== revAtYes) return { ok: false, changed: true };
+    if (saveStamp() !== savedAtYes) return { ok: false, changed: true };
     if (!r.ok) return { ok: false, offline: !!r.offline, status: r.status };
     if (!r.body?.state) return { ok: false, empty: true };
     replaceAll(parseBackup(JSON.stringify(r.body.state)));   // throws a friendly error if the copy is damaged
