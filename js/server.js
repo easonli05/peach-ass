@@ -309,13 +309,15 @@ export function notesStream(onEvent) {
       for (;;) {
         const { value, done: end } = await reader.read();
         if (end || my !== gen) return 'ended';
-        quiet(heard ? 60000 : 10000, heard ? 'stalled' : 'no_stream');
         buf += dec.decode(value, { stream: true });
         let i;
         while ((i = buf.indexOf('\n\n')) >= 0) {
           const block = buf.slice(0, i); buf = buf.slice(i + 2);
           const ev = /^event: (\w+)$/m.exec(block)?.[1];
-          if (ev === 'hello') { heard = true; quiet(60000, 'stalled'); }
+          // The 10 s start deadline holds until a whole "hello" arrives; after that, only whole events or the
+          // server's ": ping" lines count as signs of life (stray bytes don't).
+          if (ev === 'hello') heard = true;
+          if (heard && (ev === 'hello' || ev === 'note' || /^: ping\b/m.test(block))) quiet(60000, 'stalled');
           if (ev === 'hello' || ev === 'note') onEvent(ev);
         }
       }

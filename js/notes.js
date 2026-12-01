@@ -39,20 +39,24 @@ function merge(r, url) {
 // One request at a time; a change that arrives during it queues exactly one more, so nothing is missed. If deletions
 // left fewer notes on the phone than the server keeps (up to 20), the latest 20 are fetched again in full.
 let busy = null; let again = false;
+// Only in front, online and connected; checked before every request (a queued pass while the app went to the
+// background just stops: coming back to the front checks again).
+const canFetch = () => server.connected() && navigator.onLine !== false && document.visibilityState !== 'hidden';
 export function refresh() {
-  if (!server.connected() || navigator.onLine === false) return Promise.resolve(false);
+  if (!canFetch()) return Promise.resolve(false);
   if (busy) { again = true; return busy; }
   busy = (async () => {
     let ok = false;
     do {
       again = false;
+      if (!canFetch()) break;
       const url = server.serverInfo().url;
       const same = box.server === url;
       const r = await server.notesList(same && box.latest ? box.latest : 0);
       if (merge(r, url)) {
         ok = true;
         const kept = r.body.ids.length;
-        if (box.notes.length < Math.min(20, kept) && same && box.latest) {   // a gap: refill from the latest 20
+        if (box.notes.length < Math.min(20, kept) && same && box.latest && canFetch()) {   // a gap: refill from the latest 20
           const full = await server.notesList(0);
           if (merge(full, url)) box.notes = box.notes.filter((n) => full.body.ids.includes(n.id)).slice(-20), persist();
         }
