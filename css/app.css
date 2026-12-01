@@ -10,7 +10,7 @@
   --ink: #2B2B2B;
   --muted: #7C6A62;
   --line: #F2DCCF;
-  --ok: #2F8A5B;
+  --ok: #24764B;            /* 5.30:1 on the page, 5.57 on white, 4.97 on the peach wash */
   --danger: #C23B26;
   --skin: #FFE6D7;
   --region: #FFCBAE;
@@ -20,7 +20,7 @@
   --rec-rest: #EDC2CC;       /* muted rose */
   --m-base: #EADFD8;
   --m-line: #5C3D33;         /* shape outlines + dots: ≥4.5:1 on the page and on every fill */
-  --shadow: 0 1px 2px rgba(120, 60, 30, .06), 0 6px 18px rgba(120, 60, 30, .07);
+  --shadow: none;              /* own style: nothing floats (see the last section) */
   --display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
   --body: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --r: 20px;
@@ -30,14 +30,14 @@
   :root:not([data-theme="light"]) {
     --bg: #1F1714; --surface: #2A201C; --surface-2: #362822; --peach: #FFB38A; --accent: #FF8466; --accent-ink: #26130D;
     --ink: #F8EDE6; --muted: #BCA79D; --line: #46342C; --ok: #6FD39C; --danger: #FF8A75;
-    --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --rec-ready: #3D6B49; --rec-recovering: #8C5236; --rec-rest: #7A4352; --m-base: #4A3730; --m-line: #F3E1D8; --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --rec-ready: #3D6B49; --rec-recovering: #8C5236; --rec-rest: #7A4352; --m-base: #4A3730; --m-line: #F3E1D8; --shadow: none;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #1F1714; --surface: #2A201C; --surface-2: #362822; --peach: #FFB38A; --accent: #FF8466; --accent-ink: #26130D;
   --ink: #F8EDE6; --muted: #BCA79D; --line: #46342C; --ok: #6FD39C; --danger: #FF8A75;
-  --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --rec-ready: #3D6B49; --rec-recovering: #8C5236; --rec-rest: #7A4352; --m-base: #4A3730; --m-line: #F3E1D8; --shadow: 0 1px 2px rgba(0,0,0,.3);
+  --skin: #4A3730; --region: #7C4B39; --region-line: #B26B52; --rec-ready: #3D6B49; --rec-recovering: #8C5236; --rec-rest: #7A4352; --m-base: #4A3730; --m-line: #F3E1D8; --shadow: none;
   color-scheme: dark;
 }
 
@@ -507,3 +507,70 @@ main:focus, main:focus-visible { outline: none; }
 .chat__count { margin: 0; text-align: right; }
 .chat__about { margin: 0; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .chat__about .btn-text { min-height: 32px; padding: 0 8px; }
+
+/* ---------- own style, less AI wash (✍️ Claude · 2026-12-01, Queue #61) ----------
+   Same cream and peach, rounded headings and big buttons. What goes: the shadow on everything (--shadow is
+   none above), the same white card around every block, capital-letter labels, number tiles, icon boxes.
+   A filled shape is kept only where it has a job: the rest timer, the set being logged, a question that
+   needs an answer, the coach's weekly note.
+   Contrast (Sidecar/skills/mac-native-restyle/scripts/contrast.py), text now sits on the page colour:
+     --muted #7C6A62 on #FFF8F3 4.88, on #FFFFFF 5.13, on #FFEFE5 4.57
+     --accent-text #B8432A on #FFF8F3 5.16, on #FFFFFF 5.42, on #FFEFE5 4.83, on the chart's shaded area #FFE3D4 4.44
+       (--accent #F26B4F is 2.86 on the page, so on the page it is kept for fills; links, the heart, the + and
+       the chart line use --accent-text. White on an --accent fill is 3.00, unchanged by this section.)
+     --danger #C23B26 on #FFF8F3 5.06
+     dark: --muted #BCA79D on #1F1714 7.69, on #2A201C 6.92, on #362822 6.17; --accent #FF8466 on #1F1714 7.34 */
+:root { --accent-text: #B8432A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent-text: #FF8466; } }
+:root[data-theme="dark"] { --accent-text: #FF8466; }
+a, .tips a, .tabs a[aria-current="page"], .pick__row > span:last-child, .pick__plus, .heart, .excard__add { color: var(--accent-text); }
+.bm__label.is-picked .bm__name::after { color: var(--accent-text); }
+.region.is-picked .region__name, .region.is-tapped .region__name, .region:hover .region__name { fill: var(--accent-text); }
+.chart__line, .chart__dot { stroke: var(--accent-text); }
+.chart__end { fill: var(--accent-text); }
+.links a { color: var(--ink); }
+
+/* blocks sit on the page, split by a hairline */
+.card:not(.rest):not(.tracker):not(.confirm):not(.weekly) { background: none; border-radius: 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+.eyebrow { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.demo__tag { letter-spacing: 0; text-transform: none; }
+.btn--primary { box-shadow: none; }
+.back { background: var(--surface-2); }
+
+/* home */
+.bigbtn { min-height: 72px; }
+.bigbtn:not(.bigbtn--main) { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+.bigbtn__icon { display: none; }
+.mini { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.card.mini__card { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; }
+.mini__card > p:last-child { text-align: right; }
+.mini__card .big { font-size: 17px; }
+
+/* body map and lists: rows with hairlines */
+.build-bar { box-shadow: none; border: 1.5px solid var(--line); }
+.region-list, .exlist, .today__list, .pick__list { gap: 0; }
+.region-row { padding: 6px 0; border-top: 1px solid var(--line); }
+.region-row:first-child, .excard:first-child, .today__row:first-child, .pick__list > li:first-child > .pick__row, .pick__list > li:first-child > .pick__ex { border-top: 0; }
+.region-row__go { background: none; padding-inline: 4px; }
+.excard { background: none; border-radius: 0; border-top: 1px solid var(--line); }
+.excard__link { padding-left: 0; }
+.chip--small { background: none; padding: 0; color: var(--muted); font-size: 14px; letter-spacing: 0; }
+.today__row { padding: 4px 0; border-top: 1px solid var(--line); }
+.today__row:not(.is-now) .today__go, .today__x { background: none; }
+.pick__row, .pick__ex { background: none; border-radius: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+
+/* exercise page */
+.demo { border: 1px solid var(--line); }
+.more { background: none; border-radius: 0; padding: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.more textarea { background: var(--surface); }
+.tips { background: none; border-radius: 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+
+/* workout and progress */
+.check { box-shadow: inset 0 0 0 1.5px var(--line); }
+.field input, .field select { background: var(--surface); }
+.stats { gap: 0; }
+.stat { background: none; border-radius: 0; padding: 4px 8px; }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat b { font-size: 24px; }
+.badge { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+.badge--on { box-shadow: none; background: var(--surface-2); }
