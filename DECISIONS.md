@@ -97,3 +97,13 @@ Checked against his list a–e: already done (commits `9d34349`, `4c62fec`), not
 - After Codex review: "Start with these" uses only the ready regions (no top-up, so the workout can be shorter); workouts with exercises from before the machine-only list still count (their muscles are kept in `LEGACY_MUSCLES` in `js/progress.js`); recovering lasts up to and including 48 h; a workout's time is its valid `endedAt`, else `startedAt`, and a time more than an hour in the future is ignored; a picked shape keeps the high-contrast outline (thicker); every row in the muscle list also shows its status (the text version of the colours); Front/Back are plain toggle buttons and keyboard focus stays put after a redraw; the offline photo fill now downloads one photo at a time (it was 3).
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## One flexible workout per day (Eason, 2026-12-01)
+- **One open workout ("today's workout") at a time.** Home ("Start a workout", "Start with these"), the body map's "Build my workout", a muscle page's "＋ 加入今天的訓練" (all its exercises), the ＋ on an exercise card, and an exercise page's button all open today's workout, or **add** to it if one is open. An exercise page's "現在就做 / Do this now" now opens a workout with just that exercise (before, it built a whole workout for that muscle); she adds more as she likes.
+- **Inside:** today's list is always shown under the set tracker. Tap any exercise to jump to it; remove one that has no sets; "＋ 加動作 / Add exercise" opens a picker (muscle → exercise, with recovery status). Plan is 3 sets, but "下一個動作 / Next exercise" works after any number, and after 3 sets "＋ 再一組 / One more set" adds bonus sets. The Easy / Just right / Hard question comes when she leaves an exercise with sets (next, jump, add, finish); adding sets after rating asks again. Moving never ends the workout; only "完成今天的訓練 / Finish today's workout" does, with a confirm (or "close it" if nothing was logged).
+- **Flow:** warm-up once when the workout opens → exercises in any order → stretches for every region with sets → refuel → summary listing every exercise with its sets.
+- **Home:** "繼續今天的訓練 ›" while one is open. After 6 hours open, Home asks "要完成上次的訓練嗎？" with Finish (if any set was logged) or Discard (only if none), and the app no longer jumps straight into it.
+- **Data:** still one session record per workout, items only with sets, regions from those items; the label follows the muscles trained (e.g. "臀部 + 肩膀 + 手臂"). Old records and an old open workout keep working; nothing is migrated.
+- The muscle page's old "＋ Add to my workout" (pick for Build my workout) is replaced by "＋ 加入今天的訓練"; picking several muscles still happens with the ＋ buttons on the body map.
+
+<sub>✍️ Claude · 2026-12-01</sub>

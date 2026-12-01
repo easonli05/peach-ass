@@ -2,8 +2,8 @@
 import { state, save, backupText, parseBackup, replaceAll, resetAll, today } from './store.js';
 import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, applyLang, exerciseVideos, regionTips, videoButtonsHTML, tipsHTML, creator } from './ui.js';
 import { t, setLang, getLang, locale, quote } from './i18n.js';
-import { renderBodyMap, togglePick } from './bodymap.js';
-import { renderSession, planForToday, buildFromRegions, startSession, coachLine, stopTimers, sessionLabel } from './session.js';
+import { renderBodyMap } from './bodymap.js';
+import { renderSession, planForToday, buildFromRegions, openToday, addToToday, hasOpenWorkout, finishToStretch, coachLine, stopTimers, sessionLabel } from './session.js';
 import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
 
 const main = document.getElementById('main');
@@ -31,7 +31,7 @@ function render() {
   stopTimers();
   let path = current || routeFromHash();
   if (!state.onboarded) path = 'welcome';
-  else if (state.active && !path.startsWith('session') && path !== 'settings' && sessionLock) path = 'session';
+  else if (state.active && !path.startsWith('session') && path !== 'settings' && sessionLock && !staleHours()) path = 'session';
   sessionLock = false;
   const [name, arg] = path.split('/');
   const screen = SCREENS[name] || SCREENS.home;
@@ -44,7 +44,14 @@ function render() {
   screen(arg ? decodeURIComponent(arg) : undefined);
   main.focus({ preventScroll: true });
 }
-let sessionLock = true;   // on app open, jump straight back into an unfinished workout
+let sessionLock = true;   // on app open, jump straight back into an unfinished workout (unless it's been open 6+ h)
+// Hours today's workout has been open, if more than 6 (Home then asks whether to finish it).
+function staleHours() {
+  const a = state.active;
+  if (!a || a.stage === 'summary') return 0;
+  const h = (Date.now() - Date.parse(a.startedAt)) / 3600000;
+  return h > 6 ? Math.floor(h) : 0;
+}
 const tabFor = (n) => ({ map: 'map', muscle: 'map', exercise: 'map', progress: 'progress', settings: 'settings' }[n] || 'home');
 
 // ---------- screens ----------
@@ -55,9 +62,9 @@ const SCREENS = {
   muscle: (id) => muscle(id),
   exercise: (id) => exercise(id),
   session: () => renderSession(main, go),
-  start: () => { if (!state.active) { startSession(planForToday()); } go('session'); },
+  start: () => { if (!hasOpenWorkout()) openToday(planForToday()); go('session'); },
   build: () => {
-    if (!state.active && state.selected.length) startSession(buildFromRegions(state.selected));
+    if (state.selected.length) openToday(buildFromRegions(state.selected));
     go(state.active ? 'session' : 'map');
   },
   progress: () => renderProgress(main),
@@ -88,8 +95,8 @@ function home() {
       <div class="week"><div class="pips" aria-hidden="true">${pips}</div>
         <p>${t('home.week', { done: Math.min(wk.done, 99), goal: wk.goal })} ${cheer}</p></div>
     </header>
-    ${state.active ? '' : recCard()}
-    ${state.active ? `<a class="btn btn--primary btn--big" href="#/session">${t('home.continue')}</a>` : `
+    ${hasOpenWorkout() ? openCard() : recCard()}
+    ${hasOpenWorkout() ? '' : `
     <a class="bigbtn bigbtn--main" href="#/start">
       <span class="bigbtn__icon" aria-hidden="true">▶</span>
       <span><b>${t('home.start')}</b><small>${esc(t('home.today', { label: plan.label, n: plan.ids.length }))}</small></span>
@@ -104,10 +111,32 @@ function home() {
     </section>
     ${favs.length ? `<section class="card"><h3>${t('home.favs')}</h3><ul class="plain-list links">${favs.map((id) => `<li><a href="#/exercise/${esc(id)}">${esc(exName(id))}</a></li>`).join('')}</ul></section>` : ''}`;
   main.querySelector('[data-rec]')?.addEventListener('click', (e) => {
-    if (state.active) { go('session'); return; }
-    startSession(buildFromRegions(e.currentTarget.dataset.rec.split(','), null, { topUp: false }));
+    openToday(buildFromRegions(e.currentTarget.dataset.rec.split(','), null, { topUp: false }));
     go('session');
   });
+  main.querySelector('[data-stale="finish"]')?.addEventListener('click', () => { finishToStretch(state.active); save(); go(state.active ? 'session' : 'home'); });
+  main.querySelector('[data-stale="discard"]')?.addEventListener('click', () => {
+    if (state.active?.items.some((it) => it.sets.length)) return;   // only an empty workout can be thrown away
+    state.active = null; save(); toast(t('today.closed')); home();
+  });
+}
+
+// Today's workout is open: continue it, or, after 6 hours, finish it (or discard it if nothing was logged).
+function openCard() {
+  const a = state.active;
+  const sets = a.items.reduce((n, it) => n + it.sets.length, 0);
+  const stale = staleHours();
+  if (stale) {
+    return `<section class="card confirm stale">
+      <p><b>${t('stale.q')}</b></p><p class="muted">${esc(t('stale.sub', { h: stale }))}</p>
+      ${sets ? `<button class="btn btn--primary" data-stale="finish">${t('stale.finish')}</button>`
+        : `<button class="btn" data-stale="discard">${t('stale.discard')}</button>`}
+    </section>`;
+  }
+  return `<a class="bigbtn bigbtn--main" href="#/session">
+      <span class="bigbtn__icon" aria-hidden="true">▶</span>
+      <span><b>${t('today.continue')}</b><small>${esc(t('today.continueSub', { n: a.items.length, s: sets }))}</small></span>
+    </a>`;
 }
 
 // "Ready today" card: up to 3 recovered regions, one tap to build a workout from them.
@@ -131,7 +160,10 @@ function exCard(id) {
         <img class="thumb" src="data/thumbs/${esc(id)}.svg" data-fallback="${esc(db?.images?.[0] || '')}" alt="${esc(card.name)}" width="96" height="96" loading="lazy" decoding="async">
         <span class="excard__body"><b>${esc(card.name)}</b><span class="chip chip--small">${esc(card.chip)}</span></span>
       </a>
-      <button class="heart ${fav ? 'heart--on' : ''}" data-fav="${esc(id)}" aria-pressed="${fav}" aria-label="${fav ? t('fav.remove') : t('fav.save')}">${fav ? '♥' : '♡'}</button>
+      <div class="excard__acts">
+        <button class="excard__add" data-add="${esc(id)}" aria-label="${esc(t('today.addOne', { name: card.name }))}">＋</button>
+        <button class="heart ${fav ? 'heart--on' : ''}" data-fav="${esc(id)}" aria-pressed="${fav}" aria-label="${fav ? t('fav.remove') : t('fav.save')}">${fav ? '♥' : '♡'}</button>
+      </div>
     </li>`;
 }
 
@@ -147,17 +179,27 @@ function wireFavs(root, rerender) {
 function muscle(id) {
   const r = data.cards.regions.find((x) => x.id === id);
   if (!r) return go('map');
-  const picked = state.selected.includes(id);
   main.innerHTML = `
     <header class="topbar"><a class="back" href="#/map" aria-label="${t('muscle.backTo')}">‹</a>
       <div><p class="eyebrow">${r.side === 'front' ? t('muscle.front') : t('muscle.back')}</p><h1>${esc(r.label)}</h1>
       <p class="muted">${t('muscle.count', { n: r.exercises.length })}</p></div></header>
     <ul class="exlist">${r.exercises.map(exCard).join('')}</ul>
     ${tipsHTML(regionTips(r.id))}
-    <button class="btn ${picked ? '' : 'btn--soft'} btn--big" data-act="pick">${picked ? t('muscle.added') : t('muscle.add')}</button>
+    <button class="btn btn--primary btn--big" data-act="add-today">${t('today.add')}</button>
     ${state.selected.length ? `<button class="btn btn--primary btn--big" data-act="build">${t('muscle.build', { n: state.selected.length })}</button>` : ''}`;
   wireFavs(main, () => muscle(id));
-  main.querySelector('[data-act="pick"]').addEventListener('click', () => { togglePick(id); save(); muscle(id); });
+  main.querySelector('[data-act="add-today"]').addEventListener('click', () => {
+    const how = openToday({ label: r.label, ids: r.exercises, regionIds: [r.id] });
+    if (how === 'added') toast(t('today.added'));
+    go('session');
+  });
+  main.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault();
+    const ex = b.dataset.add;
+    const how = openToday({ label: r.label, ids: [ex], regionIds: [r.id] }, { jump: ex });
+    if (how === 'added') toast(t('today.added'));
+    go('session');
+  }));
   main.querySelector('[data-act="build"]')?.addEventListener('click', () => go('build'));
 }
 
@@ -177,12 +219,17 @@ function exercise(id) {
     ${videoButtonsHTML(exerciseVideos(id))}
     <section class="card cues"><h3>${t('ex.remember')}</h3><ul class="chips">${card.cues.map((c) => `<li class="chip">${quote(esc(c))}</li>`).join('')}</ul></section>
     <p class="hint">${esc(card.startHint)}</p>
-    ${state.active ? '' : `<button class="btn btn--primary btn--big" data-act="now">${t('ex.now')}</button>
+    ${hasOpenWorkout() ? `<button class="btn btn--primary btn--big" data-act="now">${t('today.add')}</button>`
+    : `<button class="btn btn--primary btn--big" data-act="now">${t('ex.now')}</button>
     <p class="muted small center">${t('ex.nowSub')}</p>`}
     ${moreDetailHTML(db)}`;
   startDemos(main);
   wireFavs(main, () => exercise(id));
-  main.querySelector('[data-act="now"]')?.addEventListener('click', () => { startSession(buildFromRegions([r.id], id)); go('session'); });
+  main.querySelector('[data-act="now"]')?.addEventListener('click', () => {
+    const how = openToday({ label: r.label, ids: [id], regionIds: [r.id] }, { jump: id });
+    if (how === 'added') toast(t('today.added'));
+    go('session');
+  });
 }
 
 // ---------- onboarding ----------
