@@ -15,7 +15,7 @@ const EN = {
   // tabs
   'tab.home': 'Home', 'tab.map': 'Body map', 'tab.progress': 'Progress', 'tab.settings': 'Settings',
   // home
-  'home.morning': 'Good morning', 'home.hi': 'Hi', 'home.evening': 'Good evening', 'home.there': 'there',
+  'home.morning': 'Good morning', 'home.hi': 'Hi', 'home.evening': 'Good evening', 'home.there': 'there', 'home.name': ({ name }) => (name ? `Princess ${name}` : 'Princess'),  // a little easter egg from Eason
   'home.week': ({ done, goal }) => `<b>${done} of ${goal}</b> workouts this week.`,
   'home.cheer.hit': 'Goal hit this week! 🎉', 'home.cheer.zero': 'A fresh week. You can do this.', 'home.cheer.going': "Keep going, you're on your way.",
   'home.continue': 'Continue my workout ›', 'home.start': 'Start a workout',
@@ -133,7 +133,7 @@ const EN = {
 
 const ZH = {
   'tab.home': '首頁', 'tab.map': '身體地圖', 'tab.progress': '進度', 'tab.settings': '設定',
-  'home.morning': '早安', 'home.hi': '嗨', 'home.evening': '晚上好', 'home.there': '你',
+  'home.morning': '早安', 'home.hi': '嗨', 'home.evening': '晚上好', 'home.there': '你', 'home.name': ({ name }) => `${name}公主`,  // Eason 的小彩蛋
   'home.week': ({ done, goal }) => `這週完成 <b>${done} / ${goal}</b> 次訓練。`,
   'home.cheer.hit': '這週目標達成！🎉', 'home.cheer.zero': '新的一週，你可以的！', 'home.cheer.going': '繼續加油，快到了！',
   'home.continue': '繼續我的訓練 ›', 'home.start': '開始訓練',
