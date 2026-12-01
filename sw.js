@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); 3 at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v12';
+const VERSION = 'peach-ass-v13';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -20,7 +20,6 @@ const SHELL = [
 const OPTIONAL = ['data/videos.json'];   // Ariel's demo links: nice to have, edited by hand
 const PARALLEL = 3;           // photos fetched at a time
 const isPhoto = (url) => new URL(url, self.location).pathname.includes('/data/images/');
-const isThumb = (url) => new URL(url, self.location).pathname.includes('/data/thumbs/');
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -57,7 +56,7 @@ async function migrateOldCaches() {
     const old = await caches.open(key);
     let complete = true;
     for (const req of await old.keys()) {
-      if (!isPhoto(req.url) && !isThumb(req.url)) continue;
+      if (!isPhoto(req.url)) continue;   // thumbnails are not carried over: each version fetches its own
       try {
         if (!(await cache.match(req))) {
           const res = await old.match(req);
@@ -111,7 +110,7 @@ function fillPhotos() {
       const cache = await caches.open(VERSION);
       // Thumbnails that didn't load at install get another try here (not counted in the photo total).
       await Promise.allSettled((await thumbList()).map(async (u) => {
-        if (await cache.match(u)) return;
+        if (await cache.match(u)) return;   // only this version's cache counts, so a missing drawing stays eligible
         const res = await fetch(u); if (res.ok) await cache.put(u, res);
       }));
       const missing = [];
@@ -144,7 +143,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const hit = (await cache.match(req, { ignoreSearch: true })) || ((isPhoto(req.url) || isThumb(req.url)) && await caches.match(req, { ignoreSearch: true }));
+    const hit = (await cache.match(req, { ignoreSearch: true })) || (isPhoto(req.url) && await caches.match(req, { ignoreSearch: true }));
     if (hit) return hit;
     try {
       const res = await fetch(req);
