@@ -1,6 +1,6 @@
 // Peach Ass · the Coach tab: this week's check-in, a short chat, and "Ask coach" from anywhere.
 // The chat is kept on the phone in her app data (last 30 messages, so it is in backups); the server keeps none.  ✍️ Claude · 2026-12-01
-import { state, save } from './store.js';
+import { state, save, today } from './store.js';
 import { t, getLang } from './i18n.js';
 import { esc, exName } from './ui.js';
 import { princessOn } from './cheers.js';
@@ -13,6 +13,7 @@ const MAX = 500;          // characters per message
 let pending = null;       // { exerciseId, screen, label } from an "Ask coach" button
 let draft = '';
 let waiting = false;
+let asking = null;         // her question while waiting: shown, but only saved together with a real answer
 let notice = null;        // the server's friendly text for a reply that isn't part of the chat (limit, budget, error)
 let weeklyView = { state: 'idle', text: '' };
 let goFn = null;
@@ -86,7 +87,7 @@ function weeklyHTML() {
 let weeklyKey = '';
 async function loadWeekly(main) {
   const lang = getLang(); const princess = princessOn();
-  const key = `${lang}|${princess}`;
+  const key = `${server.serverInfo().url}|${today()}|${lang}|${princess}`;
   const hit = server.cachedWeekly(lang, princess);
   if (hit) { weeklyView = { state: 'ok', text: hit.summary }; weeklyKey = key; paintWeekly(main); return; }
   if (weeklyView.state === 'loading' && weeklyKey === key) return;
@@ -107,9 +108,10 @@ function listHTML() {
   const list = chat();
   const rows = list.map(bubble).join('');
   const hello = !list.length && !waiting ? `<li class="msg msg--coach msg--hello"><p>${esc(t(princessOn() ? 'coach.hello' : 'coach.helloPlain'))}</p></li>` : '';
+  const mine = asking ? bubble({ role: 'user', text: asking }) : '';
   const typing = waiting ? `<li class="msg msg--coach msg--typing" aria-label="${t('coach.typing')}"><p><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span></p></li>` : '';
   const note = notice ? `<li class="msg msg--coach msg--note" role="status"><p>${esc(notice)}</p></li>` : '';
-  return hello + rows + typing + note;
+  return hello + rows + mine + typing + note;
 }
 function scrollDown(main) {
   const last = main.querySelector('#chat-list li:last-child');
@@ -122,19 +124,18 @@ async function send(raw) {
   if (!online()) { redraw(); return; }
   const history = chat().slice(-SEND).map((m) => ({ role: m.role, text: m.text.slice(0, MAX) }));
   const context = pending ? { exerciseId: pending.exerciseId, screen: pending.screen } : null;
-  const asked = { role: 'user', text: question, at: new Date().toISOString() };
-  const before = { draft, pending };
-  chat().push(asked); waiting = true; notice = null; draft = '';
+  const at = new Date().toISOString();
+  const before = { pending };
+  asking = question; waiting = true; notice = null; draft = '';
   redraw();
   const r = await server.ask({ question, history, context, lang: getLang(), princessMode: princessOn() });
-  waiting = false;
+  waiting = false; asking = null;
   const answer = typeof r.body?.answer === 'string' ? r.body.answer : null;
-  if (r.ok && answer && !r.body.limited && !r.body.error) {
-    chat().push({ role: 'coach', text: answer.slice(0, 4000), at: new Date().toISOString() });
+  if (r.ok && !r.stale && answer && !r.body.limited && !r.body.error) {
+    chat().push({ role: 'user', text: question, at }, { role: 'coach', text: answer.slice(0, 4000), at: new Date().toISOString() });
     pending = null;
   } else {
-    // Not part of the chat: take her question back out, keep it in the box, and show the server's friendly text.
-    const i = chat().lastIndexOf(asked); if (i >= 0) chat().splice(i, 1);
+    // Not part of the chat: her question goes back in the box, and the server's friendly text shows.
     draft = question; pending = before.pending;
     notice = answer || (r.offline ? t('coach.offline') : r.status === 401 ? t('coach.badToken') : t('coach.error'));
   }
@@ -149,5 +150,5 @@ function redraw() {
 }
 
 // The tab redraws itself when the phone goes on- or offline.
-window.addEventListener('online', () => redraw());
+window.addEventListener('online', () => { if (weeklyView.state !== 'ok') weeklyView = { state: 'idle', text: '' }; redraw(); });
 window.addEventListener('offline', () => redraw());

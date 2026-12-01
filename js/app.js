@@ -495,10 +495,12 @@ function wireCoachCard() {
     if (!server.connect(url, token)) { setStatus(t('err.storage')); return; }
     const ok = await runTest();
     if (ok) { toast(t('srv.linked')); server.backup().then(redrawCoachCard); }
+    else { const why = srvStatus; server.disconnect(); srvStatus = why; redrawCoachCard(); }   // keep only a connection that works
   });
   on('test', runTest);
   on('backup', async () => {
     srvBusy = true; setStatus(t('srv.backingUp'));
+    server.markDirty();                     // "Back up now" always sends (and so also finds a newer copy on the server)
     const r = await server.backup();
     srvBusy = false;
     srvStatus = r.ok ? t('srv.backedUp') : r.conflict ? t('srv.conflict') : r.offline ? t('srv.fail.unreachable') : r.status === 401 ? t('srv.fail.token') : t('srv.fail.notServer');
@@ -568,7 +570,7 @@ async function boot() {
     main.innerHTML = `<section class="card"><h1>${t('err.load')}</h1><p>${t('err.loadSub')} (${esc(err.message)})</p></section>`;
     return;
   }
-  const setup = window.PEACH_PREVIEW ? null : server.takeSetupLink();
+  const setup = window.PEACH_PREVIEW ? null : await server.takeSetupLink();
   current = window.PEACH_PREVIEW ? 'home' : routeFromHash();
   render();
   if (setup === true) { toast(t('srv.linked')); server.backup(); }   // her workouts so far go up right away (a 409 asks first)
