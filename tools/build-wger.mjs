@@ -160,6 +160,10 @@ async function main() {
   const infos = await all('exerciseinfo/?limit=100');
   console.log(`wger: ${infos.length} exercises, ${equipment.length} equipment, ${muscles.length} muscles`);
 
+  // Every explicit choice is checked before anything is processed or written: one missing choice stops the whole
+  // build with the previous output untouched.
+  const missing = Object.entries(CHOSEN).filter(([, wid]) => { const ex = infos.find((x) => x.id === wid); return !ex || !(ex.translations || []).some((t) => t.language === LANG.en); });
+  if (missing.length) throw new Error(`Eason's choice(s) missing from wger or without an English name: ${missing.map(([k, w]) => `${k} → #${w}`).join(', ')}. Nothing written.`);
   const matches = {}; const out = {}; const keepFiles = new Set();
   for (const id of ours) {
     const want = OURS[id];
