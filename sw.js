@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); one at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v33';
+const VERSION = 'peach-ass-v34';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -100,7 +100,7 @@ async function photoList() {
 // The first time this worker version needs it, data/wger.json is fetched fresh (cache: 'reload'), checked, and that
 // same response is stored; after that the stored copy is used (and offline). Only picture paths inside
 // data/wger/images/ are ever fetched or kept.
-const WGER_FILE = /^data\/wger\/images\/[A-Za-z0-9._-]+$/;
+const WGER_FILE = /^data\/wger\/images\/[A-Za-z0-9_-][A-Za-z0-9._-]*$/;   // a file name, never "." or ".."
 let wgerFresh = null;   // a promise of { json, images } | null, once per worker (= per version)
 async function wgerManifest() {
   if (!wgerFresh) {
@@ -109,20 +109,27 @@ async function wgerManifest() {
       try {
         const res = await fetch(new Request('data/wger.json', { cache: 'reload' }));
         if (res.ok) {
-          const json = await res.clone().json();
-          if (json && typeof json.exercises === 'object') { await cache.put('data/wger.json', res); return parseWger(json); }
+          const parsed = parseWger(await res.clone().json());   // checked first; only a valid manifest is stored
+          if (parsed) { await cache.put('data/wger.json', res); return parsed; }
         }
-      } catch (_) { /* offline: fall back to this version's stored copy */ }
+      } catch (_) { /* offline or not JSON: fall back to this version's stored copy */ }
       const old = await cache.match('data/wger.json');
-      if (old) { try { return parseWger(await old.json()); } catch (_) { /* damaged */ } }
+      if (old) { try { const parsed = parseWger(await old.json()); if (parsed) return parsed; } catch (_) { /* damaged */ } }
       wgerFresh = null;   // nothing usable: try again next time
       return null;
     })();
   }
   return wgerFresh;
 }
+// A valid manifest: { exercises: { <id>: { images?: [...], ... } } } with plain objects throughout. Anything else
+// (null, an array, a bad entry) is not a manifest: nothing is stored and nothing is pruned. {"exercises":{}} is valid
+// (every picture withdrawn).
+const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 function parseWger(json) {
-  const images = Object.values(json.exercises || {}).flatMap((e) => (Array.isArray(e.images) ? e.images : []).map((i) => i && i.file)).filter((f) => typeof f === 'string' && WGER_FILE.test(f));
+  if (!isObj(json) || !isObj(json.exercises)) return null;
+  const entries = Object.values(json.exercises);
+  if (!entries.every((e) => isObj(e) && (e.images === undefined || (Array.isArray(e.images) && e.images.every(isObj))))) return null;
+  const images = entries.flatMap((e) => (e.images || []).map((i) => i.file)).filter((f) => typeof f === 'string' && WGER_FILE.test(f));
   return { json, images };
 }
 
