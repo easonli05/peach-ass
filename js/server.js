@@ -292,28 +292,35 @@ export async function weekly(lang, princessMode) {
 export const notesList = (since) => api(`/notes${Number.isInteger(since) && since > 0 ? `?since=${since}` : ''}`, { timeout: 15000 });
 
 // Live updates: reads /notes/stream with fetch (EventSource can't send the token) and calls onEvent for each change.
-// Resolves when the stream ends or fails; the caller then polls. stop() ends it.
+// Resolves when the stream ends or fails; the caller then polls. stop() ends it. A stream that says nothing within
+// 10 s of opening, or goes quiet for 60 s (the server pings every 25 s), counts as not working: a tunnel holding it.
 export function notesStream(onEvent) {
   const ctl = new AbortController();
   const my = gen;
+  let why = null; let watch = null;
+  const quiet = (ms, reason) => { clearTimeout(watch); watch = setTimeout(() => { why = reason; ctl.abort(); }, ms); };
   const done = (async () => {
     if (!connected()) return 'not_connected';
     try {
+      quiet(10000, 'no_stream');
       const res = await fetch(conn.url + '/notes/stream', { signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { Authorization: `Bearer ${conn.token}` } });
       if (!res.ok || !res.body || !/text\/event-stream/.test(res.headers.get('content-type') || '')) return 'no_stream';
-      const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+      const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = ''; let heard = false;
       for (;;) {
         const { value, done: end } = await reader.read();
         if (end || my !== gen) return 'ended';
+        quiet(heard ? 60000 : 10000, heard ? 'stalled' : 'no_stream');
         buf += dec.decode(value, { stream: true });
         let i;
         while ((i = buf.indexOf('\n\n')) >= 0) {
           const block = buf.slice(0, i); buf = buf.slice(i + 2);
           const ev = /^event: (\w+)$/m.exec(block)?.[1];
+          if (ev === 'hello') { heard = true; quiet(60000, 'stalled'); }
           if (ev === 'hello' || ev === 'note') onEvent(ev);
         }
       }
-    } catch (_) { return 'ended'; }
+    } catch (_) { return why || 'ended'; }
+    finally { clearTimeout(watch); }
   })();
-  return { done, stop: () => ctl.abort() };
+  return { done, stop: () => { why = 'stopped'; ctl.abort(); } };
 }

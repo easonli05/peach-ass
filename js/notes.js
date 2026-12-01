@@ -17,13 +17,15 @@ let box = load();
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(box)); } catch (_) {} }
 
 const isNote = (n) => n && Number.isInteger(n.id) && typeof n.text === 'string' && typeof n.createdAt === 'string';
-export const latestNote = () => box.notes.at(-1) || null;
+// The phone's notes belong to one server; after switching servers nothing old is shown (or counted as unread).
+const mine = () => (box.server && box.server === server.serverInfo().url ? box.notes : []);
+export const latestNote = () => mine().at(-1) || null;
 export const hasUnread = () => (latestNote()?.id || 0) > (box.seen || 0);
 
-// Merge a server reply into the phone's copy (last 20 kept); notes Eason deleted (not in `ids`) are dropped.
-function merge(r) {
-  if (!r?.ok || !r.body || !Array.isArray(r.body.notes)) return false;
-  const url = server.serverInfo().url;
+// Merge a server answer into the phone's copy (last 20 kept); notes Eason deleted (not in `ids`) are dropped.
+// Only an answer from the connection the request started on counts (`url`, and `stale` from server.js).
+function merge(r, url) {
+  if (!r?.ok || r.stale || !r.body || !Array.isArray(r.body.notes) || url !== server.serverInfo().url) return false;
   if (box.server !== url) box = { notes: [], latest: 0, seen: 0, server: url };   // another server: start over
   const byId = new Map(box.notes.map((n) => [n.id, n]));
   for (const n of r.body.notes) if (isNote(n)) byId.set(n.id, { id: n.id, text: n.text, createdAt: n.createdAt });
@@ -34,13 +36,31 @@ function merge(r) {
   return true;
 }
 
-let busy = null;
+// One request at a time; a change that arrives during it queues exactly one more, so nothing is missed. If deletions
+// left fewer notes on the phone than the server keeps (up to 20), the latest 20 are fetched again in full.
+let busy = null; let again = false;
 export function refresh() {
   if (!server.connected() || navigator.onLine === false) return Promise.resolve(false);
-  if (busy) return busy;
-  const sameServer = box.server === server.serverInfo().url;
-  busy = server.notesList(sameServer && box.latest ? box.latest : 0).then((r) => { const ok = merge(r); if (ok) changed(); return ok; })
-    .finally(() => { busy = null; });
+  if (busy) { again = true; return busy; }
+  busy = (async () => {
+    let ok = false;
+    do {
+      again = false;
+      const url = server.serverInfo().url;
+      const same = box.server === url;
+      const r = await server.notesList(same && box.latest ? box.latest : 0);
+      if (merge(r, url)) {
+        ok = true;
+        const kept = r.body.ids.length;
+        if (box.notes.length < Math.min(20, kept) && same && box.latest) {   // a gap: refill from the latest 20
+          const full = await server.notesList(0);
+          if (merge(full, url)) box.notes = box.notes.filter((n) => full.body.ids.includes(n.id)).slice(-20), persist();
+        }
+        changed();
+      }
+    } while (again);
+    return ok;
+  })().finally(() => { busy = null; });
   return busy;
 }
 
@@ -59,7 +79,8 @@ export function startLive(redraw) {
 // fails or drops quickly means the tunnel doesn't carry it, so the phone checks every 20 seconds instead.
 function openStream(l) {
   const t0 = Date.now();
-  const s = server.notesStream((ev) => { if (ev === 'note') refresh(); });   // a new or deleted note
+  // "hello" too: a note posted between the first check and the stream starting is fetched right away.
+  const s = server.notesStream((ev) => { if (ev === 'note' || ev === 'hello') refresh(); });   // new, deleted, or catching up
   l.stream = s;
   s.done.then((why) => {
     if (live !== l || l.stream !== s) return;
@@ -120,7 +141,7 @@ export function noteCardHTML() {
 export function renderNotes(main, go) {
   if (!server.connected()) { go('home'); return; }
   const offline = navigator.onLine === false;
-  const rows = box.notes.map((n) => `<li class="msg msg--coach note-item"><p>${esc(n.text)}<span class="note-item__time">${esc(ago(n.createdAt))}</span></p></li>`).join('');
+  const rows = mine().map((n) => `<li class="msg msg--coach note-item"><p>${esc(n.text)}<span class="note-item__time">${esc(ago(n.createdAt))}</span></p></li>`).join('');
   main.innerHTML = `
     <header class="topbar"><a class="back" href="#/home" aria-label="${esc(t('notes.back'))}">‹</a>
       <div><p class="eyebrow">💌</p><h1>${t('notes.title')}</h1>${offline ? `<p class="muted small">${t('notes.offline')}</p>` : ''}</div></header>
