@@ -57,7 +57,7 @@ export function applyLang(lang) {
 }
 
 export function exName(id) {
-  return data.cards.exercises[id]?.name || data.cards.stretches[id]?.name || data.db.get(id)?.name || id;
+  return data.cards.exercises[id]?.name || data.cards.stretches[id]?.name || data.db.get(id)?.name || String(id).replace(/_/g, ' ');
 }
 
 export function regionOf(exId) {

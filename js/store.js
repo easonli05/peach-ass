@@ -53,6 +53,7 @@ function normalise(s) {
     favourites: Array.isArray(s.favourites) ? s.favourites : [],
     selected: Array.isArray(s.selected) ? s.selected : [],
     cheerLast: s.cheerLast && typeof s.cheerLast === 'object' && !Array.isArray(s.cheerLast) ? s.cheerLast : {},
+    cheerDay: s.cheerDay && typeof s.cheerDay === 'object' && !Array.isArray(s.cheerDay) ? s.cheerDay : {},
     ex,
     sessions,
   };

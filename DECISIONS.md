@@ -114,5 +114,6 @@ Checked against his list a–e: already done (commits `9d34349`, `4c62fec`), not
 - **Glute-day tease (`teaseGlutes`):** English only, by Eason's request, so it shows in English even when the app is in Chinese; the "Eason 說： / From Eason:" label follows the app language. On a workout with at least one glutes exercise with sets, it replaces the `fromEason` note (never two notes). It is the only place that teases about her body; every other line praises effort, strength and showing up.
 - **Settings:** "公主模式 👑 / Princess mode" (on by default; off = the plain messages, no notes) and under it "調皮模式 😛 / Cheeky mode" (on by default; off = glute days get the normal notes). The "{name}公主" greeting on Home stays either way.
 - `data/cheers.json` and `js/cheers.js` are in the service worker's SHELL; a missing or broken cheers file just means plain messages.
+- After Codex review: a workout keeps *which* line was picked (not the text), so lines follow later language and switch changes; Home's rest-day and welcome-back lines stay the same all day; `weeklyGoal`, `restDay` and `welcomeBack` got two extra lines each (written by Claude, edit or delete freely).
 
 <sub>✍️ Claude · 2026-12-01</sub>

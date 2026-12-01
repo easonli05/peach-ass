@@ -2,9 +2,9 @@
 import { state, save, backupText, parseBackup, replaceAll, resetAll, today } from './store.js';
 import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, applyLang, exerciseVideos, regionTips, videoButtonsHTML, tipsHTML, creator } from './ui.js';
 import { t, setLang, getLang, locale, quote } from './i18n.js';
-import { cheer, princessOn } from './cheers.js';
+import { cheerOfTheDay, princessOn } from './cheers.js';
 import { renderBodyMap } from './bodymap.js';
-import { renderSession, planForToday, buildFromRegions, openToday, addToToday, hasOpenWorkout, finishToStretch, coachLine, stopTimers, sessionLabel } from './session.js';
+import { renderSession, planForToday, buildFromRegions, openToday, addToToday, hasOpenWorkout, requestFinish, coachLine, stopTimers, sessionLabel } from './session.js';
 import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
 
 const main = document.getElementById('main');
@@ -32,6 +32,7 @@ function render() {
   stopTimers();
   let path = current || routeFromHash();
   if (!state.onboarded) path = 'welcome';
+  else if (sessionLock && staleHours() && path.startsWith('session')) path = 'home';   // app opened on an old workout: ask first
   else if (state.active && !path.startsWith('session') && path !== 'settings' && sessionLock && !staleHours()) path = 'session';
   sessionLock = false;
   const [name, arg] = path.split('/');
@@ -116,7 +117,7 @@ function home() {
     openToday(buildFromRegions(e.currentTarget.dataset.rec.split(','), null, { topUp: false }));
     go('session');
   });
-  main.querySelector('[data-stale="finish"]')?.addEventListener('click', () => { finishToStretch(state.active); save(); go(state.active ? 'session' : 'home'); });
+  main.querySelector('[data-stale="finish"]')?.addEventListener('click', () => { requestFinish(state.active); save(); go('session'); });
   main.querySelector('[data-stale="discard"]')?.addEventListener('click', () => {
     if (state.active?.items.some((it) => it.sets.length)) return;   // only an empty workout can be thrown away
     state.active = null; save(); toast(t('today.closed')); home();
@@ -146,14 +147,14 @@ function welcomeBack(last) {
   if (!last || hasOpenWorkout()) return '';
   const when = Date.parse(last.endedAt || last.startedAt);
   if (isNaN(when) || Date.now() - when < 7 * 86400000) return '';
-  const line = cheer('welcomeBack');
+  const line = cheerOfTheDay('welcomeBack');
   return line ? `<p class="flash" role="status">${esc(line)}</p>` : '';
 }
 
 // "Ready today" card: up to 3 recovered regions, one tap to build a workout from them.
 function recCard() {
   const ready = readyRegions(3);
-  if (!ready.length) return `<section class="card rec-card"><p class="rec-card__none">${esc(cheer('restDay') || t('home.recNone'))}</p></section>`;
+  if (!ready.length) return `<section class="card rec-card"><p class="rec-card__none">${esc(cheerOfTheDay('restDay') || t('home.recNone'))}</p></section>`;
   const list = ready.map((r) => r.label.replace(' 🍑', '')).join(t('home.recSep'));
   return `<section class="card rec-card">
     <p class="rec-card__title"><i class="bm__dot bm__dot--ready" aria-hidden="true"></i>${esc(t('home.rec', { list }))}</p>

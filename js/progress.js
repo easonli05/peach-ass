@@ -79,6 +79,13 @@ function sessionTime(s, now) {
   }
   return NaN;
 }
+// Region of a retired exercise, from its old muscles (null if unknown).
+export function legacyRegion(id) {
+  const m = LEGACY_MUSCLES.get(id);
+  if (!Array.isArray(m)) return null;
+  return data.cards.regions.find((r) => r.muscles.some((x) => m.includes(x)))?.id || null;
+}
+
 export function regionRecovery(now = Date.now()) {
   const last = {};
   for (const s of state.sessions) {

@@ -1,8 +1,8 @@
 // Peach Ass · workout session, rest timer, progression.  ✍️ Claude · 2026-12-01
 import { state, save, today, fmtWeight, toDisplay, fromDisplay, fmtDelta } from './store.js';
 import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, unlockAudio, chime, keepAwake, toast, exerciseVideos, warmupVideos, videoButtonsHTML } from './ui.js';
-import { computeBadges, regionRecovery, recoveryText, thisWeek, weeklyStreak } from './progress.js';
-import { cheer, cheekyOn } from './cheers.js';
+import { computeBadges, regionRecovery, recoveryText, thisWeek, weeklyStreak, legacyRegion } from './progress.js';
+import { cheer, cheekyOn, pickCheer, cheerText } from './cheers.js';
 import { t, quote } from './i18n.js';
 
 const SETS = 3;
@@ -118,8 +118,17 @@ export function startSession({ label, ids, plan = null, regionIds = null }) {
 }
 
 // Regions of the exercises that have at least one set (what the session counts as trained).
+// Region of an exercise: from the current list, or for a retired exercise from its old muscles.
+const regionFor = (id) => regionOf(id)?.id || legacyRegion(id);
+const isKnown = (it) => !!data.cards.exercises[it.id];
+function lastSetValue(it) {
+  const last = it.sets[it.sets.length - 1];
+  const kind = data.cards.exercises[it.id]?.kind;
+  return kind === 'weight' ? last.w : kind ? last.r : (last.w ?? last.r);
+}
+
 export function trainedRegions(a) {
-  return [...new Set(a.items.filter((it) => it.sets.length).map((it) => regionOf(it.id)?.id).filter(Boolean))];
+  return [...new Set(a.items.filter((it) => it.sets.length).map((it) => regionFor(it.id)).filter(Boolean))];
 }
 const anySets = (a) => a.items.some((it) => it.sets.length);
 export const hasOpenWorkout = () => !!state.active && state.active.stage !== 'summary';
@@ -169,15 +178,15 @@ export function renderSession(root, go) {
   clearInterval(restTimer); clearInterval(cueTimer);
   const a = state.active;
   if (a) {
-    // Drop exercises that are no longer in the app (e.g. after the exercise list changed).
-    const known = a.items.filter((it) => data.cards.exercises[it.id]);
-    if (known.length !== a.items.length) {
-      // Keep the cursor on the same exercise, or the next one that still exists.
-      const nextKept = a.items.slice(a.idx).find((it) => data.cards.exercises[it.id]);
-      a.items = known; a.rest = null;
-      if (!known.length && a.stage !== 'exercise') state.active = null;
-      else if (nextKept) a.idx = known.indexOf(nextKept);
-      else a.idx = Math.max(0, known.length - 1);
+    // Exercises no longer in the app: drop them unless she logged sets on them (those still count when she finishes).
+    const kept = a.items.filter((it) => isKnown(it) || it.sets.length);
+    if (kept.length !== a.items.length || (a.items[a.idx] && !isKnown(a.items[a.idx]))) {
+      // Keep the cursor on the same exercise, or the next one that is still in the app, or the one before.
+      const cur = a.items[a.idx];
+      const nextKnown = a.items.slice(a.idx).find(isKnown) || [...a.items.slice(0, a.idx)].reverse().find(isKnown);
+      a.items = kept; a.rest = null;
+      if (!kept.length && a.stage !== 'exercise') state.active = null;
+      else a.idx = nextKnown ? kept.indexOf(nextKnown) : Math.max(0, kept.indexOf(cur));
       save();
     }
   }
@@ -185,7 +194,7 @@ export function renderSession(root, go) {
   if (a.idx >= a.items.length) a.idx = Math.max(0, a.items.length - 1);
   keepAwake(a.stage !== 'summary');
   let view;
-  if (a.stage === 'exercise' && (a.view === 'picker' || !a.items.length)) view = pickerView;
+  if (a.stage === 'exercise' && (a.view === 'picker' || !a.items.some(isKnown))) view = pickerView;
   else view = { warmup: warmupView, exercise: exerciseView, stretch: stretchView, refuel: refuelView, summary: summaryView }[a.stage];
   root.innerHTML = view(a);
   startDemos(root);
@@ -246,7 +255,7 @@ function restHTML(a) {
       <p class="eyebrow">${t('rest.title')}</p>
       <p class="rest__time" id="rest-time">0:00</p>
       <p class="rest__cue" id="rest-cue">${quote(esc(card.cues[0]))}</p>
-      ${a.rest.cheer ? `<p class="rest__cheer">${esc(a.rest.cheer)}</p>` : ''}
+      ${cheerText(a.rest.cheer) ? `<p class="rest__cheer">${esc(cheerText(a.rest.cheer))}</p>` : ''}
       <div class="row"><button class="btn" data-act="rest-add">${t('rest.add')}</button><button class="btn" data-act="rest-skip">${t('rest.skip')}</button></div>
     </section>`;
 }
@@ -257,7 +266,7 @@ function todayListHTML(a) {
     const n = it.sets.length;
     const cur = i === a.idx && a.view !== 'picker';
     return `<li class="today__row ${cur ? 'is-now' : ''}">
-      <button class="today__go" type="button" data-jump="${i}" ${cur ? 'aria-current="true"' : ''}>
+      <button class="today__go" type="button" ${isKnown(it) ? `data-jump="${i}"` : 'disabled'} ${cur ? 'aria-current="true"' : ''}>
         <span class="today__name">${esc(exName(it.id))}</span>
         <span class="today__meta">${n ? `${'✓'.repeat(Math.min(n, 6))} ${esc(t('today.sets', { n }))}` : esc(t('today.none'))}</span>
       </button>
@@ -324,7 +333,7 @@ function exerciseView(a) {
       </section>`;
   }
 
-  const flash = a.flash; a.flash = null;   // the warm-up banner shows once
+  const flash = cheerText(a.flash); a.flash = null;   // the warm-up banner shows once
   return `
     ${header(a, esc(card.name), t('ses.exOf', { n: a.idx + 1, of: a.items.length }))}
     ${flash ? `<p class="flash" role="status">${esc(flash)}</p>` : ''}
@@ -367,7 +376,7 @@ function stretchList(a) {
   const ids = [];
   for (const it of a.items) {
     if (!it.sets.length) continue;
-    const r = regionOf(it.id);
+    const r = data.cards.regions.find((x) => x.id === regionFor(it.id));
     if (r && !ids.includes(r.stretch)) ids.push(r.stretch);
   }
   return ids;
@@ -421,9 +430,9 @@ function summaryView(a) {
   }
   const badges = (a.newBadges || []).map((b) => `<li class="badge badge--on"><span>${b.icon}</span>${esc(b.name)}</li>`).join('');
   return `
-    ${header(a, esc(a.headline || t('sum.title')), t('sum.sub'))}
-    ${a.note ? `<aside class="eason-note"><span class="eason-note__from">💌 ${t('cheer.from')}</span><p>${esc(a.note)}</p></aside>` : ''}
-    ${a.weekly ? `<p class="flash flash--small">${esc(a.weekly)}</p>` : ''}
+    ${header(a, esc(cheerText(a.headline) || t('sum.title')), t('sum.sub'))}
+    ${cheerText(a.note) ? `<aside class="eason-note"><span class="eason-note__from">💌 ${t('cheer.from')}</span><p>${esc(cheerText(a.note))}</p></aside>` : ''}
+    ${cheerText(a.weekly) ? `<p class="flash flash--small">${esc(cheerText(a.weekly))}</p>` : ''}
     <section class="stats">
       <div class="stat"><b>${rec.items.length}</b><span>${t('sum.exercises')}</span></div>
       <div class="stat"><b>${sets}</b><span>${t('sum.sets')}</span></div>
@@ -464,7 +473,7 @@ function wire(root, a, go) {
   root.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', () => {
     const act = el.dataset.act;
     unlockAudio();
-    if (act === 'to-exercise') { a.stage = 'exercise'; a.idx = 0; a.flash = cheer('warmupDone'); rerender(); top(); }
+    if (act === 'to-exercise') { a.stage = 'exercise'; a.idx = 0; a.flash = pickCheer('warmupDone'); rerender(); top(); }
     if (act === 'set-done') { setDone(root, a); rerender(); }
     if (act === 'more') { a.items[a.idx].extra = true; rerender(); }
     if (act === 'next') { leave(a, { type: 'jump', to: a.idx + 1 }); rerender(); top(); }
@@ -481,6 +490,15 @@ function wire(root, a, go) {
     if (act === 'to-summary') { finish(a); rerender(); top(); }
     if (act === 'close') { state.active = null; save(); keepAwake(false); go('home'); }
   }));
+}
+
+// Home's "finish your last workout?": the same path as the Finish button (rating first if needed, then the confirm).
+export function requestFinish(a) {
+  if (!a) return;
+  if (a.stage === 'warmup') a.stage = 'exercise';
+  if (!isKnown(a.items[a.idx] || {})) { const k = a.items.findIndex(isKnown); if (k >= 0) a.idx = k; }
+  a.view = null; a.pickRegion = null;
+  leave(a, { type: 'finish' });
 }
 
 // "Finish today's workout": stretches for every region trained today (or close it if nothing was logged).
@@ -507,9 +525,12 @@ function setDone(root, a) {
   if (!(r > 0)) r = card.kind === 'weight' ? REPS : s.value;
   it.sets.push({ w, r });
   it.extra = false;
-  if (it.rating) { it.rating = null; it.staged = false; }   // more sets after rating: ask again when she leaves
+  if (it.rating) {   // more sets after rating: ask again when she leaves, and forget what the old rating worked out
+    it.rating = null; it.staged = false;
+    delete it.used; delete it.next; delete it.prevUsed; delete it.hard;
+  }
   startRest(a);
-  if (a.rest && Math.random() < 1 / 3) a.rest.cheer = cheer('setDone');
+  if (a.rest && Math.random() < 1 / 3) a.rest.cheer = pickCheer('setDone');
 }
 
 function startRest(a) {
@@ -540,13 +561,13 @@ function finish(a) {
   const before = computeBadges().filter((b) => b.earned).map((b) => b.id);
   const weekBefore = thisWeek();
   const items = a.items.filter((it) => it.sets.length).map((it) => ({
-    id: it.id, sets: it.sets, used: it.used ?? (data.cards.exercises[it.id].kind === 'weight' ? it.sets.at(-1).w : it.sets.at(-1).r),
+    id: it.id, sets: it.sets, used: it.rating && it.used != null ? it.used : lastSetValue(it),
     rating: it.rating, next: it.next, prevUsed: it.prevUsed ?? null,
   }));
   const rec = {
     id: a.id, date: today(new Date(a.startedAt)), startedAt: a.startedAt, endedAt: new Date().toISOString(),
     label: sessionLabel({ ...a, regionIds: trainedRegions(a) }), plan: trainedRegions(a).length && a.plan ? a.plan : null,
-    regionIds: trainedRegions(a), goal: state.profile.days || 3, regions: [...new Set(items.map((it) => regionOf(it.id)?.id).filter(Boolean))],
+    regionIds: trainedRegions(a), goal: state.profile.days || 3, regions: [...new Set(items.map((it) => regionFor(it.id)).filter(Boolean))],
     items, refuel: a.refuel,
   };
   if (items.length && !state.sessions.some((s) => s.id === rec.id)) {
@@ -566,12 +587,12 @@ function finish(a) {
   state.selected = [];
   a.newBadges = computeBadges().filter((b) => b.earned && !before.includes(b.id));
   // 公主 mode: headline, weekly goal, and one note from Eason (the glute tease on glute days, if cheeky mode is on)
-  a.headline = cheer('workoutDone');
+  a.headline = pickCheer('workoutDone');
   const weekAfter = thisWeek();
-  a.weekly = weekBefore.done < weekAfter.goal && weekAfter.done >= weekAfter.goal ? cheer('weeklyGoal', { n: weeklyStreak() }) : null;
-  const gluteDay = items.some((it) => regionOf(it.id)?.id === 'glutes');
-  const tease = gluteDay && cheekyOn() ? cheer('teaseGlutes') : null;
-  a.note = tease || (Math.random() < 0.25 ? cheer('fromEason') : null);
+  a.weekly = weekBefore.done < weekAfter.goal && weekAfter.done >= weekAfter.goal ? pickCheer('weeklyGoal', { n: weeklyStreak() }) : null;
+  const gluteDay = items.some((it) => regionFor(it.id) === 'glutes');
+  const tease = gluteDay && cheekyOn() ? pickCheer('teaseGlutes') : null;
+  a.note = tease || (Math.random() < 0.25 ? pickCheer('fromEason') : null);
   a.stage = 'summary';
   keepAwake(false);
 }
