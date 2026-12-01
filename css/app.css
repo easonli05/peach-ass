@@ -430,7 +430,8 @@ main:focus, main:focus-visible { outline: none; }
 @media (max-width: 340px) { .bm__status { font-size: 12px; } .bm__label { padding: 4px 3px; } }
 /* narrower than any iPhone (e.g. a squeezed desktop window): figure alone; the muscle list below names everything */
 @media (max-width: 319px) {
-  .bm { grid-template-columns: 0 minmax(0, 200px) 0; justify-content: center; }
+  .bm { grid-template-columns: minmax(0, 1fr); }
+  .bm__fig { width: min(220px, 100%); margin-inline: auto; }   /* an explicit width: the SVG has none of its own */
   .bm__col, .bm__lines { display: none; }
 }
 
