@@ -1,42 +1,126 @@
 {
  "_note": "Our exercises → best wger match. Check every non-\"high\" match by hand (and the high ones if you like) before data/wger.json goes live. Low or unmatched ones are left out of data/wger.json.",
- "generatedAt": "2026-12-01T09:51:53.530Z",
+ "generatedAt": "2026-12-01T12:54:20.848Z",
  "toCheck": [
+  {
+   "id": "Leverage_Chest_Press",
+   "ours": "Machine chest press",
+   "confidence": "chosen by Eason",
+   "match": "Chest Press"
+  },
+  {
+   "id": "Triceps_Pushdown_-_Rope_Attachment",
+   "ours": "Cable triceps pushdown (rope)",
+   "confidence": "chosen by Eason",
+   "match": "Tricep Rope Pushdowns"
+  },
+  {
+   "id": "Dead_Bug",
+   "ours": "Dead bug",
+   "confidence": "chosen by Eason",
+   "match": "Deadbug"
+  },
   {
    "id": "Plank",
    "ours": "Plank",
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "match": "Plank"
+  },
+  {
+   "id": "Leg_Press",
+   "ours": "Leg press",
+   "confidence": "chosen by Eason",
+   "match": "Leg Press"
+  },
+  {
+   "id": "Leg_Extensions",
+   "ours": "Leg extension",
+   "confidence": "chosen by Eason",
+   "match": "Leg Extension"
+  },
+  {
+   "id": "Thigh_Adductor",
+   "ours": "Hip adductor machine",
+   "confidence": "chosen by Eason",
+   "match": "Seated Hip Adduction"
+  },
+  {
+   "id": "Wide-Grip_Lat_Pulldown",
+   "ours": "Lat pulldown",
+   "confidence": "chosen by Eason",
+   "match": "Wide-grip Pulldown"
+  },
+  {
+   "id": "Seated_Cable_Rows",
+   "ours": "Seated cable row",
+   "confidence": "chosen by Eason",
+   "match": "Seated Cable Row"
   },
   {
    "id": "Hyperextensions_Back_Extensions",
    "ours": "Back extension (hyperextension bench)",
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "match": "Hyperextensions"
   },
   {
    "id": "One-Legged_Cable_Kickback",
    "ours": "Cable glute kickback",
-   "confidence": "medium",
-   "match": "Glute Kickback (Machine)"
+   "confidence": "chosen by Eason",
+   "match": "Cable glute extension"
+  },
+  {
+   "id": "Butt_Lift_Bridge",
+   "ours": "Glute bridge",
+   "confidence": "chosen by Eason",
+   "match": "Glute Bridge"
+  },
+  {
+   "id": "Thigh_Abductor",
+   "ours": "Hip abductor machine",
+   "confidence": "chosen by Eason",
+   "match": "Machine Hip Abduction"
+  },
+  {
+   "id": "Seated_Leg_Curl",
+   "ours": "Seated leg curl",
+   "confidence": "chosen by Eason",
+   "match": "Leg Curls (sitting)"
   },
   {
    "id": "Leverage_Shoulder_Press",
    "ours": "Machine shoulder press",
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "match": "Shoulder Press, on Machine"
+  },
+  {
+   "id": "Reverse_Machine_Flyes",
+   "ours": "Reverse fly machine",
+   "confidence": "chosen by Eason",
+   "match": "Butterfly Reverse"
   },
   {
    "id": "Butterfly",
    "ours": "Chest fly machine (pec deck)",
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "match": "Butterfly"
   },
   {
    "id": "Machine_Bicep_Curl",
    "ours": "Machine bicep curl",
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "match": "Biceps Curl Machine"
+  },
+  {
+   "id": "Lying_Leg_Curls",
+   "ours": "Lying leg curl",
+   "confidence": "chosen by Eason",
+   "match": "Leg Curls (laying)"
+  },
+  {
+   "id": "Seated_Calf_Raise",
+   "ours": "Seated calf raise",
+   "confidence": "chosen by Eason",
+   "match": "Sitting Calf Raises"
   }
  ],
  "matches": {
@@ -55,9 +139,9 @@
      "chest"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 379,
@@ -99,9 +183,9 @@
     "triceps"
    ],
    "match": {
-    "wgerId": 1185,
-    "name": "Triceps Pushdown",
-    "url": "https://wger.de/en/exercise/1185/view",
+    "wgerId": 1900,
+    "name": "Tricep Rope Pushdowns",
+    "url": "https://wger.de/en/exercise/1900/view",
     "equipment": [
      "Cable machine"
     ],
@@ -109,9 +193,9 @@
      "triceps"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 805,
@@ -138,13 +222,12 @@
      "score": 1.05
     }
    ],
-   "descriptionSkipped": "one line about a lat bar, but she uses the rope",
    "chinese": "no",
    "images": [
     {
-     "wgerImage": 415,
+     "wgerImage": 649,
      "kept": false,
-     "reason": "shows \"© February 2008 HOIST® Fitness Systems\" (a copyright notice, not CC)"
+     "reason": "an AI-looking infographic with stray \"[cite: 6]\" text; Eason's final table has no triceps picture"
     }
    ]
   },
@@ -163,9 +246,9 @@
      "abs"
     ],
     "nameScore": 1,
-    "score": 1.15
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 2752,
@@ -202,9 +285,9 @@
      "abs"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1307,
@@ -302,9 +385,9 @@
      "quads"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 375,
@@ -351,9 +434,9 @@
      "quads"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 71,
@@ -405,9 +488,9 @@
      "glutes"
     ],
     "nameScore": 1,
-    "score": 1.05
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1748,
@@ -457,9 +540,9 @@
      "lats"
     ],
     "nameScore": 1,
-    "score": 1.15
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 354,
@@ -502,9 +585,9 @@
      "lats"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1621,
@@ -559,9 +642,9 @@
      "trapezius"
     ],
     "nameScore": 1,
-    "score": 1.05
+    "score": 9
    },
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1348,
@@ -614,17 +697,19 @@
     "glutes"
    ],
    "match": {
-    "wgerId": 1723,
-    "name": "Glute Kickback (Machine)",
-    "url": "https://wger.de/en/exercise/1723/view",
-    "equipment": [],
+    "wgerId": 1131,
+    "name": "Cable glute extension",
+    "url": "https://wger.de/en/exercise/1131/view",
+    "equipment": [
+     "Cable machine"
+    ],
     "muscles": [
      "glutes"
     ],
-    "nameScore": 0.93,
-    "score": 1.08
+    "nameScore": 1,
+    "score": 9
    },
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1131,
@@ -648,7 +733,15 @@
     }
    ],
    "chinese": "no",
-   "images": []
+   "images": [
+    {
+     "wgerImage": 397,
+     "kept": true,
+     "file": "data/wger/images/1131-397-b76a63f8.png",
+     "license": "CC BY-SA 4.0",
+     "author": "Franpol"
+    }
+   ]
   },
   "Butt_Lift_Bridge": {
    "ours": "Glute bridge",
@@ -665,9 +758,9 @@
      "glutes"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1906,
@@ -718,9 +811,9 @@
      "glutes"
     ],
     "nameScore": 1,
-    "score": 1.05
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1672,
@@ -760,18 +853,17 @@
     "hamstrings"
    ],
    "match": {
-    "wgerId": 364,
-    "name": "Leg Curl",
-    "url": "https://wger.de/en/exercise/364/view",
+    "wgerId": 366,
+    "name": "Leg Curls (sitting)",
+    "url": "https://wger.de/en/exercise/366/view",
     "equipment": [],
     "muscles": [
-     "hamstrings",
-     "glutes"
+     "hamstrings"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 371,
@@ -799,9 +891,14 @@
    "chinese": "no",
    "images": [
     {
-     "wgerImage": 399,
+     "wgerImage": 181,
      "kept": false,
-     "reason": "uploaded by the same person as the watermarked pictures: provenance unclear"
+     "reason": "Eason's final table has no leg curl pictures"
+    },
+    {
+     "wgerImage": 182,
+     "kept": false,
+     "reason": "Eason's final table has no leg curl pictures"
     }
    ]
   },
@@ -819,10 +916,10 @@
     "muscles": [
      "shoulders"
     ],
-    "nameScore": 0.95,
-    "score": 1.15
+    "nameScore": 1,
+    "score": 9
    },
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 569,
@@ -880,9 +977,9 @@
      "shoulders"
     ],
     "nameScore": 1,
-    "score": 1
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1904,
@@ -921,9 +1018,9 @@
      "chest"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 926,
@@ -977,9 +1074,9 @@
      "biceps"
     ],
     "nameScore": 1,
-    "score": 1.15
+    "score": 9
    },
-   "confidence": "medium",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 2633,
@@ -1014,18 +1111,17 @@
     "hamstrings"
    ],
    "match": {
-    "wgerId": 364,
-    "name": "Leg Curl",
-    "url": "https://wger.de/en/exercise/364/view",
+    "wgerId": 365,
+    "name": "Leg Curls (laying)",
+    "url": "https://wger.de/en/exercise/365/view",
     "equipment": [],
     "muscles": [
-     "hamstrings",
-     "glutes"
+     "hamstrings"
     ],
     "nameScore": 1,
-    "score": 1.2
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 365,
@@ -1049,9 +1145,14 @@
    "chinese": "no",
    "images": [
     {
-     "wgerImage": 399,
+     "wgerImage": 179,
      "kept": false,
-     "reason": "uploaded by the same person as the watermarked pictures: provenance unclear"
+     "reason": "Eason's final table has no leg curl pictures"
+    },
+    {
+     "wgerImage": 180,
+     "kept": false,
+     "reason": "Eason's final table has no leg curl pictures"
     }
    ]
   },
@@ -1070,9 +1171,9 @@
      "soleus"
     ],
     "nameScore": 1,
-    "score": 1.15
+    "score": 9
    },
-   "confidence": "high",
+   "confidence": "chosen by Eason",
    "alternatives": [
     {
      "wgerId": 1243,

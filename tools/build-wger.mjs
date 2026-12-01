@@ -28,6 +28,14 @@ const REUSABLE = {
   4: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
 };
 const LANG = { en: 2, zh: 24 };
+// Eason's final choices (Marcus chat, 2026-12-01): these wger exercises are used whatever the scoring says.
+const CHOSEN = {
+  'Triceps_Pushdown_-_Rope_Attachment': 1900, 'One-Legged_Cable_Kickback': 1131,
+  Seated_Leg_Curl: 366, Lying_Leg_Curls: 365,
+  Leverage_Chest_Press: 129, Dead_Bug: 178, Plank: 458, Leg_Press: 371, Leg_Extensions: 369, Thigh_Adductor: 12,
+  'Wide-Grip_Lat_Pulldown': 723, Seated_Cable_Rows: 1117, Hyperextensions_Back_Extensions: 301, Butt_Lift_Bridge: 265,
+  Thigh_Abductor: 1748, Leverage_Shoulder_Press: 543, Reverse_Machine_Flyes: 139, Butterfly: 135, Machine_Bicep_Curl: 1424, Seated_Calf_Raise: 590,
+};
 // Checked by eye (2026-12-01): a licence label on wger isn't enough when the picture itself says otherwise. Skipped:
 const UNCLEAR_IMAGES = {
   415: 'shows "© February 2008 HOIST® Fitness Systems" (a copyright notice, not CC)',
@@ -39,12 +47,16 @@ const UNCLEAR_IMAGES = {
   351: 'looks the same as image 346 (a near-identical copy)',
   352: 'doesn\'t show a plank (a seated leg-raise move filed under this exercise)',
   353: 'not checked as a plank picture; the plank already has one clear picture',
+  649: 'an AI-looking infographic with stray "[cite: 6]" text; Eason\'s final table has no triceps picture',
+  179: 'Eason\'s final table has no leg curl pictures', 180: 'Eason\'s final table has no leg curl pictures',
+  181: 'Eason\'s final table has no leg curl pictures', 182: 'Eason\'s final table has no leg curl pictures',
 };
+// Kept at Eason's explicit choice (final table, 2026-12-01) although the uploader's other pictures carried a
+// commercial watermark: 397 (cable glute extension, Franpol, no watermark on this one).
 // Descriptions left out after reading them (2026-12-01): they'd confuse rather than help next to our step cards.
 const SKIP_DESCRIPTION = {
   Thigh_Abductor: 'contradicts itself (inner thighs on the pads, then push outward) and claims it reduces knee injuries',
   Thigh_Adductor: 'unclear set-up wording and the text ends mid-word',
-  'Triceps_Pushdown_-_Rope_Attachment': 'one line about a lat bar, but she uses the rope',
   Dead_Bug: 'nearly the whole text also appears in a 2021 article (valuehubservices.com) with no CC grant: provenance unclear',
 };
 // Credits wger has wrong, corrected from the original source (checked 2026-12-01 on Wikimedia Commons).
@@ -162,8 +174,13 @@ async function main() {
       scored.push({ ex, en: en[0].name, ns, musc, eq, score });
     }
     scored.sort((a, b) => b.score - a.score);
-    const best = scored[0];
-    const confidence = !best ? 'unmatched' : best.ns >= 0.99 && best.musc !== false && best.score - (scored[1]?.score ?? 0) > 0.05 ? 'high'
+    let best = scored[0];
+    if (CHOSEN[id]) {
+      const ex = infos.find((x) => x.id === CHOSEN[id]);
+      const en = (ex?.translations || []).find((t) => t.language === LANG.en);
+      if (ex && en) best = { ex, en: en.name, ns: 1, musc: null, eq: ex.equipment.map((e) => eqName.get(e.id) || e.name), score: 9, chosen: true };
+    }
+    const confidence = best?.chosen ? 'chosen by Eason' : !best ? 'unmatched' : best.ns >= 0.99 && best.musc !== false && best.score - (scored[1]?.score ?? 0) > 0.05 ? 'high'
       : best.ns >= 0.75 && best.musc !== false ? 'medium' : 'low';
     matches[id] = {
       ours: cards.exercises[id].name, ourEquipment: db.get(id)?.equipment, ourMuscles: db.get(id)?.primaryMuscles,
