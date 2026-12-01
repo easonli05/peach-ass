@@ -584,3 +584,10 @@ a, .tips a, .tabs a[aria-current="page"], .pick__row > span:last-child, .pick__p
 .notes-list { margin-top: 8px; }
 .note-item p { border-style: dashed; border-width: 1.5px; border-color: var(--peach); white-space: pre-wrap; }
 .note-item__time { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* ---------- no zooming (Eason, 2026-12-01; ✍️ Claude) ----------
+   No double-tap zoom; text sizes never grow on rotation; every text field at least 16 px so iPhone doesn't zoom in
+   when one is tapped. Pinch zoom is blocked in js/app.js (iOS gesture events). */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+input, select, textarea { font-size: max(16px, 1em); }
+.paste-link textarea { width: 100%; font: 16px/1.4 var(--body); padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }

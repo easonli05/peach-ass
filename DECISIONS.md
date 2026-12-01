@@ -156,3 +156,9 @@ Eason: "the 公主 wording should be within the princess mode". With Princess mo
 - **Offline / not connected:** offline, the last notes kept on the phone still show (own storage key, not in backups); not connected, the card is hidden. No error either way.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## No zooming (Eason, 2026-12-01: "lock zoom")
+- The page can't be zoomed: no pinch zoom (iOS gesture events and two-finger moves are stopped, and the viewport says `maximum-scale=1, user-scalable=no` for browsers that honour it), no double-tap zoom (`touch-action: manipulation`), and every text field is at least 16 px so tapping one doesn't zoom in (the paste box was 13 px). The layout already follows the phone's width (iPhone 14 Pro 393 pt, 16 Pro 402 pt look the same) and stays phone-width (max 560 px) on bigger screens.
+- Trade-off Eason accepted: she can't zoom in to read; the app's text is already large.
+
+<sub>✍️ Claude · 2026-12-01</sub>

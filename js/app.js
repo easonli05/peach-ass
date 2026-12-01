@@ -641,4 +641,8 @@ if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
     } catch (err) { console.warn('Offline setup failed', err); setSw('failed'); }
   });
 }
+// No pinch zoom (Eason, 2026-12-01): iPhone Safari ignores user-scalable=no in a browser tab, so its gesture events
+// and two-finger moves are stopped here. Double-tap zoom is off through touch-action in the CSS.
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 boot();
