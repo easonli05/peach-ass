@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); one at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v34';
+const VERSION = 'peach-ass-v35';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',

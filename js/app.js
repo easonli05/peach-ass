@@ -16,6 +16,23 @@ const tabs = document.getElementById('tabs');
 
 // ---------- router (hash: #/home, #/map, #/muscle/glutes, #/exercise/<id>, #/session, #/progress, #/settings) ----------
 let current = '';
+// A new version took over while the app was open (see "Updates" in the service worker setup below): the page reloads
+// into it at the next safe moment, never during a workout, the coach, onboarding, settings or while she types.
+// ✍️ Claude · 2026-12-01
+let updateReady = false;
+const RELOAD_OK = new Set(['home', 'map', 'muscle', 'exercise', 'progress', 'notes']);
+function reloadForUpdate(name) {
+  if (!updateReady || !RELOAD_OK.has(name)) return false;
+  const el = document.activeElement;
+  if (el && el.matches?.('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return false;
+  // Never a reload loop: at most one per 30 s. If the guard can't be read or saved, no automatic reload at all.
+  try { if (Date.now() - Number(sessionStorage.getItem('peach-ass-reloaded') || 0) < 30000) return false; sessionStorage.setItem('peach-ass-reloaded', String(Date.now())); } catch (_) { return false; }
+  updateReady = false;
+  location.reload();
+  return true;
+}
+let shown = '';   // the screen render() actually drew (onboarding or a workout can override the hash)
+const routeName = () => shown;
 function routeFromHash() { return window.PEACH_PREVIEW ? (current || 'home') : ((location.hash || '').replace(/^#\/?/, '') || 'home'); }
 
 export function go(path) {
@@ -41,7 +58,9 @@ function render() {
   else if (state.active && !path.startsWith('session') && path !== 'settings' && sessionLock && !staleHours()) path = 'session';
   sessionLock = false;
   const [name, arg] = path.split('/');
+  if (reloadForUpdate(name)) return;   // moving to a calm screen: load the new version there instead
   const screen = SCREENS[name] || SCREENS.home;
+  shown = SCREENS[name] ? name : 'home';
   tabs.hidden = name === 'welcome' || name === 'session';
   tabs.querySelectorAll('a').forEach((a) => {
     a.setAttribute('aria-current', a.dataset.tab === tabFor(name) ? 'page' : 'false');
@@ -640,7 +659,20 @@ if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
   });
   // Every time the app opens (or comes back online), fill in any photos that are still missing.
   window.addEventListener('online', () => tellWorker('fill'));
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.onLine) tellWorker('fill'); });
+  // Updates: a new version's worker takes over the open page (skipWaiting + clients.claim), but the page keeps running
+  // the old code until it reloads. Without this, an update only showed after she fully closed the app and opened it
+  // again. The very first worker taking control (first install) is only remembered, never a reload; any later
+  // replacement, even in the same open page, is an update.
+  let lastController = navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (navigator.onLine) tellWorker('fill');
+    const prev = lastController; lastController = navigator.serviceWorker.controller;
+    if (!prev) return;
+    updateReady = true;
+    reloadForUpdate(routeName());   // right away if she's on a calm screen; otherwise at the next one, or below
+  });
+  // Going to the background (or coming back) is also a safe moment, on the same screens.
+  document.addEventListener('visibilitychange', () => { reloadForUpdate(routeName()); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.onLine) tellWorker('fill'); });
   window.addEventListener('load', async () => {
     try {
