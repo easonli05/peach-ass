@@ -380,3 +380,4 @@ main:focus, main:focus-visible { outline: none; }
 .tips { background: var(--surface); border-radius: var(--r); padding: 14px 18px; box-shadow: var(--shadow); }
 .tips h3 { font-size: 17px; margin-bottom: 6px; }
 .tips a { color: var(--accent); }
+.tips__list li { display: grid; gap: 6px; }

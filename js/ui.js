@@ -19,11 +19,16 @@ const links = (list) => (Array.isArray(list) ? list.filter((v) => v && typeof v.
 export const exerciseVideos = (id) => links(data.videos?.exercises?.[id]);
 export const warmupVideos = () => links(data.videos?.warmup);
 export const regionTips = (regionId) => (REGION_GROUP[regionId] ? links(data.videos?.regionTips?.[REGION_GROUP[regionId]]) : []);
-export const creator = () => (data.videos?.creator && safeUrl(data.videos.creator.profile) ? data.videos.creator : null);
+export function creator() {
+  const c = data.videos?.creator;
+  if (!c || !safeUrl(c.profile)) return null;
+  return { profile: c.profile, handle: typeof c.handle === 'string' && c.handle.trim() ? c.handle : '@arielyu.fit' };
+}
+const warningHTML = (v) => (v.warning === 'skip23' ? `<p class="warnbox" role="note">${t('vid.skip23')}</p>` : '');
 
 export function videoButtonsHTML(list) {
   if (!list.length) return '';
-  return `<section class="vids">${list.map((v) => `${v.warning === 'skip23' ? `<p class="warnbox" role="note">${t('vid.skip23')}</p>` : ''}
+  return `<section class="vids">${list.map((v) => `${warningHTML(v)}
     <a class="btn btn--soft vid" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(t('vid.demo', { title: v.title }))}</a>`).join('')}
     <p class="vids__note">${t('vid.net')}</p></section>`;
 }
@@ -31,7 +36,7 @@ export function videoButtonsHTML(list) {
 export function tipsHTML(list) {
   if (!list.length) return '';
   return `<section class="tips"><h3>${t('vid.tips')} <span class="vids__note">· ${t('vid.net')}</span></h3>
-    <ul class="plain-list links">${list.map((v) => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a></li>`).join('')}</ul></section>`;
+    <ul class="plain-list links tips__list">${list.map((v) => `<li>${warningHTML(v)}<a href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a></li>`).join('')}</ul></section>`;
 }
 
 export function applyLang(lang) {

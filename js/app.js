@@ -287,7 +287,7 @@ function settings() {
       <picture class="brand brand--small"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
-      ${creator() ? `<p class="small">${t('vid.credit', { handle: `<a href="${esc(creator().profile)}" target="_blank" rel="noopener">${esc(creator().handle || '@arielyu.fit')}</a>` })}</p>` : ''}
+      ${creator() ? `<p class="small">${t('vid.credit', { handle: `<a href="${esc(creator().profile)}" target="_blank" rel="noopener">${esc(creator().handle)}</a>` })}</p>` : ''}
       <p class="small" id="offline-status">${offlineStatus()}</p>
       <button class="btn btn--soft" id="photo-fill" type="button" ${showFillButton() ? '' : 'hidden'}>${t('off.fill')}</button>
       <p class="small muted">${t('set.about3')}</p>

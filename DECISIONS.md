@@ -72,5 +72,6 @@ Removed from the blueprint list: barbell hip thrust (the database has no hip thr
 - **Edit `data/videos.json` by hand to add or change links.** `exercises` uses the exercise ids from `data/cards.json`; `warmup` shows on the warm-up screen; `regionTips.lower` shows "常見錯誤 / Common mistakes" on the front-of-legs, inner-thighs, glutes, back-of-legs and calves pages, and `regionTips.upper` on arms and upper back (shoulders, chest, core and lower back get none). Only `https://www.instagram.com/…` links are accepted; anything else, an empty list or a missing/broken file just shows no button.
 - The optional `"warning": "skip23"` field shows a peach safety box above that link: only follow moves 1 and 4, skip 2 and 3 (hard on the shoulders).
 - The Reels need internet (a small "需要網路 / Needs internet" note says so); the step cards stay the main teaching offline. After editing the file, bump `VERSION` in `sw.js` so phones fetch it.
+- `data/videos.json` is cached by the service worker on a best-effort basis (`OPTIONAL` in `sw.js`), not in the must-have SHELL list: a missing or broken links file must never stop the app from installing for offline use (Codex review, round 1). The `warning` box also shows on "常見錯誤 / Common mistakes" links.
 
 <sub>✍️ Claude · 2026-12-01</sub>

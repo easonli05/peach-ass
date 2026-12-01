@@ -8,15 +8,16 @@
 // - photos: the page asks for a background fill (on load, online, controller change); 3 at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v10';
+const VERSION = 'peach-ass-v11';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/i18n.js', 'js/store.js', 'js/ui.js', 'js/bodymap.js', 'js/session.js', 'js/progress.js',
-  'data/exercises.json', 'data/cards.json', 'data/cards.zh.json', 'data/videos.json',
+  'data/exercises.json', 'data/cards.json', 'data/cards.zh.json',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/logo.png', 'icons/logo-dark.png', 'icons/logo-mark.png',
 ];
+const OPTIONAL = ['data/videos.json'];   // Ariel's demo links: nice to have, edited by hand
 const PARALLEL = 3;           // photos fetched at a time
 const isPhoto = (url) => new URL(url, self.location).pathname.includes('/data/images/');
 
@@ -25,6 +26,10 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(VERSION);
     // `reload` skips the browser's HTTP cache, so an update never stores an old file under the new version.
     await cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
+    // Optional extras: cached if they load, never allowed to fail the install.
+    for (const u of OPTIONAL) {
+      try { const res = await fetch(new Request(u, { cache: 'reload' })); if (res.ok) await cache.put(u, res); } catch (_) { /* skip */ }
+    }
     await self.skipWaiting();
   })());
 });
