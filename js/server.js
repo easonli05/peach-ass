@@ -170,8 +170,10 @@ async function upload(my) {
     if (g.stale || my !== gen) return STALE;
     if (!g.ok) return { ok: false, offline: !!g.offline, status: g.status };
     if (g.body?.state && Number.isInteger(g.body.version) && g.body.version > 0) {
+      const revChecked = conn.rev;
       if (withoutStamp(g.body.state) !== withoutStamp(snapshot())) return setConflict(g.body.state, 'first');
-      Object.assign(conn, { version: g.body.version, lastSyncAt: g.body.updatedAt || new Date().toISOString() }); persist();
+      // Same content: adopt the server's version and count this revision as synced. No upload is sent.
+      Object.assign(conn, { version: g.body.version, lastSyncAt: g.body.updatedAt || new Date().toISOString(), syncedRev: revChecked, conflict: false, conflictInfo: null }); persist();
     }
   }
   for (let round = 0; round < 4; round++) {
