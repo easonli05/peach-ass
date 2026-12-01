@@ -36,6 +36,12 @@ const CHOSEN = {
   'Wide-Grip_Lat_Pulldown': 723, Seated_Cable_Rows: 1117, Hyperextensions_Back_Extensions: 301, Butt_Lift_Bridge: 265,
   Thigh_Abductor: 1748, Leverage_Shoulder_Press: 543, Reverse_Machine_Flyes: 139, Butterfly: 135, Machine_Bicep_Curl: 1424, Seated_Calf_Raise: 590,
 };
+// Eason's final table also fixes the pictures: only these wger image ids may be used, per exercise (none = no picture).
+// A picture wger adds later can't slip in.
+const PICTURES = {
+  Plank: [346], Hyperextensions_Back_Extensions: [11, 12], 'One-Legged_Cable_Kickback': [397],
+  Leverage_Shoulder_Press: [195, 196], Butterfly: [111, 112],
+};
 // Checked by eye (2026-12-01): a licence label on wger isn't enough when the picture itself says otherwise. Skipped:
 const UNCLEAR_IMAGES = {
   415: 'shows "© February 2008 HOIST® Fitness Systems" (a copyright notice, not CC)',
@@ -178,7 +184,9 @@ async function main() {
     if (CHOSEN[id]) {
       const ex = infos.find((x) => x.id === CHOSEN[id]);
       const en = (ex?.translations || []).find((t) => t.language === LANG.en);
-      if (ex && en) best = { ex, en: en.name, ns: 1, musc: null, eq: ex.equipment.map((e) => eqName.get(e.id) || e.name), score: 9, chosen: true };
+      // An explicit choice that can't be found stops the build before anything is written (never a silent swap).
+      if (!ex || !en) throw new Error(`Eason's choice for ${id} (wger #${CHOSEN[id]}) is missing from wger or has no English name: nothing written`);
+      best = { ex, en: en.name, ns: 1, musc: null, eq: ex.equipment.map((e) => eqName.get(e.id) || e.name), score: 9, chosen: true };
     }
     const confidence = best?.chosen ? 'chosen by Eason' : !best ? 'unmatched' : best.ns >= 0.99 && best.musc !== false && best.score - (scored[1]?.score ?? 0) > 0.05 ? 'high'
       : best.ns >= 0.75 && best.musc !== false ? 'medium' : 'low';
@@ -209,7 +217,7 @@ async function main() {
     for (const img of best.ex.images || []) {
       const lic = REUSABLE[img.license];
       const author = (img.license_author || '').trim();
-      const reason = !lic ? `licence ${img.license} not reusable/unknown` : !author && img.license !== 3 ? 'no author given' : UNCLEAR_IMAGES[img.id] || null;
+      const reason = !(PICTURES[id] || []).includes(img.id) ? 'not in Eason\'s final picture list' : !lic ? `licence ${img.license} not reusable/unknown` : !author && img.license !== 3 ? 'no author given' : UNCLEAR_IMAGES[img.id] || null;
       if (reason) { matches[id].images.push({ wgerImage: img.id, kept: false, reason }); continue; }
       const ext = (extname(new URL(img.image).pathname) || '.png').toLowerCase();
       let file = `data/wger/images/${best.ex.id}-${img.id}${ext}`;

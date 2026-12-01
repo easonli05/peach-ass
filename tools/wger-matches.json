@@ -1,6 +1,6 @@
 {
  "_note": "Our exercises → best wger match. Check every non-\"high\" match by hand (and the high ones if you like) before data/wger.json goes live. Low or unmatched ones are left out of data/wger.json.",
- "generatedAt": "2026-12-01T12:54:20.848Z",
+ "generatedAt": "2026-12-01T13:19:04.448Z",
  "toCheck": [
   {
    "id": "Leverage_Chest_Press",
@@ -167,12 +167,12 @@
     {
      "wgerImage": 593,
      "kept": false,
-     "reason": "same commercial 3D style as the watermarked WeightTraining.guide pictures: provenance unclear"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 681,
      "kept": false,
-     "reason": "no author given"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -227,7 +227,7 @@
     {
      "wgerImage": 649,
      "kept": false,
-     "reason": "an AI-looking infographic with stray \"[cite: 6]\" text; Eason's final table has no triceps picture"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -326,44 +326,42 @@
     {
      "wgerImage": 347,
      "kept": false,
-     "reason": "the same picture as image 346"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 348,
      "kept": false,
-     "reason": "the same picture as image 346"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 349,
      "kept": false,
-     "reason": "the same picture as image 346"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 350,
      "kept": false,
-     "reason": "the same picture as image 346"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 351,
      "kept": false,
-     "reason": "looks the same as image 346 (a near-identical copy)"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 352,
      "kept": false,
-     "reason": "doesn't show a plank (a seated leg-raise move filed under this exercise)"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 353,
      "kept": false,
-     "reason": "not checked as a plank picture; the plank already has one clear picture"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 354,
      "kept": false,
-     "license": "CC BY-SA 4.0",
-     "author": "utkb",
-     "reason": "only 1 picture(s) kept for this exercise"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -415,7 +413,7 @@
     {
      "wgerImage": 573,
      "kept": false,
-     "reason": "no author given"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -464,12 +462,12 @@
     {
      "wgerImage": 386,
      "kept": false,
-     "reason": "same commercial 3D style as the watermarked WeightTraining.guide pictures (and the same uploader): provenance unclear"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 569,
      "kept": false,
-     "reason": "no author given"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -519,7 +517,7 @@
     {
      "wgerImage": 570,
      "kept": false,
-     "reason": "no author given"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -618,12 +616,12 @@
     {
      "wgerImage": 370,
      "kept": false,
-     "reason": "carries a WeightTraining.guide watermark (a commercial site): the CC label is doubtful"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 374,
      "kept": false,
-     "reason": "carries a WeightTraining.guide watermark (a commercial site): the CC label is doubtful"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -672,7 +670,7 @@
     {
      "wgerImage": 719,
      "kept": false,
-     "reason": "no author given"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 11,
@@ -792,7 +790,7 @@
     {
      "wgerImage": 712,
      "kept": false,
-     "reason": "no author given"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -842,7 +840,7 @@
     {
      "wgerImage": 610,
      "kept": false,
-     "reason": "no author given"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -893,12 +891,12 @@
     {
      "wgerImage": 181,
      "kept": false,
-     "reason": "Eason's final table has no leg curl pictures"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 182,
      "kept": false,
-     "reason": "Eason's final table has no leg curl pictures"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
@@ -1147,12 +1145,12 @@
     {
      "wgerImage": 179,
      "kept": false,
-     "reason": "Eason's final table has no leg curl pictures"
+     "reason": "not in Eason's final picture list"
     },
     {
      "wgerImage": 180,
      "kept": false,
-     "reason": "Eason's final table has no leg curl pictures"
+     "reason": "not in Eason's final picture list"
     }
    ]
   },
