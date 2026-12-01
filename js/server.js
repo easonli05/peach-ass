@@ -287,3 +287,35 @@ export async function weekly(lang, princessMode) {
   }
   return { ok: false, offline: !!r.offline, status: r.status, message: typeof s === 'string' ? s : null };
 }
+
+// ---------- 留言板 (notes with Eason) ----------
+export const notesList = (since) => api(`/notes${Number.isInteger(since) && since > 0 ? `?since=${since}` : ''}`, { timeout: 15000 });
+export const notesReply = (replyTo, text) => api('/notes', { method: 'POST', body: { text, replyTo }, timeout: 15000 });
+export const notesHeart = (id) => api(`/notes/${id}/heart`, { method: 'POST', timeout: 15000 });
+
+// Live updates: reads /notes/stream with fetch (EventSource can't send the token) and calls onEvent for each change.
+// Resolves when the stream ends or fails; the caller then polls. stop() ends it.
+export function notesStream(onEvent) {
+  const ctl = new AbortController();
+  const my = gen;
+  const done = (async () => {
+    if (!connected()) return 'not_connected';
+    try {
+      const res = await fetch(conn.url + '/notes/stream', { signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { Authorization: `Bearer ${conn.token}` } });
+      if (!res.ok || !res.body || !/text\/event-stream/.test(res.headers.get('content-type') || '')) return 'no_stream';
+      const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        const { value, done: end } = await reader.read();
+        if (end || my !== gen) return 'ended';
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const block = buf.slice(0, i); buf = buf.slice(i + 2);
+          const ev = /^event: (\w+)$/m.exec(block)?.[1];
+          if (ev === 'hello' || ev === 'note') onEvent(ev);
+        }
+      }
+    } catch (_) { return 'ended'; }
+  })();
+  return { done, stop: () => ctl.abort() };
+}

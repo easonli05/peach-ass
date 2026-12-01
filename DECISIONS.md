@@ -147,3 +147,12 @@ Eason: "the 公主 wording should be within the princess mode". With Princess mo
 - Inside the app, a "貼上設定連結 / Paste the setup link" box (Coach tab when not connected, and Settings → 連接教練) takes the link, or the whole chat message containing it, with the same checks as the link itself (Eason's server only). After the link opens in a browser tab, the message says to paste it in the Home Screen app too.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## 留言板: notes from Eason (Eason, 2026-12-01)
+- **Home:** under the greeting, a card with Eason's latest note, styled like the summary's "Eason 說" note (💌, dashed border), with its time ("剛剛", "3 小時前"). Tapping it opens the last 20 notes: his on the left (dashed), hers on the right. Under each of his: a ❤️ (once; it stays) and a one-line reply box (200 characters).
+- **Roles:** only Eason posts notes, from his page on the server (`/notes/write`, his own eason token); Ruby's token can only heart and reply. Her backups and coach can't be reached with Eason's token.
+- **Updates:** only while Home or the notes view is open and the app is in front: the server's live stream when it works (reconnecting after its 10-minute limit), otherwise a check every 20 seconds; plus one check whenever the app comes back to the front. Nothing runs in the background.
+- **Unread:** a new note she hasn't seen puts a small peach dot on the Home tab; seeing the card (or the notes view) clears it.
+- **Offline / not connected:** offline, the last notes kept on the phone still show (own storage key, not in backups) and reply/heart are disabled; not connected, the card is hidden. No error either way.
+
+<sub>✍️ Claude · 2026-12-01</sub>

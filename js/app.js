@@ -8,6 +8,7 @@ import { renderSession, planForToday, buildFromRegions, openToday, addToToday, h
 import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
 import { renderCoach, askAbout, pasteLinkHTML, wirePasteLink } from './coach.js';
 import * as server from './server.js';
+import { noteCardHTML, renderNotes, startLive, stopLive, refresh as refreshNotes, paintDot, markSeen, latestNote } from './notes.js';
 
 const main = document.getElementById('main');
 const tabs = document.getElementById('tabs');
@@ -32,6 +33,7 @@ window.addEventListener('hashchange', () => { const r = routeFromHash(); if (r !
 
 function render() {
   stopTimers();
+  stopLive();
   let path = current || routeFromHash();
   if (!state.onboarded) path = 'welcome';
   else if (sessionLock && staleHours() && path.startsWith('session')) path = 'home';   // app opened on an old workout: ask first
@@ -44,6 +46,7 @@ function render() {
     a.setAttribute('aria-current', a.dataset.tab === tabFor(name) ? 'page' : 'false');
     const label = a.querySelector('[data-label]'); if (label) label.textContent = t(`tab.${a.dataset.tab}`);
   });
+  paintDot();
   main.scrollTop = 0;
   screen(arg ? decodeURIComponent(arg) : undefined);
   main.focus({ preventScroll: true });
@@ -56,7 +59,7 @@ function staleHours() {
   const h = (Date.now() - Date.parse(a.startedAt)) / 3600000;
   return h > 6 ? Math.floor(h) : 0;
 }
-const tabFor = (n) => ({ map: 'map', muscle: 'map', exercise: 'map', progress: 'progress', coach: 'coach', settings: 'settings' }[n] || 'home');
+const tabFor = (n) => ({ map: 'map', muscle: 'map', exercise: 'map', progress: 'progress', coach: 'coach', settings: 'settings' }[n] || 'home');   // notes → home
 
 // ---------- screens ----------
 const SCREENS = {
@@ -73,6 +76,11 @@ const SCREENS = {
   },
   progress: () => renderProgress(main),
   coach: () => renderCoach(main, go),
+  notes: () => {
+    renderNotes(main, go);
+    // New notes redraw the view, but never while she's typing a reply.
+    startLive(() => { if (current === 'notes' && !document.activeElement?.closest?.('.note-reply')) renderNotes(main, go); });
+  },
   settings: () => settings(),
 };
 
@@ -101,6 +109,7 @@ function home() {
       <div class="week"><div class="pips" aria-hidden="true">${pips}</div>
         <p>${t('home.week', { done: Math.min(wk.done, 99), goal: wk.goal })} ${cheer}</p></div>
     </header>
+    ${noteCardHTML()}
     ${hasOpenWorkout() ? openCard() : recCard()}
     ${hasOpenWorkout() ? '' : `
     <a class="bigbtn bigbtn--main" href="#/start">
@@ -116,6 +125,8 @@ function home() {
       <div class="card mini__card"><p class="eyebrow">${t('home.streak')}</p><p><b class="big">${streak}</b> ${t('home.weeks', { n: streak })}</p></div>
     </section>
     ${favs.length ? `<section class="card"><h3>${t('home.favs')}</h3><ul class="plain-list links">${favs.map((id) => `<li><a href="#/exercise/${esc(id)}">${esc(exName(id))}</a></li>`).join('')}</ul></section>` : ''}`;
+  if (latestNote() && server.connected()) markSeen();
+  startLive(updateNoteCard);
   main.querySelector('[data-rec]')?.addEventListener('click', (e) => {
     openToday(buildFromRegions(e.currentTarget.dataset.rec.split(','), null, { topUp: false }));
     go('session');
@@ -125,6 +136,16 @@ function home() {
     if (state.active?.items.some((it) => it.sets.length)) return;   // only an empty workout can be thrown away
     state.active = null; save(); toast(t('today.closed')); home();
   });
+}
+
+// 留言板: swap in the newest note from Eason without redrawing the rest of Home.
+function updateNoteCard() {
+  if ((current || routeFromHash()) !== 'home' || !main.querySelector('.hello')) return;
+  const html = noteCardHTML();
+  const el = main.querySelector('.note-card');
+  if (el) { if (html) el.outerHTML = html; else el.remove(); }
+  else if (html) main.querySelector('.hello').insertAdjacentHTML('afterend', html);
+  if (html) markSeen();
 }
 
 // Today's workout is open: continue it, or, after 6 hours, finish it (or discard it if nothing was logged).
@@ -576,6 +597,7 @@ async function boot() {
   const setup = window.PEACH_PREVIEW ? null : await server.takeSetupLink();
   current = window.PEACH_PREVIEW ? 'home' : routeFromHash();
   render();
+  refreshNotes();
   if (setup === true) { toast(server.isHomeScreenApp() ? t('srv.linked') : t('srv.linkedSafari'), 8000); server.backup(); }   // her workouts so far go up right away (a 409 asks first)
   else if (setup === false) toast(t('srv.badLink'));
 }
