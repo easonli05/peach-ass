@@ -579,18 +579,8 @@ a, .tips a, .tabs a[aria-current="page"], .pick__row > span:last-child, .pick__p
 .note-card { display: block; color: inherit; text-decoration: none; margin-block: 4px; }
 .note-card p { overflow-wrap: anywhere; white-space: pre-wrap; }
 .note-card__time { float: right; font-weight: 600; color: var(--muted); }
-.note-card__heart { position: absolute; right: 12px; bottom: 8px; font-size: 16px; }
 .tabs a[data-tab="home"] { position: relative; }
 .tabs a.has-dot::after { content: ""; position: absolute; top: 6px; left: calc(50% + 10px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
 .notes-list { margin-top: 8px; }
-.note-item { display: grid; gap: 6px; min-width: 0; }
-.note-item .msg--coach p { border-style: dashed; border-width: 1.5px; border-color: var(--peach); white-space: pre-wrap; }
+.note-item p { border-style: dashed; border-width: 1.5px; border-color: var(--peach); white-space: pre-wrap; }
 .note-item__time { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
-.note-item__acts { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.note-heart { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 20px; cursor: pointer; }
-.note-heart.is-on { border-color: var(--peach); }
-.note-heart:disabled { cursor: default; }
-.note-reply { display: flex; gap: 6px; flex: 1; min-width: 0; }
-.note-reply input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 16px var(--body); }
-.note-reply .btn { flex: none; min-height: 44px; padding: 0 14px; }
-.note-heart.is-on, .note-heart.is-on:disabled { opacity: 1; filter: none; }

@@ -290,8 +290,6 @@ export async function weekly(lang, princessMode) {
 
 // ---------- 留言板 (notes with Eason) ----------
 export const notesList = (since) => api(`/notes${Number.isInteger(since) && since > 0 ? `?since=${since}` : ''}`, { timeout: 15000 });
-export const notesReply = (replyTo, text) => api('/notes', { method: 'POST', body: { text, replyTo }, timeout: 15000 });
-export const notesHeart = (id) => api(`/notes/${id}/heart`, { method: 'POST', timeout: 15000 });
 
 // Live updates: reads /notes/stream with fetch (EventSource can't send the token) and calls onEvent for each change.
 // Resolves when the stream ends or fails; the caller then polls. stop() ends it.

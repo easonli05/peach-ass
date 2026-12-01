@@ -78,8 +78,7 @@ const SCREENS = {
   coach: () => renderCoach(main, go),
   notes: () => {
     renderNotes(main, go);
-    // New notes redraw the view, but never while she's typing a reply.
-    startLive(() => { if (current === 'notes' && !document.activeElement?.closest?.('.note-reply')) renderNotes(main, go); });
+    startLive(() => { if (current === 'notes') renderNotes(main, go); });   // a new or deleted note redraws the view
   },
   settings: () => settings(),
 };
