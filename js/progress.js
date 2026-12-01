@@ -58,10 +58,15 @@ export function bestStreak() {
 const HOUR = 3600000;
 // Exercises that were in the app before the machine-only list (2026-12-01) can still be in her history or a
 // restored backup; their primary muscles (from free-exercise-db) so those workouts still count.
-const LEGACY_MUSCLES = {
-  Barbell_Hip_Thrust: ['glutes'], Side_Lateral_Raise: ['shoulders'], Goblet_Squat: ['quadriceps'],
-  Seated_Dumbbell_Press: ['shoulders'], 'Stiff-Legged_Dumbbell_Deadlift': ['hamstrings'], 'Incline_Push-Up': ['chest'],
-  Dumbbell_Bicep_Curl: ['biceps'], Standing_Calf_Raises: ['calves'],
+// A Map, so ids from a backup like "constructor" or "__proto__" can't hit inherited object properties.
+const LEGACY_MUSCLES = new Map([
+  ['Barbell_Hip_Thrust', ['glutes']], ['Side_Lateral_Raise', ['shoulders']], ['Goblet_Squat', ['quadriceps']],
+  ['Seated_Dumbbell_Press', ['shoulders']], ['Stiff-Legged_Dumbbell_Deadlift', ['hamstrings']], ['Incline_Push-Up', ['chest']],
+  ['Dumbbell_Bicep_Curl', ['biceps']], ['Standing_Calf_Raises', ['calves']],
+]);
+const musclesOf = (id) => {
+  const m = data.db.get(id)?.primaryMuscles ?? LEGACY_MUSCLES.get(id);
+  return Array.isArray(m) ? m : [];   // unknown ids just don't count
 };
 // A workout's time: endedAt if it's a valid date, else startedAt. A time more than an hour in the future is bad
 // data (e.g. a wrong phone clock) and is ignored; a few minutes of clock skew counts as "now".
@@ -69,7 +74,7 @@ function sessionTime(s, now) {
   for (const v of [s.endedAt, s.startedAt]) {
     const t = typeof v === 'string' ? Date.parse(v) : NaN;
     if (isNaN(t)) continue;
-    if (t > now + HOUR) return NaN;
+    if (t > now + HOUR) continue;   // out of range: try the next candidate (startedAt)
     return Math.min(t, now);
   }
   return NaN;
@@ -81,7 +86,7 @@ export function regionRecovery(now = Date.now()) {
     if (isNaN(when)) continue;
     for (const it of s.items || []) {
       if (!it.sets?.length) continue;
-      const muscles = data.db.get(it.id)?.primaryMuscles || LEGACY_MUSCLES[it.id] || [];
+      const muscles = musclesOf(it.id);
       for (const r of data.cards.regions) {
         if (r.muscles.some((m) => muscles.includes(m))) last[r.id] = Math.max(last[r.id] || 0, when);
       }
