@@ -447,7 +447,9 @@ function coachCardHTML() {
     <h3>${t('srv.title')}</h3>
     <p><b>${t('srv.connected')}</b> <span class="muted small">${esc(info.url.replace(/^https?:\/\//, ''))}</span></p>
     <p class="muted small">${when ? esc(t('srv.lastSync', { when })) : t('srv.never')}${info.dirty && !info.conflict ? ` · ${t('srv.pending')}` : ''}</p>
-    ${info.conflict ? `<div class="confirm"><p><b>${t('srv.conflict')}</b></p><p class="muted small">${t('srv.conflictSub')}</p>
+    ${info.conflict ? `<div class="confirm"><p><b>${t(info.conflictInfo?.kind === 'first' ? 'srv.conflictFirst' : 'srv.conflict')}</b></p>
+      ${info.conflictInfo ? `<p class="small">${esc(t('srv.copies', { s: info.conflictInfo.server.workouts, sl: info.conflictInfo.server.last || '–', p: info.conflictInfo.phone.workouts, pl: info.conflictInfo.phone.last || '–' }))}</p>` : ''}
+      <p class="muted small">${t('srv.conflictSub')}</p>
       <div class="row"><button class="btn btn--primary" data-srv="restore-yes">${t('srv.useServer')}</button><button class="btn" data-srv="keep-mine">${t('srv.keepMine')}</button></div></div>` : ''}
     <div class="stack">
       <button class="btn btn--soft" type="button" data-srv="test" ${srvBusy ? 'disabled' : ''}>${t('srv.testAgain')}</button>
@@ -464,6 +466,7 @@ function redrawCoachCard() {
   if (el.previousElementSibling?.classList.contains('paste-link')) el.previousElementSibling.remove();   // redrawn below
   el.outerHTML = coachCardHTML(); wireCoachCard();
 }
+document.addEventListener('peach-sync', () => { if (!srvBusy) redrawCoachCard(); });
 function setStatus(s) { srvStatus = s; const el = document.getElementById('srv-status'); if (el) el.textContent = s; }
 async function runTest() {
   srvBusy = true; setStatus(t('srv.testing')); redrawCoachCard();

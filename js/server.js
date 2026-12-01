@@ -26,6 +26,7 @@ function clean(c) {
     syncedRev,                                            // the revision the server has
     conflict: !!c.conflict,           // the server has workouts this phone doesn't: ask before overwriting
     weekly: c.weekly && typeof c.weekly === 'object' ? c.weekly : null,
+    conflictInfo: c.conflictInfo && typeof c.conflictInfo === 'object' ? c.conflictInfo : null,   // what each copy holds, for the choice
   };
 }
 const conn = load();
@@ -38,7 +39,7 @@ const isDirty = () => conn.rev !== conn.syncedRev;
 
 export const connected = () => !!(conn.url && conn.token);
 export const connectionId = () => gen;   // changes whenever the connection (or her data, by restore) is swapped
-export const serverInfo = () => ({ url: conn.url, lastSyncAt: conn.lastSyncAt, conflict: conn.conflict, dirty: isDirty() });
+export const serverInfo = () => ({ url: conn.url, lastSyncAt: conn.lastSyncAt, conflict: conn.conflict, conflictInfo: conn.conflictInfo, dirty: isDirty() });
 
 // ---------- address and token ----------
 export function checkUrl(u) {
@@ -145,11 +146,33 @@ function serial(fn) { const p = chain.then(fn, fn); chain = p.catch(() => {}); r
 const snapshot = () => JSON.parse(backupText());
 const ids = (sessions) => new Set((Array.isArray(sessions) ? sessions : []).map((s) => s && s.id).filter(Boolean));
 const STALE = { ok: false, stale: true };
+const withoutStamp = (o) => { const c = { ...(o || {}) }; delete c.exportedAt; return JSON.stringify(c); };
+const summary = (st) => {
+  const done = (Array.isArray(st?.sessions) ? st.sessions : []).filter((s) => s && typeof s.date === 'string');
+  return { workouts: done.length, last: done.map((s) => s.date).sort().at(-1) || null };
+};
+// "Which copy?": what the server and this phone each hold, so she can choose knowing the difference.
+function setConflict(serverState, kind) {
+  Object.assign(conn, { conflict: true, conflictInfo: { kind, server: summary(serverState), phone: summary(state) } });
+  persist();
+  return { ok: false, conflict: true };
+}
 
 // One upload pass. Repeats while her data changed during the upload, so a workout finished meanwhile goes up too.
 // 409 → if the server has workouts this phone doesn't, stop and ask (conflict); otherwise send again on top of the
 // server's newest version.
 async function upload(my) {
+  // The first upload from this install to this server: if the server already holds a different backup (another
+  // phone, Safari vs the Home Screen app, an older copy), nothing is sent until she chooses which copy to keep.
+  if (conn.version === 0 && !conn.lastSyncAt) {
+    const g = await api('/sync', { expect: my });
+    if (g.stale || my !== gen) return STALE;
+    if (!g.ok) return { ok: false, offline: !!g.offline, status: g.status };
+    if (g.body?.state && Number.isInteger(g.body.version) && g.body.version > 0) {
+      if (withoutStamp(g.body.state) !== withoutStamp(snapshot())) return setConflict(g.body.state, 'first');
+      Object.assign(conn, { version: g.body.version, lastSyncAt: g.body.updatedAt || new Date().toISOString() }); persist();
+    }
+  }
   for (let round = 0; round < 4; round++) {
     if (!connected() || my !== gen) return STALE;
     if (!isDirty()) return { ok: true };
@@ -161,13 +184,13 @@ async function upload(my) {
       if (r.status === 409 && r.body?.latest) {
         const latest = r.body.latest;
         const mine = ids(state.sessions);
-        if ([...ids(latest.state?.sessions)].some((id) => !mine.has(id))) { conn.conflict = true; persist(); return { ok: false, conflict: true }; }
+        if ([...ids(latest.state?.sessions)].some((id) => !mine.has(id))) return setConflict(latest.state, 'missing');
         base = latest.version; continue;
       }
       break;
     }
     if (!(r.ok && Number.isInteger(r.body?.version))) return { ok: false, offline: !!r.offline, status: r.status };
-    Object.assign(conn, { version: r.body.version, lastSyncAt: r.body.updatedAt || new Date().toISOString(), syncedRev: sentRev, conflict: false });
+    Object.assign(conn, { version: r.body.version, lastSyncAt: r.body.updatedAt || new Date().toISOString(), syncedRev: sentRev, conflict: false, conflictInfo: null });
     persist();
   }
   return isDirty() ? { ok: false } : { ok: true };
@@ -176,13 +199,15 @@ async function upload(my) {
 // An upload waiting its turn is shared, but only on the same connection; one already running is not (it may hold
 // older data). Every queued step keeps the connection it was asked on and does nothing if that has changed.
 let queued = null;
+// Screens showing sync state redraw when an upload finishes (e.g. the "which copy?" choice appears).
+const announce = (r) => { try { document.dispatchEvent(new CustomEvent('peach-sync', { detail: r })); } catch (_) {} return r; };
 export function backup() {
   if (!connected()) return Promise.resolve({ ok: false, notConnected: true });
   if (conn.conflict) return Promise.resolve({ ok: false, conflict: true });
   const my = gen;
   if (queued && queued.gen === my) return queued.p;
   const entry = { gen: my, p: null };
-  entry.p = serial(() => { if (queued === entry) queued = null; return upload(my); });
+  entry.p = serial(() => { if (queued === entry) queued = null; return upload(my); }).then(announce);
   queued = entry;
   return entry.p;
 }
@@ -195,7 +220,7 @@ export function keepMine() {
     const r = await api('/sync', { expect: my });
     if (r.stale || my !== gen) return STALE;
     if (!r.ok || !Number.isInteger(r.body?.version)) return { ok: false, offline: !!r.offline };
-    Object.assign(conn, { version: r.body.version, conflict: false, rev: conn.rev + 1 }); persist();
+    Object.assign(conn, { version: r.body.version, lastSyncAt: conn.lastSyncAt || r.body.updatedAt || new Date().toISOString(), conflict: false, conflictInfo: null, rev: conn.rev + 1 }); persist();
     return upload(my);
   });
 }
@@ -212,7 +237,7 @@ export function restore() {
     if (!r.body?.state) return { ok: false, empty: true };
     replaceAll(parseBackup(JSON.stringify(r.body.state)));   // throws a friendly error if the copy is damaged
     gen++;
-    Object.assign(conn, { version: r.body.version, lastSyncAt: r.body.updatedAt || null, rev: conn.rev + 1, conflict: false, weekly: null });
+    Object.assign(conn, { version: r.body.version, lastSyncAt: r.body.updatedAt || new Date().toISOString(), rev: conn.rev + 1, conflict: false, conflictInfo: null, weekly: null });
     conn.syncedRev = conn.rev;
     persist();
     return { ok: true };

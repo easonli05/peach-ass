@@ -90,14 +90,15 @@ export function pasteLinkHTML() {
 export function wirePasteLink(root, after) {
   const box = root.querySelector('#paste-link'); const btn = root.querySelector('[data-act="paste-link"]');
   if (!box || !btn) return;
+  const status = root.querySelector('#paste-status');
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     const ok = await server.connectFromText(box.value);
     btn.disabled = false;
-    if (!ok) { root.querySelector('#paste-status').textContent = t('srv.pasteBad'); return; }
+    if (ok) { toast(t('srv.linked')); server.backup(); }
+    if (!btn.isConnected) return;              // she moved to another screen meanwhile: leave that screen alone
+    if (!ok) { if (status) status.textContent = t('srv.pasteBad'); return; }
     box.value = '';
-    toast(t('srv.linked'));
-    server.backup();
     after();
   });
 }
@@ -177,5 +178,6 @@ function redraw() {
 }
 
 // The tab redraws itself when the phone goes on- or offline.
+document.addEventListener('peach-sync', () => redraw());
 window.addEventListener('online', () => { if (weeklyView.state !== 'ok') weeklyView = { state: 'idle', text: '' }; redraw(); });
 window.addEventListener('offline', () => redraw());
