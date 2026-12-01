@@ -347,8 +347,6 @@ function settings() {
       <label class="field"><span>${t('set.units')}</span><select id="s-units">${opt('kg', p.units, t('set.kg'))}${opt('lb', p.units, t('set.lb'))}</select></label>
       <label class="switch" for="s-princess"><span><b>${t('set.princess')}</b><small>${t('set.princessSub')}</small></span>
         <input id="s-princess" type="checkbox" role="switch" ${princessOn() ? 'checked' : ''}><span class="switch__ui" aria-hidden="true"></span></label>
-      <label class="switch switch--sub ${princessOn() ? '' : 'is-off'}" for="s-cheeky"><span><b>${t('set.cheeky')}</b><small>${t('set.cheekySub')}</small></span>
-        <input id="s-cheeky" type="checkbox" role="switch" ${p.cheeky !== false ? 'checked' : ''} ${princessOn() ? '' : 'disabled'}><span class="switch__ui" aria-hidden="true"></span></label>
     </section>
     ${coachCardHTML()}
     <section class="card">
@@ -388,7 +386,6 @@ function settings() {
   main.querySelector('#s-lang').addEventListener('change', (e) => { changeLang(e.target.value); render(); toast(t('set.saved')); });
   bind('#s-goal', 'goal'); bind('#s-days', 'days', Number); bind('#s-rest', 'rest', Number); bind('#s-units', 'units');
   main.querySelector('#s-princess').addEventListener('change', (e) => { p.princess = e.target.checked; save(); toast(t('set.saved')); settings(); });
-  main.querySelector('#s-cheeky').addEventListener('change', (e) => { p.cheeky = e.target.checked; save(); toast(t('set.saved')); });
 
   const act = (a, fn) => main.querySelector(`[data-act="${a}"]`)?.addEventListener('click', fn);
   act('export', () => {

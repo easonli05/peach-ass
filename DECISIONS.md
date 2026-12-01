@@ -130,3 +130,8 @@ Checked against his list a–e: already done (commits `9d34349`, `4c62fec`), not
 - After Codex review: a one-tap link is accepted only for Eason's server (compared as a SHA-256 of its address, so the public repo doesn't spell it out); uploads, restore and "keep mine" run one at a time, a workout finished during an upload is sent in another pass, and replies from before a disconnect, reconnect or restore are ignored; her question joins the saved chat only together with a real answer; a weekly card that failed is retried when the phone comes back online, and its daily cache belongs to that server; "立即備份" always sends; the manual form keeps the connection only if the test passes.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Cheeky mode switch hidden (Eason, 2026-12-01)
+- "調皮模式 😛 / Cheeky mode" is no longer in Settings. The glute-day tease is simply part of princess mode: on whenever princess mode is on, off when it's off. A saved or restored `cheeky: false` is ignored. The `set.cheeky` texts stay in `js/i18n.js` unused, in case the switch comes back.
+
+<sub>✍️ Claude · 2026-12-01</sub>

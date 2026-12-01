@@ -11,7 +11,8 @@ import { getLang } from './i18n.js';
 
 export const princessOn = () => state.profile.princess !== false;
 // 調皮模式 / Cheeky mode: the glute-day tease. Only while 公主 mode is on.
-export const cheekyOn = () => princessOn() && state.profile.cheeky !== false;
+// Cheeky mode has no switch any more (Eason, 2026-12-01): the glute-day tease is always part of princess mode.
+export const cheekyOn = () => princessOn();
 
 function lines(group) {
   const g = data.cheers?.[group];

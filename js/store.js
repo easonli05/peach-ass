@@ -39,7 +39,7 @@ function normalise(s) {
     units: p.units === 'lb' ? 'lb' : 'kg',
     lang: p.lang === 'en' ? 'en' : 'zh',
     princess: p.princess !== false,   // 公主模式, on by default
-    cheeky: p.cheeky !== false,       // 調皮模式 (glute-day tease), on by default
+    cheeky: true,                     // 調皮模式 (glute-day tease): always on with princess mode, no switch (Eason, 2026-12-01)
   };
   const sessions = Array.isArray(s.sessions) ? s.sessions : [];
   const ex = s.ex && typeof s.ex === 'object' && !Array.isArray(s.ex) ? s.ex : {};
