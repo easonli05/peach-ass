@@ -589,8 +589,13 @@ async function boot() {
     try { data.cheers = await fetch('data/cheers.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.cheers = null; }
     // Optional: Ariel's demo links. A missing or broken file just means no buttons.
     try { data.videos = await fetch('data/videos.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.videos = null; }
-    // Optional: wger.de extras (descriptions, another view). Cached in the background like the photos; missing = none.
-    try { data.wger = await fetch('data/wger.json').then((r) => (r.ok ? r.json() : null)); } catch (_) { data.wger = null; }
+    // Optional: wger.de extras (descriptions, another view). Loaded after the first screen, never holding it up; an
+    // open exercise page redraws once they arrive. Missing = none.
+    data.wger = null;
+    fetch('data/wger.json').then((r) => (r.ok ? r.json() : null)).then((w) => {
+      data.wger = w;
+      if (w && (current || routeFromHash()).startsWith('exercise/')) render();
+    }).catch(() => {});
     data.db = new Map(ex.map((e) => [e.id, e]));
     data.base = cards; data.zh = zh;
     setLang(state.profile.lang);

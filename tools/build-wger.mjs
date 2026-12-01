@@ -45,7 +45,17 @@ const SKIP_DESCRIPTION = {
   Thigh_Abductor: 'contradicts itself (inner thighs on the pads, then push outward) and claims it reduces knee injuries',
   Thigh_Adductor: 'unclear set-up wording and the text ends mid-word',
   'Triceps_Pushdown_-_Rope_Attachment': 'one line about a lat bar, but she uses the rope',
+  Dead_Bug: 'nearly the whole text also appears in a 2021 article (valuehubservices.com) with no CC grant: provenance unclear',
 };
+// Credits wger has wrong, corrected from the original source (checked 2026-12-01 on Wikimedia Commons).
+const CREDIT_FIX = {
+  195: { author: 'Everkinetic', authorUrl: 'http://everkinetic.com/', source: 'https://commons.wikimedia.org/wiki/File:Shoulder-press-machine-1.png' },
+  196: { author: 'Everkinetic', authorUrl: 'http://everkinetic.com/', source: 'https://commons.wikimedia.org/wiki/File:Shoulder-press-machine-2.png' },
+};
+// What we changed, recorded with each item (CC licences ask for it).
+const IMAGE_CHANGE = 'resized to at most 800 px';
+const TEXT_CHANGE = 'converted from HTML to plain text';
+const https = (u) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : null);
 
 // ---------- polite, cached fetching ----------
 let last = 0;
@@ -171,9 +181,10 @@ async function main() {
     const zhScript = zhText ? script(zhText) : null;
     const entry = { wgerId: best.ex.id, name: enT?.name || best.en, url: `https://wger.de/en/exercise/${best.ex.id}/view`, confidence, description: {}, images: [] };
     const enText = enT ? plain(enT.description) : '';
+    const textCredit = (tr0) => ({ license: REUSABLE[tr0.license]?.name || null, licenseUrl: REUSABLE[tr0.license]?.url || null, author: tr0.license_author || null, source: entry.url, changes: TEXT_CHANGE });
     if (SKIP_DESCRIPTION[id]) matches[id].descriptionSkipped = SKIP_DESCRIPTION[id];
-    else if (enText.length >= 30) entry.description.en = { text: enText, license: REUSABLE[enT.license]?.name || null, licenseUrl: REUSABLE[enT.license]?.url || null, author: enT.license_author || null };
-    if (zhText.length >= 10 && zhScript === 'zh-Hant') entry.description.zh = { text: zhText, license: REUSABLE[zhT.license]?.name || null, licenseUrl: REUSABLE[zhT.license]?.url || null, author: zhT.license_author || null };
+    else if (enText.length >= 30) entry.description.en = { text: enText, ...textCredit(enT) };
+    if (!SKIP_DESCRIPTION[id] && zhText.length >= 10 && zhScript === 'zh-Hant') entry.description.zh = { text: zhText, ...textCredit(zhT) };
     matches[id].chinese = zhT ? (zhScript === 'zh-Hant' ? 'yes (Traditional)' : `no (wger's Chinese text is ${zhScript})`) : 'no';
     for (const d of Object.values(entry.description)) if (!d.license) delete entry.description[Object.keys(entry.description).find((k) => entry.description[k] === d)];
     matches[id].images = [];
@@ -184,7 +195,7 @@ async function main() {
       const reason = !lic ? `licence ${img.license} not reusable/unknown` : !author && img.license !== 3 ? 'no author given' : UNCLEAR_IMAGES[img.id] || null;
       if (reason) { matches[id].images.push({ wgerImage: img.id, kept: false, reason }); continue; }
       const ext = (extname(new URL(img.image).pathname) || '.png').toLowerCase();
-      const file = `data/wger/images/${best.ex.id}-${img.id}${ext}`;
+      let file = `data/wger/images/${best.ex.id}-${img.id}${ext}`;
       const bin = await cached(img.image, 'bin');
       const digest = createHash('sha1').update(bin).digest('hex');
       if (seen.has(digest)) { matches[id].images.push({ wgerImage: img.id, kept: false, reason: `the same picture as image ${seen.get(digest)}` }); continue; }
@@ -192,11 +203,21 @@ async function main() {
       mkdirSync(join(ROOT, 'data/wger/images'), { recursive: true });
       writeFileSync(join(ROOT, file), bin);
       // Keep files small for phones: at most 800 px on the long side (macOS sips; skipped if unavailable).
+      const dims = () => { try { const o = execFileSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', join(ROOT, file)]).toString(); return [...o.matchAll(/pixel(?:Width|Height): (\d+)/g)].map((m) => Number(m[1])); } catch (_) { return []; } };
+      const before = dims();
       try { execFileSync('sips', ['-Z', '800', join(ROOT, file)], { stdio: 'ignore' }); } catch (_) { /* keep as is */ }
+      const after = dims();
+      const resized = before.length === 2 && after.length === 2 && (before[0] !== after[0] || before[1] !== after[1]);
+      // The file name carries a hash of its bytes, so a changed picture gets a new name (phones never keep an old one).
+      const bytes = readFileSync(join(ROOT, file));
+      const named = file.replace(/(\.[a-z0-9]+)$/, `-${createHash('sha1').update(bytes).digest('hex').slice(0, 8)}$1`);
+      writeFileSync(join(ROOT, named), bytes); unlinkSync(join(ROOT, file)); file = named;
       keepFiles.add(file.split('/').pop());
-      const credit = { file, license: lic.name, licenseUrl: lic.url, author: author || null, authorUrl: img.license_author_url || null, source: img.license_object_url || entry.url, original: img.image, isMain: !!img.is_main };
+      const fix = CREDIT_FIX[img.id] || {};
+      const credit = { file, license: lic.name, licenseUrl: lic.url, author: fix.author || author || null, authorUrl: https(fix.authorUrl) || https(img.license_author_url) || null,
+        source: https(fix.source) || https(img.license_object_url) || entry.url, wgerPage: entry.url, original: img.image, ...(resized ? { changes: `${IMAGE_CHANGE} (from ${before[0]}×${before[1]} to ${after[0]}×${after[1]})` } : {}), isMain: !!img.is_main };
       entry.images.push(credit);
-      matches[id].images.push({ wgerImage: img.id, kept: true, file, license: lic.name, author: author || '(CC0, no author needed)' });
+      matches[id].images.push({ wgerImage: img.id, kept: true, file, license: lic.name, author: credit.author || '(CC0, no author needed)', ...(CREDIT_FIX[img.id] ? { creditCorrected: `wger says "${author}"; corrected from ${credit.source}` } : {}) });
     }
     entry.images.sort((a, b) => Number(b.isMain) - Number(a.isMain));
     // At most 2 pictures per exercise (the main one first); the rest aren't downloaded or kept.

@@ -151,16 +151,21 @@ export function moreDetailHTML(dbEntry) {
 // data/wger.json is built once by tools/build-wger.mjs; the app never calls wger. Every picture and text keeps its
 // own credit: author · licence · wger.de.
 const wgerOf = (id) => (data.wger && Object.prototype.hasOwnProperty.call(data.wger.exercises || {}, id) ? data.wger.exercises[id] : null);
-const wgerCredit = (c, source) => `<p class="wger-credit">${c.author ? `${esc(c.author)} · ` : ''}<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a> · <a href="${esc(source)}" target="_blank" rel="noopener">wger.de</a></p>`;
+// Links only to https addresses; pictures only from our own data/wger/images/ folder.
+const httpsUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
+const wgerFile = (f) => (typeof f === 'string' && /^data\/wger\/images\/[A-Za-z0-9._-]+$/.test(f) ? f : null);
+const link = (u, text) => (httpsUrl(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text));
+// author · licence · wger.de (· resized / converted), as each licence asks.
+const wgerCredit = (c, wgerPage) => `<p class="wger-credit">${c.author ? `${link(c.source, c.author)} · ` : ''}${link(c.licenseUrl, c.license)} · ${link(wgerPage, 'wger.de')}${c.changes ? ` · ${esc(t(/text/.test(c.changes) ? 'wger.changedText' : 'wger.changedImg'))}` : ''}</p>`;
 // "另一個角度 / Another view": wger's picture(s) under our own start/end demo (never instead of it).
 export function wgerViewHTML(id, name) {
   const w = wgerOf(id);
-  if (!w || !w.images?.length) return '';
+  if (!w || !w.images?.some((img) => wgerFile(img.file))) return '';
   return `<section class="wger-view" aria-label="${esc(t('wger.view'))}">
     <p class="eyebrow">${t('wger.view')}</p>
-    ${w.images.map((img) => `<figure>
+    ${w.images.filter((img) => wgerFile(img.file)).map((img) => `<figure>
       <img src="${esc(img.file)}" alt="${esc(t('wger.alt', { name }))}" loading="lazy" decoding="async" onerror="this.closest('figure').hidden = true">
-      <figcaption>${wgerCredit(img, img.source || w.url)}</figcaption>
+      <figcaption>${wgerCredit(img, img.wgerPage || w.url)}</figcaption>
     </figure>`).join('')}
   </section>`;
 }

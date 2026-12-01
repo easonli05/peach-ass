@@ -1,6 +1,6 @@
 {
  "_note": "Our exercises → best wger match. Check every non-\"high\" match by hand (and the high ones if you like) before data/wger.json goes live. Low or unmatched ones are left out of data/wger.json.",
- "generatedAt": "2026-12-01T08:33:42.552Z",
+ "generatedAt": "2026-12-01T09:51:53.530Z",
  "toCheck": [
   {
    "id": "Plank",
@@ -180,6 +180,7 @@
      "score": 0.55
     }
    ],
+   "descriptionSkipped": "nearly the whole text also appears in a 2021 article (valuehubservices.com) with no CC grant: provenance unclear",
    "chinese": "no",
    "images": []
   },
@@ -235,7 +236,7 @@
     {
      "wgerImage": 346,
      "kept": true,
-     "file": "data/wger/images/458-346.png",
+     "file": "data/wger/images/458-346-2b7cb9ce.png",
      "license": "CC BY-SA 4.0",
      "author": "utkb"
     },
@@ -593,14 +594,14 @@
     {
      "wgerImage": 11,
      "kept": true,
-     "file": "data/wger/images/301-11.png",
+     "file": "data/wger/images/301-11-a580180f.png",
      "license": "CC BY-SA 3.0",
      "author": "Everkinetic"
     },
     {
      "wgerImage": 12,
      "kept": true,
-     "file": "data/wger/images/301-12.png",
+     "file": "data/wger/images/301-12-78b383c0.png",
      "license": "CC BY-SA 3.0",
      "author": "Everkinetic"
     }
@@ -849,16 +850,18 @@
     {
      "wgerImage": 195,
      "kept": true,
-     "file": "data/wger/images/543-195.png",
+     "file": "data/wger/images/543-195-965a0fe2.png",
      "license": "CC BY-SA 3.0",
-     "author": "wger.de"
+     "author": "Everkinetic",
+     "creditCorrected": "wger says \"wger.de\"; corrected from https://commons.wikimedia.org/wiki/File:Shoulder-press-machine-1.png"
     },
     {
      "wgerImage": 196,
      "kept": true,
-     "file": "data/wger/images/543-196.png",
+     "file": "data/wger/images/543-196-7ade3964.png",
      "license": "CC BY-SA 3.0",
-     "author": "wger.de"
+     "author": "Everkinetic",
+     "creditCorrected": "wger says \"wger.de\"; corrected from https://commons.wikimedia.org/wiki/File:Shoulder-press-machine-2.png"
     }
    ]
   },
@@ -946,14 +949,14 @@
     {
      "wgerImage": 111,
      "kept": true,
-     "file": "data/wger/images/135-111.png",
+     "file": "data/wger/images/135-111-22173fb1.png",
      "license": "CC BY-SA 3.0",
      "author": "Everkinetic"
     },
     {
      "wgerImage": 112,
      "kept": true,
-     "file": "data/wger/images/135-112.png",
+     "file": "data/wger/images/135-112-555615f6.png",
      "license": "CC BY-SA 3.0",
      "author": "Everkinetic"
     }

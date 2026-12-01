@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); one at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v31';
+const VERSION = 'peach-ass-v32';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -93,7 +93,7 @@ async function photoList() {
   // wger.de extras: the file and its pictures are filled in the background, one at a time, like the photos.
   let wger = [];
   try {
-    const w = (await cache.match('data/wger.json')) || (await fetch('data/wger.json'));
+    const w = (await cache.match('data/wger.json')) || (await fetch(new Request('data/wger.json', { cache: 'reload' })));   // fresh per version
     if (w.ok) { const j = await w.clone().json(); wger = ['data/wger.json', ...Object.values(j.exercises || {}).flatMap((e) => (e.images || []).map((i) => i.file))]; }
   } catch (_) { /* offline or missing: no extras this time */ }
   return [...new Set([...list.flatMap((e) => e.images || []), ...wger])];
@@ -125,7 +125,17 @@ function fillPhotos() {
         const res = await fetch(fresh(u)); if (res.ok) await cache.put(u, res);
       }));
       const missing = [];
-      for (const u of await photoList()) if (!(await cache.match(u))) missing.push(u);
+      const wanted = await photoList();
+      for (const u of wanted) if (!(await cache.match(u))) missing.push(u);
+      // wger pictures that aren't in the current list (replaced or withdrawn) are removed from every cache.
+      try {
+        const keep = new Set(wanted.filter((u) => u.includes('data/wger/images/')).map((u) => new URL(u, self.location).href));
+        if (keep.size) for (const key of await caches.keys()) {
+          if (!key.startsWith(PREFIX)) continue;
+          const cc = await caches.open(key);
+          for (const req of await cc.keys()) if (req.url.includes('/data/wger/images/') && !keep.has(req.url)) await cc.delete(req);
+        }
+      } catch (_) { /* tidy next time */ }
       await broadcast();
       for (let i = 0; i < missing.length; i += PARALLEL) {
         await Promise.allSettled(missing.slice(i, i + PARALLEL).map(async (u) => {
