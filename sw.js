@@ -8,11 +8,11 @@
 // - photos: the page asks for a background fill (on load, online, controller change); one at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v22';
+const VERSION = 'peach-ass-v23';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/i18n.js', 'js/bodydata.js', 'js/cheers.js', 'js/store.js', 'js/ui.js', 'js/bodymap.js', 'js/session.js', 'js/progress.js',
+  'js/app.js', 'js/i18n.js', 'js/bodydata.js', 'js/cheers.js', 'js/store.js', 'js/ui.js', 'js/bodymap.js', 'js/session.js', 'js/progress.js', 'js/coach.js', 'js/server.js',
   'data/exercises.json', 'data/cards.json', 'data/cards.zh.json', 'data/cheers.json',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/logo.png', 'icons/logo-dark.png', 'icons/logo-mark.png',

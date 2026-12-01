@@ -54,6 +54,9 @@ function normalise(s) {
     selected: Array.isArray(s.selected) ? s.selected : [],
     cheerLast: s.cheerLast && typeof s.cheerLast === 'object' && !Array.isArray(s.cheerLast) ? s.cheerLast : {},
     cheerDay: s.cheerDay && typeof s.cheerDay === 'object' && !Array.isArray(s.cheerDay) ? s.cheerDay : {},
+    // Coach chat (last 30 messages; the phone keeps it, so it is in backups).
+    coachChat: Array.isArray(s.coachChat) ? s.coachChat.filter((m) => m && (m.role === 'user' || m.role === 'coach') && typeof m.text === 'string' && m.text)
+      .slice(-30).map((m) => ({ role: m.role, text: m.text.slice(0, 4000), at: typeof m.at === 'string' ? m.at : null })) : [],
     ex,
     sessions,
   };
@@ -118,6 +121,7 @@ export function parseBackup(text) {
   }
   if (data.favourites != null && (!Array.isArray(data.favourites) || data.favourites.some((f) => typeof f !== 'string'))) bad();
   if (data.selected != null && (!Array.isArray(data.selected) || data.selected.some((f) => typeof f !== 'string'))) bad();
+  if (data.coachChat != null && !Array.isArray(data.coachChat)) bad();   // entries are cleaned on load
   delete data.app; delete data.exportedAt;
   data.active = null;          // never restore a half-finished workout
   return data;

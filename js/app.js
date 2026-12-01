@@ -6,6 +6,8 @@ import { cheerOfTheDay, princessOn } from './cheers.js';
 import { renderBodyMap } from './bodymap.js';
 import { renderSession, planForToday, buildFromRegions, openToday, addToToday, hasOpenWorkout, requestFinish, coachLine, stopTimers, sessionLabel } from './session.js';
 import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
+import { renderCoach, askAbout } from './coach.js';
+import * as server from './server.js';
 
 const main = document.getElementById('main');
 const tabs = document.getElementById('tabs');
@@ -54,7 +56,7 @@ function staleHours() {
   const h = (Date.now() - Date.parse(a.startedAt)) / 3600000;
   return h > 6 ? Math.floor(h) : 0;
 }
-const tabFor = (n) => ({ map: 'map', muscle: 'map', exercise: 'map', progress: 'progress', settings: 'settings' }[n] || 'home');
+const tabFor = (n) => ({ map: 'map', muscle: 'map', exercise: 'map', progress: 'progress', coach: 'coach', settings: 'settings' }[n] || 'home');
 
 // ---------- screens ----------
 const SCREENS = {
@@ -70,6 +72,7 @@ const SCREENS = {
     go(state.active ? 'session' : 'map');
   },
   progress: () => renderProgress(main),
+  coach: () => renderCoach(main, go),
   settings: () => settings(),
 };
 
@@ -231,12 +234,14 @@ function exercise(id) {
     ${videoButtonsHTML(exerciseVideos(id))}
     <section class="card cues"><h3>${t('ex.remember')}</h3><ul class="chips">${card.cues.map((c) => `<li class="chip">${quote(esc(c))}</li>`).join('')}</ul></section>
     <p class="hint">${esc(card.startHint)}</p>
+    <button class="btn btn--soft ask-coach" type="button" data-act="ask-coach">${t('coach.ask')}</button>
     ${hasOpenWorkout() ? `<button class="btn btn--primary btn--big" data-act="now">${t('today.add')}</button>`
     : `<button class="btn btn--primary btn--big" data-act="now">${t('ex.now')}</button>
     <p class="muted small center">${t('ex.nowSub')}</p>`}
     ${moreDetailHTML(db)}`;
   startDemos(main);
   wireFavs(main, () => exercise(id));
+  main.querySelector('[data-act="ask-coach"]')?.addEventListener('click', () => askAbout(id, 'exercise', go));
   main.querySelector('[data-act="now"]')?.addEventListener('click', () => {
     const how = openToday({ label: r.label, ids: [id], regionIds: [r.id] }, { jump: id });
     if (how === 'added') toast(t('today.added'));
@@ -256,7 +261,8 @@ function onboarding() {
       <picture class="brand"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
       <h1>${t('ob.hi')}</h1>
       <p class="lead">${t('ob.hiSub')}</p>
-      <label class="field"><span>${t('ob.name')}</span><input id="ob-name" type="text" autocomplete="given-name" value="${esc(ob.name)}" placeholder="${t('ob.name')}"></label>`,
+      <label class="field"><span>${t('ob.name')}</span><input id="ob-name" type="text" autocomplete="given-name" value="${esc(ob.name)}" placeholder="${t('ob.name')}"></label>
+      ${server.connected() ? `<button class="btn btn--soft" type="button" data-ob="restore">${t('srv.restore')}</button><p class="muted small">${t('srv.restoreNew')}</p>` : ''}`,
     () => `
       <h1>${t('ob.goal')}</h1>
       <p class="lead">${t('ob.goalSub')}</p>
@@ -299,6 +305,7 @@ function onboarding() {
     if (last) finishOb(); else { ob.step++; onboarding(); }
   });
   main.querySelector('[data-ob="sample"]')?.addEventListener('click', () => { fillSample(); finishOb(); });
+  main.querySelector('[data-ob="restore"]')?.addEventListener('click', () => restoreFromServer());
 }
 
 function offlineStatus() {
@@ -343,6 +350,7 @@ function settings() {
       <label class="switch switch--sub ${princessOn() ? '' : 'is-off'}" for="s-cheeky"><span><b>${t('set.cheeky')}</b><small>${t('set.cheekySub')}</small></span>
         <input id="s-cheeky" type="checkbox" role="switch" ${p.cheeky !== false ? 'checked' : ''} ${princessOn() ? '' : 'disabled'}><span class="switch__ui" aria-hidden="true"></span></label>
     </section>
+    ${coachCardHTML()}
     <section class="card">
       <h3>${t('set.backup')}</h3>
       <p class="muted small">${t('set.backupSub')}</p>
@@ -367,6 +375,7 @@ function settings() {
       <picture class="brand brand--small"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
+      <p class="small">${t('credit.ai')}</p>
       <p class="small">${t('credit.rbh', { link: '<a href="https://github.com/giavinh79/react-body-highlighter" target="_blank" rel="noopener">react-body-highlighter</a>' })}</p>
       ${creator() ? `<p class="small">${t('vid.credit', { handle: `<a href="${esc(creator().profile)}" target="_blank" rel="noopener">${esc(creator().handle)}</a>` })}</p>` : ''}
       <p class="small" id="offline-status">${offlineStatus()}</p>
@@ -408,6 +417,7 @@ function settings() {
     settings();
   });
   act('reset-cancel', () => { resetStep = 0; settings(); });
+  wireCoachCard();
   main.querySelector('#photo-fill')?.addEventListener('click', () => {
     if (!navigator.onLine) { toast(t('off.needNet')); return; }
     tellWorker('fill');
@@ -416,6 +426,94 @@ function settings() {
   });
   tellWorker('status');
   act('sample', () => { fillSample(); toast(t('set.sampled')); go('progress'); });
+}
+
+// ---------- connect coach (Eason's server) ----------
+let srvStatus = '';            // the status line under the connect card
+let srvBusy = false;
+let restoreAsk = false;        // restore replaces this phone's data: one extra tap to confirm
+function coachCardHTML() {
+  const info = server.serverInfo();
+  const when = info.lastSyncAt ? new Date(info.lastSyncAt).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : null;
+  if (!server.connected()) {
+    return `<section class="card form" id="srv-card">
+      <h3>${t('srv.title')}</h3>
+      <p class="muted small">${t('srv.sub')}</p>
+      <label class="field"><span>${t('srv.url')}</span><input id="srv-url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…"></label>
+      <label class="field"><span>${t('srv.token')}</span><input id="srv-token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="pa_…"></label>
+      <button class="btn btn--primary" type="button" data-srv="save" ${srvBusy ? 'disabled' : ''}>${t('srv.test')}</button>
+      <p class="small" id="srv-status" role="status">${esc(srvStatus)}</p>
+    </section>`;
+  }
+  const empty = !state.sessions.length;
+  return `<section class="card" id="srv-card">
+    <h3>${t('srv.title')}</h3>
+    <p><b>${t('srv.connected')}</b> <span class="muted small">${esc(info.url.replace(/^https?:\/\//, ''))}</span></p>
+    <p class="muted small">${when ? esc(t('srv.lastSync', { when })) : t('srv.never')}${info.dirty && !info.conflict ? ` · ${t('srv.pending')}` : ''}</p>
+    ${info.conflict ? `<div class="confirm"><p><b>${t('srv.conflict')}</b></p><p class="muted small">${t('srv.conflictSub')}</p>
+      <div class="row"><button class="btn btn--primary" data-srv="restore-yes">${t('srv.useServer')}</button><button class="btn" data-srv="keep-mine">${t('srv.keepMine')}</button></div></div>` : ''}
+    <div class="stack">
+      <button class="btn btn--soft" type="button" data-srv="test" ${srvBusy ? 'disabled' : ''}>${t('srv.testAgain')}</button>
+      <button class="btn btn--soft" type="button" data-srv="backup" ${srvBusy ? 'disabled' : ''}>${t('srv.backupNow')}</button>
+      ${restoreAsk && !empty ? `<div class="confirm"><p><b>${t('srv.restoreQ')}</b></p><div class="row"><button class="btn btn--danger" data-srv="restore-yes">${t('srv.restoreYes')}</button><button class="btn" data-srv="restore-no">${t('set.cancel')}</button></div></div>`
+        : `<button class="btn ${empty ? 'btn--primary' : 'btn--soft'}" type="button" data-srv="restore" ${srvBusy ? 'disabled' : ''}>${t('srv.restore')}</button>`}
+      <button class="btn-text" type="button" data-srv="disconnect">${t('srv.disconnect')}</button>
+    </div>
+    <p class="small" id="srv-status" role="status">${esc(srvStatus)}</p>
+  </section>`;
+}
+function redrawCoachCard() {
+  const el = document.getElementById('srv-card'); if (!el) return;
+  el.outerHTML = coachCardHTML(); wireCoachCard();
+}
+function setStatus(s) { srvStatus = s; const el = document.getElementById('srv-status'); if (el) el.textContent = s; }
+async function runTest() {
+  srvBusy = true; setStatus(t('srv.testing')); redrawCoachCard();
+  const r = await server.testConnection();
+  srvBusy = false;
+  srvStatus = r.ok ? t('srv.ok', { spent: (r.usage?.estimatedSpendUsd ?? 0).toFixed(2), budget: r.usage?.budgetUsd ?? '?' }) : t(`srv.fail.${r.why}`);
+  redrawCoachCard();
+  return r.ok;
+}
+async function restoreFromServer() {
+  srvBusy = true; setStatus(t('srv.restoring'));
+  try {
+    const r = await server.restore();
+    if (r.ok) { changeLang(state.profile.lang); srvStatus = ''; restoreAsk = false; toast(t('srv.restored')); srvBusy = false; go(state.onboarded ? 'home' : 'welcome'); return; }
+    srvStatus = r.empty ? t('srv.nothing') : r.offline ? t('srv.fail.unreachable') : r.status === 401 ? t('srv.fail.token') : t('srv.fail.notServer');
+  } catch (err) { srvStatus = err.message; }
+  srvBusy = false; restoreAsk = false;
+  if (document.getElementById('srv-card')) redrawCoachCard(); else toast(srvStatus);
+}
+function wireCoachCard() {
+  const card = document.getElementById('srv-card'); if (!card) return;
+  const on = (k, fn) => card.querySelector(`[data-srv="${k}"]`)?.addEventListener('click', fn);
+  on('save', async () => {
+    const url = card.querySelector('#srv-url').value; const token = card.querySelector('#srv-token').value;
+    if (!server.checkUrl(url)) { setStatus(t('srv.badUrl')); return; }
+    if (!server.checkToken(token)) { setStatus(t('srv.badToken')); return; }
+    if (!server.connect(url, token)) { setStatus(t('err.storage')); return; }
+    const ok = await runTest();
+    if (ok) { toast(t('srv.linked')); server.backup().then(redrawCoachCard); }
+  });
+  on('test', runTest);
+  on('backup', async () => {
+    srvBusy = true; setStatus(t('srv.backingUp'));
+    const r = await server.backup();
+    srvBusy = false;
+    srvStatus = r.ok ? t('srv.backedUp') : r.conflict ? t('srv.conflict') : r.offline ? t('srv.fail.unreachable') : r.status === 401 ? t('srv.fail.token') : t('srv.fail.notServer');
+    redrawCoachCard();
+  });
+  on('restore', () => { if (!state.sessions.length) restoreFromServer(); else { restoreAsk = true; redrawCoachCard(); } });
+  on('restore-yes', restoreFromServer);
+  on('restore-no', () => { restoreAsk = false; redrawCoachCard(); });
+  on('keep-mine', async () => {
+    srvBusy = true; setStatus(t('srv.backingUp'));
+    const r = await server.keepMine();
+    srvBusy = false; srvStatus = r.ok ? t('srv.backedUp') : r.conflict ? t('srv.conflict') : t('srv.fail.unreachable');
+    redrawCoachCard();
+  });
+  on('disconnect', () => { server.disconnect(); srvStatus = ''; restoreAsk = false; toast(t('srv.disconnected')); redrawCoachCard(); });
 }
 
 // Preview-only: three weeks of believable history so the Progress screen has something to show.
@@ -470,8 +568,11 @@ async function boot() {
     main.innerHTML = `<section class="card"><h1>${t('err.load')}</h1><p>${t('err.loadSub')} (${esc(err.message)})</p></section>`;
     return;
   }
+  const setup = window.PEACH_PREVIEW ? null : server.takeSetupLink();
   current = window.PEACH_PREVIEW ? 'home' : routeFromHash();
   render();
+  if (setup === true) { toast(t('srv.linked')); server.backup(); }   // her workouts so far go up right away (a 409 asks first)
+  else if (setup === false) toast(t('srv.badLink'));
 }
 
 // Offline status follows the newest service worker: ready only when it is active and nothing newer is installing.

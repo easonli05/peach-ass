@@ -117,3 +117,15 @@ Checked against his list a–e: already done (commits `9d34349`, `4c62fec`), not
 - After Codex review: a workout keeps *which* line was picked (not the text), so lines follow later language and switch changes; Home's rest-day and welcome-back lines stay the same all day; `weeklyGoal`, `restDay` and `welcomeBack` got two extra lines each (written by Claude, edit or delete freely).
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Coach tab and server connection (Eason, 2026-12-01)
+- **Server:** Eason's `peach-ass-server` on the Mac mini, public only through Tailscale Funnel at `https://easons-mac-mini.tail249711.ts.net:8443`. Calls follow `CONNECT-APP.md` in that repo. The service worker never touches these calls (it only handles same-origin GETs), so the rest of the app stays fully offline.
+- **Setup:** Settings → "連接教練 / Connect coach" (address, token, "Test connection" = `/health` then `/coach/usage`, status line), or the one-tap link `…/peach-ass/#setup=<base64 of {"url","token"}>`. The link is read before routing, removed from the address bar at once, and shows "教練已連接 👑". Address and token live under their own localStorage key (`peach-ass-server`), never in her app data or backups; the token is never shown again ("已連接 ✓" + "中斷連接 / Disconnect"). Only https addresses, plus http on localhost for testing.
+- **Coach tab (5th tab, crown):** "本週回顧 / This week" from `/coach/weekly` (asked at most once a day per language and princess setting, and only cached once her latest workouts are on the server); chat bubbles (hers right, coach left), typing dots, the four quick chips, a 500-character box; `princessMode` from the Settings switch and `lang` from the app language.
+- **Chat storage:** the last 30 messages are kept in her app data (`coachChat`), so they are in backups and in the server's backup copies, by Eason's choice; the last 6 go as `history`. Only real answers join the chat: a budget, daily-limit, refusal or error reply shows as a dashed note, and her question goes back into the box.
+- **Ask from anywhere:** "問教練 👑 / Ask coach 👑" on each exercise page (`screen: exercise`) and on the workout screen (`screen: workout`) opens the Coach tab with "關於<name>：" typed and an "關於：<name>" tag; the context is sent with the next question only.
+- **Sync:** right after connecting, and after each finished workout, the app backs up (`PUT /sync`). On 409, if the server has workouts this phone doesn't (by session id), nothing is sent: Settings (and a note on the Coach tab) offers "還原較新的版本" or "保留這支手機的版本"; otherwise it sends again on top of the server's version. Before a coach call, unsynced data is backed up first (waiting at most 8 s). "從伺服器還原 / Restore from server" is in Settings (one extra confirm when the phone has workouts) and on the first onboarding screen when connected; it uses the same checks as Import backup.
+- **Offline / not connected:** "教練需要網路，練完再聊 👑" and "還沒連接教練" (ask Eason for the link).
+- Credits: "AI 教練：Claude（Anthropic）".
+
+<sub>✍️ Claude · 2026-12-01</sub>

@@ -4,6 +4,8 @@ import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, reg
 import { computeBadges, regionRecovery, recoveryText, thisWeek, weeklyStreak, legacyRegion } from './progress.js';
 import { cheer, cheekyOn, pickCheer, cheerText } from './cheers.js';
 import { t, quote } from './i18n.js';
+import { askAbout } from './coach.js';
+import { backup, markDirty } from './server.js';
 
 const SETS = 3;
 const REPS = 10;
@@ -343,6 +345,7 @@ function exerciseView(a) {
     ${demoHTML(db?.images, card.name)}
     <p class="coach"><span aria-hidden="true">🍑</span> ${esc(coachLine(it.id))}</p>
     ${tracker}
+    <button class="btn btn--soft ask-coach" type="button" data-ask-coach="${esc(it.id)}">${t('coach.ask')}</button>
     ${todayListHTML(a)}
     ${stepsHTML(card, card.name)}
     ${videoButtonsHTML(exerciseVideos(it.id))}
@@ -473,6 +476,7 @@ function wire(root, a, go) {
     addToToday([id]); jumpTo(a, id); a.view = null; a.pickRegion = null; a.askRate = null; rerender(); top();
   }));
 
+  root.querySelectorAll('[data-ask-coach]').forEach((el) => el.addEventListener('click', () => { save(); askAbout(el.dataset.askCoach, 'workout', go); }));
   root.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', () => {
     const act = el.dataset.act;
     unlockAudio();
@@ -575,6 +579,8 @@ function finish(a) {
   };
   if (items.length && !state.sessions.some((s) => s.id === rec.id)) {
     state.sessions.push(rec);
+    markDirty();
+    setTimeout(() => { backup(); }, 0);    // after this step is saved; offline or not connected: tried again later
     for (const it of a.items) {                      // commit progression for rated exercises
       // Commit ratings staged by this version, plus pending ones from e23be7e (it saved `hard`
       // but no `staged` flag). Ratings from 2c657b8 have no `hard`: they were committed at rating time.
