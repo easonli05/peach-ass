@@ -105,7 +105,7 @@ function home() {
     ${favs.length ? `<section class="card"><h3>${t('home.favs')}</h3><ul class="plain-list links">${favs.map((id) => `<li><a href="#/exercise/${esc(id)}">${esc(exName(id))}</a></li>`).join('')}</ul></section>` : ''}`;
   main.querySelector('[data-rec]')?.addEventListener('click', (e) => {
     if (state.active) { go('session'); return; }
-    startSession(buildFromRegions(e.currentTarget.dataset.rec.split(',')));
+    startSession(buildFromRegions(e.currentTarget.dataset.rec.split(','), null, { topUp: false }));
     go('session');
   });
 }

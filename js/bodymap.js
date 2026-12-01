@@ -66,14 +66,15 @@ export function renderBodyMap(root, go) {
   const list = regions.map((r) => `
     <li class="region-row ${sel.has(r.id) ? 'is-picked' : ''}">
       <button class="region-row__pick" data-pick="${r.id}" aria-pressed="${sel.has(r.id)}" aria-label="${esc(t('map.add', { name: name(r) }))}">${sel.has(r.id) ? '✓' : '+'}</button>
-      <a class="region-row__go" href="#/muscle/${r.id}">${esc(r.label)} <span class="muted small">${t(`map.side.${r.side}`)}</span><span aria-hidden="true">›</span></a>
+      <a class="region-row__go" href="#/muscle/${r.id}"><span class="region-row__text"><span>${esc(r.label)} <span class="muted small">${t(`map.side.${r.side}`)}</span></span>
+        <span class="bm__status"><i class="bm__dot bm__dot--${rec[r.id].state}" aria-hidden="true"></i>${esc(recoveryText(rec[r.id]))}</span></span><span aria-hidden="true">›</span></a>
     </li>`).join('');
 
   root.innerHTML = `
     <header class="topbar"><div><h1>${t('map.title')}</h1><p class="muted">${t('map.sub')}</p></div></header>
-    <div class="seg" role="tablist" aria-label="${t('map.title')}">
-      <button role="tab" aria-selected="${side === 'front'}" data-side="front">${t('map.front')}</button>
-      <button role="tab" aria-selected="${side === 'back'}" data-side="back">${t('map.back')}</button>
+    <div class="seg" role="group" aria-label="${t('map.title')}">
+      <button type="button" aria-pressed="${side === 'front'}" data-side="front">${t('map.front')}</button>
+      <button type="button" aria-pressed="${side === 'back'}" data-side="back">${t('map.back')}</button>
     </div>
     <figure class="bm" aria-label="${side === 'front' ? t('map.frontOf') : t('map.backOf')}">
       <div class="bm__col bm__col--L">${labels('L')}</div>
@@ -93,10 +94,11 @@ export function renderBodyMap(root, go) {
     </section>`;
 
   const open = (id, el) => { el?.classList.add('is-tapped'); setTimeout(() => go(`muscle/${id}`), 200); };
-  root.querySelectorAll('[data-side]').forEach((b) => b.addEventListener('click', () => { side = b.dataset.side; renderBodyMap(root, go); }));
+  const refocus = (sel) => root.querySelector(sel)?.focus({ preventScroll: true });
+  root.querySelectorAll('[data-side]').forEach((b) => b.addEventListener('click', () => { side = b.dataset.side; renderBodyMap(root, go); refocus(`[data-side="${side}"]`); }));
   root.querySelectorAll('.bm__label').forEach((b) => b.addEventListener('click', () => open(b.dataset.region, b)));
   root.querySelectorAll('[data-shape]').forEach((g) => g.addEventListener('click', () => open(g.dataset.shape, g)));
-  root.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { togglePick(b.dataset.pick); renderBodyMap(root, go); }));
+  root.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.pick; togglePick(id); renderBodyMap(root, go); refocus(`[data-pick="${id}"]`); }));
   root.querySelector('[data-act="build"]')?.addEventListener('click', () => go('build'));
 
   const fig = root.querySelector('.bm');

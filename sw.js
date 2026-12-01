@@ -5,10 +5,10 @@
 // - install: only the app shell, all-or-nothing (the app can't run without it), then skipWaiting.
 // - activate: once the new shell is complete, move photos out of older peach-ass-* caches one by one, delete
 //   each old cache once it's empty, then take control. A failed move never blocks this.
-// - photos: the page asks for a background fill (on load, online, controller change); 3 at a time, a failed
+// - photos: the page asks for a background fill (on load, online, controller change); one at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v15';
+const VERSION = 'peach-ass-v16';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -18,7 +18,7 @@ const SHELL = [
   'icons/logo.png', 'icons/logo-dark.png', 'icons/logo-mark.png',
 ];
 const OPTIONAL = ['data/videos.json'];   // Ariel's demo links: nice to have, edited by hand
-const PARALLEL = 3;           // photos fetched at a time
+const PARALLEL = 1;           // photos are fetched one at a time
 const isPhoto = (url) => new URL(url, self.location).pathname.includes('/data/images/');
 const isThumb = (url) => new URL(url, self.location).pathname.includes('/data/thumbs/');
 // Thumbnails always skip the browser's HTTP cache, so a stale drawing can never be stored under a new version.

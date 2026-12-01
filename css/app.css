@@ -143,7 +143,7 @@ a { color: var(--accent); }
 .region-row__pick { flex: none; width: 48px; height: 48px; border-radius: 14px; border: 0; background: var(--surface-2); color: var(--ink); font-size: 22px; font-weight: 700; cursor: pointer; }
 .region-row.is-picked .region-row__pick { background: var(--accent); color: var(--accent-ink); }
 .region-row__go { flex: 1; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 14px; background: var(--bg); color: var(--ink); text-decoration: none; font-weight: 600; }
-.region-row__go span:last-child { margin-left: auto; font-size: 22px; color: var(--muted); }
+.region-row__go > span:last-child { margin-left: auto; font-size: 22px; color: var(--muted); }
 
 /* ---------- exercise list ---------- */
 .exlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -340,7 +340,7 @@ button.chip { min-height: 48px; cursor: pointer; }
   .region-row { gap: 6px; }
   .region-row__pick { width: 44px; height: 44px; font-size: 20px; }
   .region-row__go { padding: 0 10px; font-size: 15px; }
-  .region-row__go span:last-child { display: none; }   /* the whole row is the link; the › arrow is just decoration */
+  .region-row__go > span:last-child { display: none; }   /* the whole row is the link; the › arrow is just decoration */
   .tabs a { font-size: 10px; }
   .tabs svg { width: 22px; height: 22px; }
   .excard__body b { font-size: 16px; }
@@ -421,7 +421,7 @@ main:focus, main:focus-visible { outline: none; }
 .m--recovering polygon { fill: var(--rec-recovering); }
 .m--rest polygon { fill: var(--rec-rest); }
 .m[data-shape] { cursor: pointer; }
-.m.is-picked polygon { stroke: var(--accent); stroke-width: 14; }
+.m.is-picked polygon { stroke: var(--m-line); stroke-width: 16; }   /* thicker, same high-contrast colour */
 .m.is-tapped polygon { fill: var(--accent); }
 .bm__legend { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font: 600 14px var(--body); }
 .bm__legend li { display: flex; align-items: center; gap: 6px; }
@@ -433,3 +433,8 @@ main:focus, main:focus-visible { outline: none; }
   .bm { grid-template-columns: 0 minmax(0, 200px) 0; justify-content: center; }
   .bm__col, .bm__lines { display: none; }
 }
+
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.region-row__text { display: grid; gap: 2px; min-width: 0; }
+.region-row__go .bm__status { font-size: 13px; }
+.region-row__go { padding-block: 6px; }

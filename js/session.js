@@ -60,7 +60,7 @@ export function planForToday() {
   return { plan: key, label: plan.label, ids: plan.exercises.slice() };
 }
 
-export function buildFromRegions(regionIds, first = null) {
+export function buildFromRegions(regionIds, first = null, { topUp = true } = {}) {
   const regions = regionIds.map((id) => data.cards.regions.find((r) => r.id === id)).filter(Boolean);
   const ids = first ? [first] : [];
   const lists = regions.map((r) => r.exercises.slice());
@@ -73,7 +73,8 @@ export function buildFromRegions(regionIds, first = null) {
     }
   }
   // Fewer than 4? Top up from the full-body plan so the session is worth the trip.
-  for (const x of data.cards.plans.full.exercises) { if (ids.length >= 4) break; if (!ids.includes(x)) ids.push(x); }
+  // (Not for "Start with these": that one must only train regions that are ready, even if the workout is shorter.)
+  if (topUp) for (const x of data.cards.plans.full.exercises) { if (ids.length >= 4) break; if (!ids.includes(x)) ids.push(x); }
   const regionIds2 = regions.map((r) => r.id);
   return { regionIds: regionIds2, label: regionsLabel(regionIds2), ids };
 }

@@ -56,14 +56,32 @@ export function bestStreak() {
 // For each region: the last time she logged at least one set of an exercise whose primaryMuscles
 // belong to that region (saved workouts only). < 24 h: rest today · 24–48 h: recovering · > 48 h or never: ready.
 const HOUR = 3600000;
+// Exercises that were in the app before the machine-only list (2026-12-01) can still be in her history or a
+// restored backup; their primary muscles (from free-exercise-db) so those workouts still count.
+const LEGACY_MUSCLES = {
+  Barbell_Hip_Thrust: ['glutes'], Side_Lateral_Raise: ['shoulders'], Goblet_Squat: ['quadriceps'],
+  Seated_Dumbbell_Press: ['shoulders'], 'Stiff-Legged_Dumbbell_Deadlift': ['hamstrings'], 'Incline_Push-Up': ['chest'],
+  Dumbbell_Bicep_Curl: ['biceps'], Standing_Calf_Raises: ['calves'],
+};
+// A workout's time: endedAt if it's a valid date, else startedAt. A time more than an hour in the future is bad
+// data (e.g. a wrong phone clock) and is ignored; a few minutes of clock skew counts as "now".
+function sessionTime(s, now) {
+  for (const v of [s.endedAt, s.startedAt]) {
+    const t = typeof v === 'string' ? Date.parse(v) : NaN;
+    if (isNaN(t)) continue;
+    if (t > now + HOUR) return NaN;
+    return Math.min(t, now);
+  }
+  return NaN;
+}
 export function regionRecovery(now = Date.now()) {
   const last = {};
   for (const s of state.sessions) {
-    const when = Date.parse(s.endedAt || s.startedAt);
+    const when = sessionTime(s, now);
     if (isNaN(when)) continue;
     for (const it of s.items || []) {
       if (!it.sets?.length) continue;
-      const muscles = data.db.get(it.id)?.primaryMuscles || [];
+      const muscles = data.db.get(it.id)?.primaryMuscles || LEGACY_MUSCLES[it.id] || [];
       for (const r of data.cards.regions) {
         if (r.muscles.some((m) => muscles.includes(m))) last[r.id] = Math.max(last[r.id] || 0, when);
       }
@@ -72,7 +90,8 @@ export function regionRecovery(now = Date.now()) {
   const out = {};
   for (const r of data.cards.regions) {
     const hours = last[r.id] ? Math.max(0, (now - last[r.id]) / HOUR) : Infinity;
-    out[r.id] = { state: hours < 24 ? 'rest' : hours < 48 ? 'recovering' : 'ready', hours, last: last[r.id] || null };
+    // < 24 h rest today · 24 h up to and including 48 h recovering · more than 48 h (or never) ready
+    out[r.id] = { state: hours < 24 ? 'rest' : hours <= 48 ? 'recovering' : 'ready', hours, last: last[r.id] || null };
   }
   return out;
 }
