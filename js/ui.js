@@ -89,6 +89,14 @@ document.addEventListener('error', (e) => {
   if (!(img instanceof HTMLImageElement)) return;
   const demo = img.closest('.demo');
   if (demo) { demo.classList.add('demo--missing'); return; }
+  // A missing drawn thumbnail falls back to the exercise photo; a missing photo to the logo tile.
+  if (img.dataset.fallback) {
+    const next = img.dataset.fallback;
+    delete img.dataset.fallback;
+    img.classList.remove('thumb');
+    img.src = next;
+    return;
+  }
   if (img.closest('.excard') && !img.classList.contains('img--placeholder')) {
     img.classList.add('img--placeholder');
     img.src = 'icons/logo-mark.png';

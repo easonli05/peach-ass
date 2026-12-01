@@ -381,3 +381,8 @@ main:focus, main:focus-visible { outline: none; }
 .tips h3 { font-size: 17px; margin-bottom: 6px; }
 .tips a { color: var(--accent); }
 .tips__list li { display: grid; gap: 6px; }
+
+/* drawn thumbnails (data/thumbs/*.svg): they carry their own rounded cream tile */
+.excard img.thumb { width: 96px; height: 96px; object-fit: contain; background: none; border-radius: 0; padding: 0; }
+@media (max-width: 340px) { .excard img.thumb { width: 72px; height: 72px; } }
+@media (max-width: 300px) { .excard img.thumb { width: 60px; height: 60px; } }

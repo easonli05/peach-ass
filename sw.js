@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); 3 at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v11';
+const VERSION = 'peach-ass-v12';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -20,6 +20,7 @@ const SHELL = [
 const OPTIONAL = ['data/videos.json'];   // Ariel's demo links: nice to have, edited by hand
 const PARALLEL = 3;           // photos fetched at a time
 const isPhoto = (url) => new URL(url, self.location).pathname.includes('/data/images/');
+const isThumb = (url) => new URL(url, self.location).pathname.includes('/data/thumbs/');
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -27,7 +28,8 @@ self.addEventListener('install', (event) => {
     // `reload` skips the browser's HTTP cache, so an update never stores an old file under the new version.
     await cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
     // Optional extras: cached if they load, never allowed to fail the install.
-    for (const u of OPTIONAL) {
+    // The drawn thumbnails (data/thumbs/<exercise id>.svg, ~84 KB in all) are listed from data/cards.json.
+    for (const u of [...OPTIONAL, ...(await thumbList())]) {
       try { const res = await fetch(new Request(u, { cache: 'reload' })); if (res.ok) await cache.put(u, res); } catch (_) { /* skip */ }
     }
     await self.skipWaiting();
@@ -55,7 +57,7 @@ async function migrateOldCaches() {
     const old = await caches.open(key);
     let complete = true;
     for (const req of await old.keys()) {
-      if (!isPhoto(req.url)) continue;
+      if (!isPhoto(req.url) && !isThumb(req.url)) continue;
       try {
         if (!(await cache.match(req))) {
           const res = await old.match(req);
@@ -66,6 +68,15 @@ async function migrateOldCaches() {
     }
     if (complete) await caches.delete(key);
   }
+}
+
+// ---------- drawn thumbnails ----------
+async function thumbList() {
+  try {
+    const cache = await caches.open(VERSION);
+    const res = (await cache.match('data/cards.json')) || (await fetch('data/cards.json'));
+    return Object.keys((await res.json()).exercises || {}).map((id) => `data/thumbs/${id}.svg`);
+  } catch (_) { return []; }
 }
 
 // ---------- photos ----------
@@ -98,6 +109,11 @@ function fillPhotos() {
     try {
       try { await migrateOldCaches(); } catch (_) { /* storage full: keep what we have */ }
       const cache = await caches.open(VERSION);
+      // Thumbnails that didn't load at install get another try here (not counted in the photo total).
+      await Promise.allSettled((await thumbList()).map(async (u) => {
+        if (await cache.match(u)) return;
+        const res = await fetch(u); if (res.ok) await cache.put(u, res);
+      }));
       const missing = [];
       for (const u of await photoList()) if (!(await cache.match(u))) missing.push(u);
       await broadcast();
@@ -128,7 +144,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const hit = (await cache.match(req, { ignoreSearch: true })) || (isPhoto(req.url) && await caches.match(req, { ignoreSearch: true }));
+    const hit = (await cache.match(req, { ignoreSearch: true })) || ((isPhoto(req.url) || isThumb(req.url)) && await caches.match(req, { ignoreSearch: true }));
     if (hit) return hit;
     try {
       const res = await fetch(req);

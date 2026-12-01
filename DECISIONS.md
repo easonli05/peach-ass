@@ -75,3 +75,10 @@ Removed from the blueprint list: barbell hip thrust (the database has no hip thr
 - `data/videos.json` is cached by the service worker on a best-effort basis (`OPTIONAL` in `sw.js`), not in the must-have SHELL list: a missing or broken links file must never stop the app from installing for offline use (Codex review, round 1). The `warning` box also shows on "常見錯誤 / Common mistakes" links.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Drawn exercise thumbnails (Eason, 2026-12-01)
+- The small thumbnails on the muscle-list cards are **our own drawings** (`data/thumbs/<exercise id>.svg`, one per exercise in `data/cards.json`): a woman in grey, with the target muscle in coral, on a rounded cream tile. They replace the database's start photo only in that small slot; the start/end photo demo on the exercise page is unchanged. (Favourites and the workout's "today's exercises" list are text-only, so they have no thumbnail.)
+- If a drawing is missing or fails to load, the card falls back to the exercise's start photo, then to the peach logo tile.
+- The service worker caches them best-effort (listed from `data/cards.json`, ~84 KB in all): a missing one never blocks the offline install, and any that failed are retried on the next online open. Bump `VERSION` in `sw.js` after adding or changing one.
+
+<sub>✍️ Claude · 2026-12-01</sub>

@@ -111,7 +111,7 @@ function exCard(id) {
   return `
     <li class="excard">
       <a href="#/exercise/${esc(id)}" class="excard__link">
-        <img src="${esc(db?.images?.[0] || '')}" alt="" loading="lazy" decoding="async">
+        <img class="thumb" src="data/thumbs/${esc(id)}.svg" data-fallback="${esc(db?.images?.[0] || '')}" alt="${esc(card.name)}" width="96" height="96" loading="lazy" decoding="async">
         <span class="excard__body"><b>${esc(card.name)}</b><span class="chip chip--small">${esc(card.chip)}</span></span>
       </a>
       <button class="heart ${fav ? 'heart--on' : ''}" data-fav="${esc(id)}" aria-pressed="${fav}" aria-label="${fav ? t('fav.remove') : t('fav.save')}">${fav ? '♥' : '♡'}</button>
