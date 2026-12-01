@@ -35,10 +35,12 @@ export function pickCheer(group, vars = {}) {
   if (!princessOn()) return null;
   const list = lines(group);
   if (!list.length) return null;
-  const last = state.cheerLast?.[group];
+  // The last pick is kept as an index, so it is excluded in whatever language the line is shown now.
+  const lastI = state.cheerLast?.[group];
+  const avoid = Number.isInteger(lastI) && lastI >= 0 ? lastI % list.length : -1;
   let i = Math.floor(Math.random() * list.length);
-  if (list.length > 1 && list[i] === last) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
-  state.cheerLast = { ...(state.cheerLast || {}), [group]: list[i] };
+  if (list.length > 1 && i === avoid) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+  state.cheerLast = { ...(state.cheerLast || {}), [group]: i };
   save();
   return { group, i, vars };
 }

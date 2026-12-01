@@ -121,6 +121,8 @@ export function startSession({ label, ids, plan = null, regionIds = null }) {
 // Region of an exercise: from the current list, or for a retired exercise from its old muscles.
 const regionFor = (id) => regionOf(id)?.id || legacyRegion(id);
 const isKnown = (it) => !!data.cards.exercises[it.id];
+// The next exercise after the current one that is still in the app (-1 if none).
+const nextKnownIndex = (a) => a.items.findIndex((it, i) => i > a.idx && isKnown(it));
 function lastSetValue(it) {
   const last = it.sets[it.sets.length - 1];
   const kind = data.cards.exercises[it.id]?.kind;
@@ -292,7 +294,7 @@ function exerciseView(a) {
   const wVal = last ? last.w : (card.kind === 'weight' ? s.value : null);
   const rVal = last ? last.r : (card.kind === 'weight' ? REPS : s.value);
   const marks = Array.from({ length: Math.max(SETS, done) }, (_, i) => `<span class="mark ${i < done ? 'mark--done' : ''}">${i < done ? '✓' : '○'}</span>`).join('');
-  const hasNext = a.idx < a.items.length - 1;
+  const hasNext = nextKnownIndex(a) >= 0;
   const nextBtn = (primary) => (hasNext
     ? `<button class="btn ${primary ? 'btn--primary btn--big' : ''}" data-act="next">${t('today.next')}</button>`
     : `<button class="btn ${primary ? 'btn--primary btn--big' : ''}" data-act="add-ex">${t('today.addEx')}</button>`);
@@ -422,6 +424,7 @@ function summaryView(a) {
   const wins = [];
   for (const it of rec.items) {
     const card = data.cards.exercises[it.id];
+    if (!card) continue;   // a retired exercise: still saved and listed, no win line
     if (it.prevUsed != null && it.used > it.prevUsed + 0.01) {
       const d = card.kind === 'weight' ? `+${fmtDelta(it.used - it.prevUsed)}` : `+${it.used - it.prevUsed} ${card.kind === 'time' ? t('unit.s') : t('unit.reps')}`;
       wins.push(t('sum.up', { d, name: card.name.toLowerCase() }));
@@ -476,7 +479,7 @@ function wire(root, a, go) {
     if (act === 'to-exercise') { a.stage = 'exercise'; a.idx = 0; a.flash = pickCheer('warmupDone'); rerender(); top(); }
     if (act === 'set-done') { setDone(root, a); rerender(); }
     if (act === 'more') { a.items[a.idx].extra = true; rerender(); }
-    if (act === 'next') { leave(a, { type: 'jump', to: a.idx + 1 }); rerender(); top(); }
+    if (act === 'next') { const to = nextKnownIndex(a); leave(a, to >= 0 ? { type: 'jump', to } : { type: 'add' }); rerender(); top(); }
     if (act === 'add-ex') { leave(a, { type: 'add' }); rerender(); top(); }
     if (act === 'pick-back') { a.pickRegion = null; rerender(); }
     if (act === 'pick-cancel') { a.view = null; a.pickRegion = null; rerender(); top(); }
