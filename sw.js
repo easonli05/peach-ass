@@ -8,7 +8,7 @@
 // - photos: the page asks for a background fill (on load, online, controller change); 3 at a time, a failed
 //   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v13';
+const VERSION = 'peach-ass-v14';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -20,6 +20,9 @@ const SHELL = [
 const OPTIONAL = ['data/videos.json'];   // Ariel's demo links: nice to have, edited by hand
 const PARALLEL = 3;           // photos fetched at a time
 const isPhoto = (url) => new URL(url, self.location).pathname.includes('/data/images/');
+const isThumb = (url) => new URL(url, self.location).pathname.includes('/data/thumbs/');
+// Thumbnails always skip the browser's HTTP cache, so a stale drawing can never be stored under a new version.
+const fresh = (u) => new Request(u, { cache: 'reload' });
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -111,7 +114,7 @@ function fillPhotos() {
       // Thumbnails that didn't load at install get another try here (not counted in the photo total).
       await Promise.allSettled((await thumbList()).map(async (u) => {
         if (await cache.match(u)) return;   // only this version's cache counts, so a missing drawing stays eligible
-        const res = await fetch(u); if (res.ok) await cache.put(u, res);
+        const res = await fetch(fresh(u)); if (res.ok) await cache.put(u, res);
       }));
       const missing = [];
       for (const u of await photoList()) if (!(await cache.match(u))) missing.push(u);
@@ -146,7 +149,7 @@ self.addEventListener('fetch', (event) => {
     const hit = (await cache.match(req, { ignoreSearch: true })) || (isPhoto(req.url) && await caches.match(req, { ignoreSearch: true }));
     if (hit) return hit;
     try {
-      const res = await fetch(req);
+      const res = await fetch(isThumb(req.url) ? fresh(req.url) : req);
       if (res.ok) cache.put(req, res.clone());
       return res;
     } catch (err) {
