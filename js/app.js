@@ -412,6 +412,7 @@ if ('serviceWorker' in navigator && !window.PEACH_PREVIEW) {
   });
   // Every time the app opens (or comes back online), fill in any photos that are still missing.
   window.addEventListener('online', () => tellWorker('fill'));
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.onLine) tellWorker('fill'); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.onLine) tellWorker('fill'); });
   window.addEventListener('load', async () => {
     try {

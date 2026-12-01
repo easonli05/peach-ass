@@ -3,10 +3,12 @@
 //
 // How it caches (see DECISIONS.md, "Offline setup"):
 // - install: only the app shell, all-or-nothing (the app can't run without it), then skipWaiting.
-// - activate: once the new shell is complete, copy photos from older peach-ass-* caches, then delete those caches.
-// - photos: filled in the background one by one; a failed photo is skipped and retried on the next open.
+// - activate: once the new shell is complete, move photos out of older peach-ass-* caches one by one, delete
+//   each old cache once it's empty, then take control. A failed move never blocks this.
+// - photos: the page asks for a background fill (on load, online, controller change); 3 at a time, a failed
+//   photo is skipped and retried on the next open.
 // - fetch: cache first; anything fetched from the network (e.g. a photo she opens) is cached too.
-const VERSION = 'peach-ass-v8';
+const VERSION = 'peach-ass-v9';
 const PREFIX = 'peach-ass-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -29,26 +31,37 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(VERSION);
-    const shellReady = (await Promise.all(SHELL.map((u) => cache.match(u)))).every(Boolean);
-    if (shellReady) {
-      for (const key of await caches.keys()) {
-        if (!key.startsWith(PREFIX) || key === VERSION) continue;
-        // Carry photos over so an update doesn't download them all again.
-        const old = await caches.open(key);
-        for (const req of await old.keys()) {
-          if (!isPhoto(req.url) || await cache.match(req)) continue;
+    try { await migrateOldCaches(); } catch (_) { /* never let the photo move block the new version */ }
+    await self.clients.claim();
+    // The photo fill is started by the page (message 'fill', on load and on controllerchange), so it runs under
+    // that message's waitUntil and doesn't hold up activation or the page's first requests.
+  })());
+});
+
+// Move photos out of older peach-ass-* caches, one at a time (copy, then remove from the old cache), so two full
+// copies never need to fit at once. An old cache is deleted only once it is empty of photos; if storage runs out,
+// it stays, and the fetch handler still serves photos from it.
+async function migrateOldCaches() {
+  const cache = await caches.open(VERSION);
+  const shellReady = (await Promise.all(SHELL.map((u) => cache.match(u)))).every(Boolean);
+  if (!shellReady) return;
+  for (const key of await caches.keys()) {
+    if (!key.startsWith(PREFIX) || key === VERSION) continue;
+    const old = await caches.open(key);
+    let complete = true;
+    for (const req of await old.keys()) {
+      if (!isPhoto(req.url)) continue;
+      try {
+        if (!(await cache.match(req))) {
           const res = await old.match(req);
           if (res) await cache.put(req, res);
         }
-        await caches.delete(key);
-      }
+        await old.delete(req);
+      } catch (_) { complete = false; break; }
     }
-    await self.clients.claim();
-  })());
-  // Start filling photos; the page also asks for this every time it opens online.
-  fillPhotos();
-});
+    if (complete) await caches.delete(key);
+  }
+}
 
 // ---------- photos ----------
 let filling = null;
@@ -63,7 +76,7 @@ async function photoList() {
 async function photoCount() {
   const cache = await caches.open(VERSION);
   const urls = await photoList();
-  const have = (await Promise.all(urls.map((u) => cache.match(u)))).filter(Boolean).length;
+  const have = (await Promise.all(urls.map(async (u) => (await cache.match(u)) || (await caches.match(u))))).filter(Boolean).length;
   return { have, total: urls.length };
 }
 
@@ -78,12 +91,14 @@ function fillPhotos() {
   if (filling) return filling;
   filling = (async () => {
     try {
+      try { await migrateOldCaches(); } catch (_) { /* storage full: keep what we have */ }
       const cache = await caches.open(VERSION);
       const missing = [];
       for (const u of await photoList()) if (!(await cache.match(u))) missing.push(u);
       await broadcast();
       for (let i = 0; i < missing.length; i += PARALLEL) {
         await Promise.allSettled(missing.slice(i, i + PARALLEL).map(async (u) => {
+          if (await caches.match(u)) return;           // recheck: cached meanwhile (opened, or still in an old cache)
           const res = await fetch(u);
           if (res.ok) await cache.put(u, res);
         }));
@@ -108,7 +123,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const hit = await cache.match(req, { ignoreSearch: true });
+    const hit = (await cache.match(req, { ignoreSearch: true })) || (isPhoto(req.url) && await caches.match(req, { ignoreSearch: true }));
     if (hit) return hit;
     try {
       const res = await fetch(req);
