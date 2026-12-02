@@ -1,6 +1,6 @@
 {
  "_note": "Our exercises → best wger match. Check every non-\"high\" match by hand (and the high ones if you like) before data/wger.json goes live. Low or unmatched ones are left out of data/wger.json.",
- "generatedAt": "2026-12-01T13:19:50.212Z",
+ "generatedAt": "2026-12-02T11:59:10.487Z",
  "toCheck": [
   {
    "id": "Leverage_Chest_Press",
@@ -121,6 +121,54 @@
    "ours": "Seated calf raise",
    "confidence": "chosen by Eason",
    "match": "Sitting Calf Raises"
+  },
+  {
+   "id": "Single_Leg_Glute_Bridge",
+   "ours": "Single-leg glute bridge",
+   "confidence": "chosen by Eason",
+   "match": "Single Leg Glute Bridge"
+  },
+  {
+   "id": "Monster_Walk",
+   "ours": "Band side walk",
+   "confidence": "chosen by Eason",
+   "match": "Banded Monster Walk"
+  },
+  {
+   "id": "Pull_Through",
+   "ours": "Cable pull-through",
+   "confidence": "chosen by Eason",
+   "match": "Cable pull through"
+  },
+  {
+   "id": "Step-up_with_Knee_Raise",
+   "ours": "Step-up with knee raise",
+   "confidence": "chosen by Eason",
+   "match": "Step-ups"
+  },
+  {
+   "id": "Hack_Squat",
+   "ours": "Hack squat machine",
+   "confidence": "chosen by Eason",
+   "match": "Hack Squats"
+  },
+  {
+   "id": "Ball_Leg_Curl",
+   "ours": "Swiss ball leg curl",
+   "confidence": "none (Eason)",
+   "match": null
+  },
+  {
+   "id": "Straight-Arm_Pulldown",
+   "ours": "Straight-arm pulldown",
+   "confidence": "chosen by Eason",
+   "match": "Straight-Arm Pulldown (Cable)"
+  },
+  {
+   "id": "Leverage_Iso_Row",
+   "ours": "Machine row",
+   "confidence": "chosen by Eason",
+   "match": "Seated Row (Machine)"
   }
  ],
  "matches": {
@@ -1198,6 +1246,360 @@
    ],
    "chinese": "no",
    "images": []
+  },
+  "Single_Leg_Glute_Bridge": {
+   "ours": "Single-leg glute bridge",
+   "ourEquipment": "body only",
+   "ourMuscles": [
+    "glutes"
+   ],
+   "match": {
+    "wgerId": 1740,
+    "name": "Single Leg Glute Bridge",
+    "url": "https://wger.de/en/exercise/1740/view",
+    "equipment": [
+     "none (bodyweight exercise)"
+    ],
+    "muscles": [
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 1735,
+     "name": "Single-leg side glute press",
+     "equipment": [
+      "Incline bench"
+     ],
+     "score": 0.92
+    },
+    {
+     "wgerId": 1388,
+     "name": "Single Leg RDL",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.82
+    },
+    {
+     "wgerId": 2677,
+     "name": "Single leg press",
+     "equipment": [],
+     "score": 0.82
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  },
+  "Monster_Walk": {
+   "ours": "Band side walk",
+   "ourEquipment": "bands",
+   "ourMuscles": [
+    "abductors"
+   ],
+   "match": {
+    "wgerId": 2665,
+    "name": "Banded Monster Walk",
+    "url": "https://wger.de/en/exercise/2665/view",
+    "equipment": [
+     "Resistance band"
+    ],
+    "muscles": [
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 57,
+     "name": "Bear Walk 2",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.5
+    },
+    {
+     "wgerId": 1514,
+     "name": "Lateral Walk",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.5
+    }
+   ],
+   "descriptionSkipped": "wger's text teaches walking forward; our card (Eason's 彈力帶側走) walks sideways (Codex review, 2026-12-02)",
+   "chinese": "no",
+   "images": []
+  },
+  "Pull_Through": {
+   "ours": "Cable pull-through",
+   "ourEquipment": "cable",
+   "ourMuscles": [
+    "glutes"
+   ],
+   "match": {
+    "wgerId": 1751,
+    "name": "Cable pull through",
+    "url": "https://wger.de/en/exercise/1751/view",
+    "equipment": [
+     "Cable machine"
+    ],
+    "muscles": [
+     "glutes"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 289,
+     "name": "High Pull",
+     "equipment": [],
+     "score": 0.65
+    },
+    {
+     "wgerId": 1687,
+     "name": "Bear crawl pull through",
+     "equipment": [
+      "Dumbbell"
+     ],
+     "score": 0.65
+    },
+    {
+     "wgerId": 1755,
+     "name": "Shoulder Y-pull cable",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 0.47
+    }
+   ],
+   "chinese": "no",
+   "images": []
+  },
+  "Step-up_with_Knee_Raise": {
+   "ours": "Step-up with knee raise",
+   "ourEquipment": "body only",
+   "ourMuscles": [
+    "glutes"
+   ],
+   "match": {
+    "wgerId": 981,
+    "name": "Step-ups",
+    "url": "https://wger.de/en/exercise/981/view",
+    "equipment": [
+     "Bench"
+    ],
+    "muscles": [
+     "glutes",
+     "quads"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 722,
+     "name": "Weighted Step-ups",
+     "equipment": [],
+     "score": 0.93
+    },
+    {
+     "wgerId": 2689,
+     "name": "V-Up",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.6
+    },
+    {
+     "wgerId": 1551,
+     "name": "Push-Up",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.55
+    }
+   ],
+   "descriptionSkipped": "wger's text is a plain step-up onto a chair, with no knee raise and no named author (Codex review, 2026-12-02)",
+   "chinese": "no (wger's Chinese text is zh-Hans)",
+   "images": [
+    {
+     "wgerImage": 667,
+     "kept": false,
+     "reason": "not in Eason's final picture list"
+    }
+   ]
+  },
+  "Hack_Squat": {
+   "ours": "Hack squat machine",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "quadriceps"
+   ],
+   "match": {
+    "wgerId": 1414,
+    "name": "Hack Squats",
+    "url": "https://wger.de/en/exercise/1414/view",
+    "equipment": [],
+    "muscles": [
+     "quads"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 1464,
+     "name": "Pause Hack Squats",
+     "equipment": [],
+     "score": 1.08
+    },
+    {
+     "wgerId": 1747,
+     "name": "Smith machine squat",
+     "equipment": [],
+     "score": 0.87
+    },
+    {
+     "wgerId": 977,
+     "name": "Box squat",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.7
+    }
+   ],
+   "descriptionSkipped": "Eason's table: no text (wger's text also describes a barbell hack squat, which isn't in her plan)",
+   "chinese": "no",
+   "images": []
+  },
+  "Ball_Leg_Curl": {
+   "ours": "Swiss ball leg curl",
+   "match": null,
+   "confidence": "none (Eason)",
+   "reason": "Eason's table: no suitable wger entry",
+   "images": []
+  },
+  "Straight-Arm_Pulldown": {
+   "ours": "Straight-arm pulldown",
+   "ourEquipment": "cable",
+   "ourMuscles": [
+    "lats"
+   ],
+   "match": {
+    "wgerId": 1726,
+    "name": "Straight-Arm Pulldown (Cable)",
+    "url": "https://wger.de/en/exercise/1726/view",
+    "equipment": [
+     "Cable machine"
+    ],
+    "muscles": [
+     "lats"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 1727,
+     "name": "Side Straight-Arm Pulldown (Cable)",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 1.11
+    },
+    {
+     "wgerId": 1972,
+     "name": "Single-Arm Lat Pulldown",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 0.78
+    },
+    {
+     "wgerId": 1470,
+     "name": "1-Arm Half-Kneeling Lat Pulldown",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 0.76
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 599,
+     "kept": true,
+     "file": "data/wger/images/1726-599-5c8e8b68.png",
+     "license": "CC BY-SA 4.0",
+     "author": "barry"
+    }
+   ]
+  },
+  "Leverage_Iso_Row": {
+   "ours": "Machine row",
+   "ourEquipment": "machine",
+   "ourMuscles": [
+    "lats"
+   ],
+   "match": {
+    "wgerId": 1725,
+    "name": "Seated Row (Machine)",
+    "url": "https://wger.de/en/exercise/1725/view",
+    "equipment": [],
+    "muscles": [
+     "lats"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 1117,
+     "name": "Seated Cable Row",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 1.13
+    },
+    {
+     "wgerId": 1928,
+     "name": "Seated V-Grip Row",
+     "equipment": [
+      "Cable machine"
+     ],
+     "score": 1.08
+    },
+    {
+     "wgerId": 2635,
+     "name": "Seated Band Row",
+     "equipment": [
+      "Resistance band"
+     ],
+     "score": 1.08
+    }
+   ],
+   "chinese": "no",
+   "images": [
+    {
+     "wgerImage": 598,
+     "kept": true,
+     "file": "data/wger/images/1725-598-463f196f.png",
+     "license": "CC BY-SA 4.0",
+     "author": "barry"
+    }
+   ]
   }
  }
 }

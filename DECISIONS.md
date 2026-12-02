@@ -12,12 +12,12 @@ Things the blueprint left open, and what I chose. Each is easy to change.
 | Chest | Machine chest press (`Leverage_Chest_Press`) · Chest fly machine / pec deck (`Butterfly`) |
 | Arms | Machine bicep curl (`Machine_Bicep_Curl`) · Cable triceps pushdown, rope (`Triceps_Pushdown_-_Rope_Attachment`) |
 | Core | Dead bug (`Dead_Bug`) · Plank (`Plank`): mat only, the safest core moves, so no machine |
-| Front of legs | Leg press (`Leg_Press`) · Leg extension (`Leg_Extensions`) |
+| Front of legs | Leg press (`Leg_Press`) · Leg extension (`Leg_Extensions`) · Hack squat machine (`Hack_Squat`) |
 | Inner thighs | Hip adductor machine (`Thigh_Adductor`) |
-| Upper back | Lat pulldown (`Wide-Grip_Lat_Pulldown`) · Seated cable row (`Seated_Cable_Rows`) |
+| Upper back | Lat pulldown (`Wide-Grip_Lat_Pulldown`) · Seated cable row (`Seated_Cable_Rows`) · Straight-arm pulldown (`Straight-Arm_Pulldown`) · Machine row (`Leverage_Iso_Row`) |
 | Lower back | Back extension bench (`Hyperextensions_Back_Extensions`), bodyweight only |
-| Glutes 🍑 | Glute bridge (`Butt_Lift_Bridge`, mat) · Hip abductor machine (`Thigh_Abductor`) · Cable glute kickback (`One-Legged_Cable_Kickback`) |
-| Back of legs | Seated leg curl (`Seated_Leg_Curl`) · Lying leg curl (`Lying_Leg_Curls`) |
+| Glutes 🍑 | Glute bridge (`Butt_Lift_Bridge`, mat) · Hip abductor machine (`Thigh_Abductor`) · Cable glute kickback (`One-Legged_Cable_Kickback`) · Single-leg glute bridge (`Single_Leg_Glute_Bridge`, mat) · Cable pull-through (`Pull_Through`) · Step-up with knee raise (`Step-up_with_Knee_Raise`) · Band side walk (`Monster_Walk`) |
+| Back of legs | Seated leg curl (`Seated_Leg_Curl`) · Lying leg curl (`Lying_Leg_Curls`) · Swiss ball leg curl (`Ball_Leg_Curl`) |
 | Calves | Seated calf raise (`Seated_Calf_Raise`) |
 
 Removed from the blueprint list: barbell hip thrust (the database has no hip thrust machine; the glute bridge is the same movement without the bar), seated dumbbell press, dumbbell lateral raise, incline push-up, dumbbell curl, goblet squat, dumbbell Romanian deadlift (hip hinge with free weights is the riskiest for a beginner's back), standing calf raise machine (weight sits on the shoulders; the seated one doesn't). Cable glute kickback is "intermediate" in the database but is a light cable machine move, kept as the only machine glute option with photos besides the abductor.
@@ -181,5 +181,18 @@ Eason: "the 公主 wording should be within the princess mode". With Princess mo
 - Offline or the server unreachable: the last known lock. Not connected to the server: never locked.
 - The coach obeys the lock on the server side as well, so it holds even on a phone that hasn't updated yet.
 - **Settings → About** now shows the running version ("版本 v37"), so Eason can see which version a phone has.
+
+<sub>✍️ Claude · 2026-12-02</sub>
+
+## Eight more hip, back and leg exercises (Eason, 2026-12-02: "more hip and back and legs", then his pick of all 8)
+
+- Added from free-exercise-db (public-domain photos, same as the others), each with our own 中文/English step cards, feel-it / not-in lines, cues and a starting weight: single-leg glute bridge, band side walk (monster walk), cable pull-through, step-up with knee raise, hack squat machine, Swiss ball leg curl, straight-arm pulldown, machine row. All beginner level in the database; no barbell; no weight on the shoulders except the hack squat (below).
+- They are listed after the original exercises in their muscle groups (the table above), so the planned workouts (lower, upper, glutes, full) are unchanged; she finds the new ones on the body map, the muscle pages and "add an exercise".
+- Two notes on the photos: the step-up photo shows dumbbells, and the card says to start without them; the machine-row photo has no chest pad, so the card says to use one only if the machine has it. The band side walk card teaches walking sideways (Eason's 彈力帶側走); the database's text and wger's describe walking forward.
+- New equipment labels: Band (彈力帶), Ball (抗力球).
+- Thumbnails drawn in the same style by `tools/draw-thumbs.py` (the first 20 came as a finished set).
+- wger: Eason's matches (#1740, #2665, #1751, #981, #1414, #1726, #1725; none for the ball leg curl). No wger text for the hack squat (his table), the band side walk (it walks forward) or the step-up (a plain chair step-up). The two pictures in his table (#599, #598, by "barry") are **used at his choice** ("use", 2026-12-02) after he was told they look like commercial renders with a faint logo-like square.
+- **Hack squat kept at Eason's choice** ("keep", 2026-12-02) although its pads rest on the shoulders, the one exception to "no weight on the shoulders". It starts at 0 kg (the sled alone, no plates; the app says "不加槓片"). **Step-up kept** ("keep") although its photos show dumbbells and not the foot on the box: the card teaches it.
+- The band side walk card covers the photo's set-up (band at the ankles = harder; above the knees = easier), and the database's English text is hidden for it (`dbText: false` on the card).
 
 <sub>✍️ Claude · 2026-12-02</sub>

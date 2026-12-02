@@ -2,7 +2,7 @@
 // One-off build: adds wger.de (the free, open-source exercise database) as an extra tutorial source.
 // Reads the public API (no account), caches every response in tools/.wger-cache/ (re-runs don't hit wger again),
 // waits about a second between requests, and writes:
-//   tools/wger-matches.json   our 20 exercises → best wger match, with confidence and reasons, plus anything to check
+//   tools/wger-matches.json   our exercises → best wger match, with confidence and reasons, plus anything to check
 //   data/wger.json            what the app uses: descriptions (zh-Hant if wger has it, en) and images with credits
 //   data/wger/images/         only images whose licence allows reuse (CC-BY-SA 3/4, CC-BY 4, CC0) and has an author
 // The app never calls wger at runtime.  ✍️ Claude · 2026-12-01
@@ -35,12 +35,18 @@ const CHOSEN = {
   Leverage_Chest_Press: 129, Dead_Bug: 178, Plank: 458, Leg_Press: 371, Leg_Extensions: 369, Thigh_Adductor: 12,
   'Wide-Grip_Lat_Pulldown': 723, Seated_Cable_Rows: 1117, Hyperextensions_Back_Extensions: 301, Butt_Lift_Bridge: 265,
   Thigh_Abductor: 1748, Leverage_Shoulder_Press: 543, Reverse_Machine_Flyes: 139, Butterfly: 135, Machine_Bicep_Curl: 1424, Seated_Calf_Raise: 590,
+  // The 8 hip, back and leg exercises added 2026-12-02 (Queue #69): Eason's table in the Marcus chat.
+  Single_Leg_Glute_Bridge: 1740, Monster_Walk: 2665, Pull_Through: 1751, 'Step-up_with_Knee_Raise': 981, Hack_Squat: 1414,
+  'Straight-Arm_Pulldown': 1726, Leverage_Iso_Row: 1725,
 };
+// No wger match at all, by Eason's table (2026-12-02): nothing from wger is used for these.
+const NO_MATCH = { Ball_Leg_Curl: 'Eason\'s table: no suitable wger entry' };
 // Eason's final table also fixes the pictures: only these wger image ids may be used, per exercise (none = no picture).
 // A picture wger adds later can't slip in.
 const PICTURES = {
   Plank: [346], Hyperextensions_Back_Extensions: [11, 12], 'One-Legged_Cable_Kickback': [397],
   Leverage_Shoulder_Press: [195, 196], Butterfly: [111, 112],
+  'Straight-Arm_Pulldown': [599], Leverage_Iso_Row: [598],   // barry, CC BY-SA 4.0 (Eason's table, 2026-12-02)
 };
 // Checked by eye (2026-12-01): a licence label on wger isn't enough when the picture itself says otherwise. Skipped:
 const UNCLEAR_IMAGES = {
@@ -59,11 +65,17 @@ const UNCLEAR_IMAGES = {
 };
 // Kept at Eason's explicit choice (final table, 2026-12-01) although the uploader's other pictures carried a
 // commercial watermark: 397 (cable glute extension, Franpol, no watermark on this one).
+// Also kept at Eason's explicit choice ("use", Marcus chat 2026-12-02), accepting the risk he was shown: 598 and 599
+// (machine row, straight-arm pulldown, "barry", CC BY-SA 4.0) look like commercial 3D renders with a faint
+// logo-like square behind the figure.
 // Descriptions left out after reading them (2026-12-01): they'd confuse rather than help next to our step cards.
 const SKIP_DESCRIPTION = {
   Thigh_Abductor: 'contradicts itself (inner thighs on the pads, then push outward) and claims it reduces knee injuries',
   Thigh_Adductor: 'unclear set-up wording and the text ends mid-word',
   Dead_Bug: 'nearly the whole text also appears in a 2021 article (valuehubservices.com) with no CC grant: provenance unclear',
+  Hack_Squat: 'Eason\'s table: no text (wger\'s text also describes a barbell hack squat, which isn\'t in her plan)',
+  Monster_Walk: 'wger\'s text teaches walking forward; our card (Eason\'s 彈力帶側走) walks sideways (Codex review, 2026-12-02)',
+  'Step-up_with_Knee_Raise': 'wger\'s text is a plain step-up onto a chair, with no knee raise and no named author (Codex review, 2026-12-02)',
 };
 // Credits wger has wrong, corrected from the original source (checked 2026-12-01 on Wikimedia Commons).
 const CREDIT_FIX = {
@@ -134,6 +146,15 @@ const OURS = {
   Machine_Bicep_Curl: { names: ['machine bicep curl', 'biceps curl machine', 'bicep curl machine', 'preacher curl machine'], muscles: ['biceps brachii'] },
   Lying_Leg_Curls: { names: ['lying leg curl', 'leg curl lying', 'lying leg curls', 'leg curl'], muscles: ['biceps femoris'], avoid: ['seated', 'standing', 'single', 'elastic', 'band', 'ball', 'nordic', 'slider'] },
   Seated_Calf_Raise: { names: ['seated calf raise', 'sitting calf raises', 'seated calf raises', 'calf raise seated'], muscles: ['gastrocnemius', 'soleus'], avoid: ['standing', 'single', 'donkey', 'leg press', 'smith'] },
+  // Added 2026-12-02 (#69); all but the ball leg curl are fixed by CHOSEN, these hints only fill the report.
+  Single_Leg_Glute_Bridge: { names: ['single leg glute bridge', 'single leg bridge'], muscles: ['gluteus maximus'] },
+  Monster_Walk: { names: ['monster walk', 'banded monster walk', 'band side walk'], muscles: [] },
+  Pull_Through: { names: ['cable pull through', 'pull through'], muscles: ['gluteus maximus'] },
+  'Step-up_with_Knee_Raise': { names: ['step up', 'step ups', 'step up knee raise'], muscles: [] },
+  Hack_Squat: { names: ['hack squat', 'hack squats', 'machine hack squat'], muscles: ['quadriceps femoris'] },
+  Ball_Leg_Curl: { names: ['swiss ball leg curl', 'stability ball leg curl'], muscles: ['biceps femoris'] },
+  'Straight-Arm_Pulldown': { names: ['straight arm pulldown', 'straight arm pulldown cable'], muscles: ['latissimus dorsi'] },
+  Leverage_Iso_Row: { names: ['seated row machine', 'machine row', 'seated row'], muscles: ['latissimus dorsi'] },
 };
 const tokens = (s) => new Set(norm(s).split(' ').filter((w) => w.length > 1));
 function nameScore(candidate, wanted) {
@@ -166,6 +187,7 @@ async function main() {
   if (missing.length) throw new Error(`Eason's choice(s) missing from wger or without an English name: ${missing.map(([k, w]) => `${k} → #${w}`).join(', ')}. Nothing written.`);
   const matches = {}; const out = {}; const keepFiles = new Set();
   for (const id of ours) {
+    if (NO_MATCH[id]) { matches[id] = { ours: cards.exercises[id].name, match: null, confidence: 'none (Eason)', reason: NO_MATCH[id], images: [] }; continue; }
     const want = OURS[id];
     const scored = [];
     for (const ex of infos) {

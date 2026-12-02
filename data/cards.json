@@ -63,7 +63,8 @@
       ],
       "exercises": [
         "Leg_Press",
-        "Leg_Extensions"
+        "Leg_Extensions",
+        "Hack_Squat"
       ],
       "stretch": "standing-quad"
     },
@@ -90,7 +91,9 @@
       ],
       "exercises": [
         "Wide-Grip_Lat_Pulldown",
-        "Seated_Cable_Rows"
+        "Seated_Cable_Rows",
+        "Straight-Arm_Pulldown",
+        "Leverage_Iso_Row"
       ],
       "stretch": "bench-lat"
     },
@@ -117,7 +120,11 @@
       "exercises": [
         "Butt_Lift_Bridge",
         "Thigh_Abductor",
-        "One-Legged_Cable_Kickback"
+        "One-Legged_Cable_Kickback",
+        "Single_Leg_Glute_Bridge",
+        "Pull_Through",
+        "Step-up_with_Knee_Raise",
+        "Monster_Walk"
       ],
       "stretch": "figure-4"
     },
@@ -130,7 +137,8 @@
       ],
       "exercises": [
         "Seated_Leg_Curl",
-        "Lying_Leg_Curls"
+        "Lying_Leg_Curls",
+        "Ball_Leg_Curl"
       ],
       "stretch": "seated-hamstring"
     },
@@ -585,6 +593,183 @@
         "Pause at the top",
         "Full stretch at the bottom",
         "Slow and smooth"
+      ],
+      "youtube": ""
+    },
+    "Single_Leg_Glute_Bridge": {
+      "name": "Single-leg glute bridge",
+      "chip": "Mat",
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 6,
+      "startHint": "No weight. Do all reps on one leg, then switch. Get comfortable with the two-leg bridge first.",
+      "steps": [
+        "Lie on your back with your knees bent and your feet flat, hip-width apart.",
+        "Lift one foot and hug that knee towards your chest, or hold that leg straight up.",
+        "Push through the heel on the floor and lift your hips until your shoulders, hips and knee make a straight line.",
+        "Pause for a second, then lower slowly. Keep both hips level the whole time."
+      ],
+      "feel": "your bum, on the working side",
+      "notIn": "your lower back or the back of your knee",
+      "cues": [
+        "Push through the heel",
+        "Hips stay level",
+        "Squeeze at the top"
+      ],
+      "youtube": ""
+    },
+    "Monster_Walk": {
+      "name": "Band side walk",
+      "chip": "Band",
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 10,
+      "startHint": "A light loop band. Easier: just above the knees. Harder: around the ankles, as in the photo. Count the steps to one side.",
+      "steps": [
+        "Put a light loop band around both legs, just above your knees (easier) or around your ankles (harder, as in the photo).",
+        "Stand with your feet hip-width apart, bend your knees a little and sit your hips back slightly.",
+        "Step sideways with one foot, then bring the other foot after it. Keep the band tight the whole time.",
+        "Take all the steps one way, then the same number back."
+      ],
+      "feel": "the side of your hips and bum",
+      "notIn": "your knees or lower back",
+      "cues": [
+        "Knees push out",
+        "Stay low",
+        "Small steps"
+      ],
+      "youtube": "",
+      "dbText": false
+    },
+    "Pull_Through": {
+      "name": "Cable pull-through",
+      "chip": "Cable",
+      "kind": "weight",
+      "step": "cable",
+      "start": 10,
+      "startHint": "Start light, around 10 kg, with the rope on the lowest pulley. Learn the movement before going heavier.",
+      "steps": [
+        "Clip a rope to the lowest pulley. Stand facing away from the machine with your feet a bit wider than your hips and the cable between your legs.",
+        "Hold the rope with both hands between your legs and walk forward until the weight lifts.",
+        "Soften your knees and push your hips back, letting the rope go back through your legs. Keep your back flat.",
+        "Squeeze your bum to stand up tall. Your arms only hold the rope; they don't pull."
+      ],
+      "feel": "your bum and the back of your thighs",
+      "notIn": "your lower back or your arms",
+      "cues": [
+        "Hips back, not down",
+        "Flat back",
+        "Stand up with your bum"
+      ],
+      "youtube": ""
+    },
+    "Step-up_with_Knee_Raise": {
+      "name": "Step-up with knee raise",
+      "chip": "Bench",
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 8,
+      "startHint": "No weight (the photo shows dumbbells; skip them). Use a low, steady box or step, and hold on to something if you need to. Count each leg.",
+      "steps": [
+        "Stand facing a low, steady box or bench, knee height or lower.",
+        "Put your whole right foot on the box and push through that heel to stand up on it.",
+        "At the top, lift your left knee to hip height and pause.",
+        "Step down slowly, left foot first. Do all reps on one leg, then switch."
+      ],
+      "feel": "your bum and the front of your thighs",
+      "notIn": "your knees or lower back",
+      "cues": [
+        "Whole foot on the box",
+        "Push through the heel",
+        "Step down slowly"
+      ],
+      "youtube": ""
+    },
+    "Hack_Squat": {
+      "name": "Hack squat machine",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 0,
+      "startHint": "Start with no extra plates: log 0 kg for the sled alone, then the plates you add. Go only as deep as feels comfortable.",
+      "steps": [
+        "Stand in the machine with your back and shoulders flat against the pads.",
+        "Put your feet in the middle of the plate, hip- to shoulder-width apart, toes turned out a little. Release the safety handles.",
+        "Bend your knees and lower slowly, only as deep as is comfortable, with your back staying on the pad.",
+        "Push through your whole foot to stand back up, without locking your knees. Lock the safety handles when you finish."
+      ],
+      "feel": "the front of your thighs and your bum",
+      "notIn": "your knees or lower back",
+      "cues": [
+        "Back stays on the pad",
+        "Knees follow your toes",
+        "Don't lock your knees"
+      ],
+      "youtube": ""
+    },
+    "Ball_Leg_Curl": {
+      "name": "Swiss ball leg curl",
+      "chip": "Ball",
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 8,
+      "startHint": "No weight. A ball about 55–65 cm. Too hard? Keep your hips on the floor and just roll the ball in and out.",
+      "steps": [
+        "Lie on your back with your arms by your sides and your heels on top of the ball.",
+        "Squeeze your bum and lift your hips so your body is in a straight line.",
+        "Bend your knees and roll the ball in towards you, keeping your hips up.",
+        "Roll it back out slowly until your legs are straight. Keep your hips up for all the reps, then lower them."
+      ],
+      "feel": "the back of your thighs and your bum",
+      "notIn": "your lower back or neck",
+      "cues": [
+        "Hips up",
+        "Slow on the way out",
+        "Arms press the floor"
+      ],
+      "youtube": ""
+    },
+    "Straight-Arm_Pulldown": {
+      "name": "Straight-arm pulldown",
+      "chip": "Cable",
+      "kind": "weight",
+      "step": "cable",
+      "start": 5,
+      "startHint": "Start on the lightest pin. Your arms stay straight, so it feels heavier than a normal pulldown.",
+      "steps": [
+        "Attach a straight bar or a rope to the top pulley. Hold it with both hands, shoulder-width apart, and step back one or two steps.",
+        "Lean forward a little from your hips, arms almost straight out in front of you, elbows soft.",
+        "Keeping your arms straight, pull the bar down in an arc until it reaches your thighs.",
+        "Let it rise back up slowly to eye level. Your arms stay almost straight the whole time."
+      ],
+      "feel": "the sides of your back, under your armpits",
+      "notIn": "your arms or neck",
+      "cues": [
+        "Arms stay straight",
+        "Shoulders down",
+        "Slow on the way up"
+      ],
+      "youtube": ""
+    },
+    "Leverage_Iso_Row": {
+      "name": "Machine row",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 10,
+      "startHint": "Start on a light pin or with no plates. If the machine has a chest pad, rest your chest on it.",
+      "steps": [
+        "Set the seat so the handles are at chest height. If there's a chest pad, rest your chest on it.",
+        "Hold the handles with your arms straight and sit tall.",
+        "Pull the handles towards your ribs, elbows going back, and squeeze your shoulder blades together.",
+        "Let the handles go forward slowly until your arms are straight again."
+      ],
+      "feel": "your upper back and the sides of your back",
+      "notIn": "your neck or lower back",
+      "cues": [
+        "Sit tall",
+        "Elbows back",
+        "Squeeze your shoulder blades"
       ],
       "youtube": ""
     }

@@ -48,6 +48,8 @@ export function coachLine(id) {
     card.kind === 'reps' ? t('coach.reps', { sets: SETS, v: s.value }) : t('coach.weight', { sets: SETS, reps: REPS });
   const w = fmtWeight(s.value);
   const weighted = card.kind === 'weight';
+  // A start of 0 kg means "the machine alone, no added plates" (the hack squat's sled): said in words, not "0 kg".
+  if (s.first && weighted && s.value === 0) return t('coach.firstEmpty', { what });
   if (s.first) return weighted ? t('coach.firstW', { what, w }) : t('coach.first', { what });
   if (s.lighter) return weighted ? t('coach.lighterW', { what, w }) : t('coach.lighter', { what });
   if (weighted) return s.up ? t('coach.upW', { what, w }) : t('coach.sameW', { what, w });
@@ -350,7 +352,7 @@ function exerciseView(a) {
     ${stepsHTML(card, card.name)}
     ${videoButtonsHTML(exerciseVideos(it.id))}
     <p class="hint">${esc(card.startHint)}</p>
-    ${moreDetailHTML(db)}`;
+    ${moreDetailHTML(db, card)}`;
 }
 
 // "＋ Add exercise": pick a muscle, then an exercise; it's appended and shown.

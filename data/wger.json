@@ -388,6 +388,124 @@
     }
    },
    "images": []
+  },
+  "Single_Leg_Glute_Bridge": {
+   "wgerId": 1740,
+   "name": "Single Leg Glute Bridge",
+   "url": "https://wger.de/en/exercise/1740/view",
+   "confidence": "chosen by Eason",
+   "description": {
+    "en": {
+     "text": "A glute bridge, where you use just one leg at a time.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "Happy",
+     "source": "https://wger.de/en/exercise/1740/view",
+     "changes": "converted from HTML to plain text"
+    }
+   },
+   "images": []
+  },
+  "Monster_Walk": {
+   "wgerId": 2665,
+   "name": "Banded Monster Walk",
+   "url": "https://wger.de/en/exercise/2665/view",
+   "confidence": "chosen by Eason",
+   "description": {},
+   "images": []
+  },
+  "Pull_Through": {
+   "wgerId": 1751,
+   "name": "Cable pull through",
+   "url": "https://wger.de/en/exercise/1751/view",
+   "confidence": "chosen by Eason",
+   "description": {
+    "en": {
+     "text": "The Cable Pull Through is a lower-body exercise that targets the glutes and hamstrings using a \"hip hinge\" motion. To perform it, attach a rope to the lowest pulley setting, face away from the machine with the rope between your legs, and step forward to create tension. Keeping your back flat and knees slightly soft, push your hips backward as if trying to close a door behind you until you feel a deep stretch in your hamstrings.\nTo finish the rep, explosively drive your hips forward to return to a standing position, squeezing your glutes hard at the top. It is vital to remember that this is not a squat; your knees should not bend deeply, and your arms should remain straight and relaxed, acting only as hooks for the rope. This movement provides constant tension on the glutes while placing less stress on the lower back than a traditional deadlift.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "manuher89",
+     "source": "https://wger.de/en/exercise/1751/view",
+     "changes": "converted from HTML to plain text"
+    }
+   },
+   "images": []
+  },
+  "Step-up_with_Knee_Raise": {
+   "wgerId": 981,
+   "name": "Step-ups",
+   "url": "https://wger.de/en/exercise/981/view",
+   "confidence": "chosen by Eason",
+   "description": {},
+   "images": []
+  },
+  "Hack_Squat": {
+   "wgerId": 1414,
+   "name": "Hack Squats",
+   "url": "https://wger.de/en/exercise/1414/view",
+   "confidence": "chosen by Eason",
+   "description": {},
+   "images": []
+  },
+  "Straight-Arm_Pulldown": {
+   "wgerId": 1726,
+   "name": "Straight-Arm Pulldown (Cable)",
+   "url": "https://wger.de/en/exercise/1726/view",
+   "confidence": "chosen by Eason",
+   "description": {
+    "en": {
+     "text": "Keep arms straight but not locked, pulling with your lats, not your shoulders.\nDon’t let your shoulders shrug up during the movement.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "barry",
+     "source": "https://wger.de/en/exercise/1726/view",
+     "changes": "converted from HTML to plain text"
+    }
+   },
+   "images": [
+    {
+     "file": "data/wger/images/1726-599-5c8e8b68.png",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "barry",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/1726/view",
+     "wgerPage": "https://wger.de/en/exercise/1726/view",
+     "original": "https://wger.de/media/exercise-images/1726/2e7e541b-5f55-405a-ae78-3e71b3f42db4.png",
+     "changes": "resized to at most 800 px (from 1200×630 to 800×420)",
+     "isMain": true
+    }
+   ]
+  },
+  "Leverage_Iso_Row": {
+   "wgerId": 1725,
+   "name": "Seated Row (Machine)",
+   "url": "https://wger.de/en/exercise/1725/view",
+   "confidence": "chosen by Eason",
+   "description": {
+    "en": {
+     "text": "Keep your chest up and squeeze your shoulder blades at the end.\nDon’t hunch forward or round your back during the pull.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "barry",
+     "source": "https://wger.de/en/exercise/1725/view",
+     "changes": "converted from HTML to plain text"
+    }
+   },
+   "images": [
+    {
+     "file": "data/wger/images/1725-598-463f196f.png",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "barry",
+     "authorUrl": null,
+     "source": "https://wger.de/en/exercise/1725/view",
+     "wgerPage": "https://wger.de/en/exercise/1725/view",
+     "original": "https://wger.de/media/exercise-images/1725/f0ebd44e-b8e1-400c-b598-ca371f3a07af.png",
+     "changes": "resized to at most 800 px (from 1200×630 to 800×420)",
+     "isMain": true
+    }
+   ]
   }
  }
 }

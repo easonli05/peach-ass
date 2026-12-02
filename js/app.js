@@ -11,7 +11,7 @@ import { renderCoach, askAbout, pasteLinkHTML, wirePasteLink } from './coach.js'
 import * as server from './server.js';
 // The app's release, shown in Settings → About. In this file on purpose, so the label always comes with the code it
 // names. Change it together with VERSION in sw.js (same number) on every release.  ✍️ Claude · 2026-12-02
-const APP_VERSION = 'v37';
+const APP_VERSION = 'v38';
 import { noteCardHTML, renderNotes, startLive, stopLive, refresh as refreshNotes, paintDot, markSeen, latestNote } from './notes.js';
 
 const main = document.getElementById('main');
@@ -298,7 +298,7 @@ function exercise(id) {
     ${hasOpenWorkout() ? `<button class="btn btn--primary btn--big" data-act="now">${t('today.add')}</button>`
     : `<button class="btn btn--primary btn--big" data-act="now">${t('ex.now')}</button>
     <p class="muted small center">${t('ex.nowSub')}</p>`}
-    ${moreDetailHTML(db)}
+    ${moreDetailHTML(db, card)}
     ${wgerDescHTML(id)}`;
   startDemos(main);
   wireFavs(main, () => exercise(id));

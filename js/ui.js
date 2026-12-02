@@ -137,8 +137,10 @@ export function stepsHTML(card, title) {
     </section>`;
 }
 
-export function moreDetailHTML(dbEntry) {
-  if (!dbEntry?.instructions?.length) return '';
+// card.dbText === false: the database's text teaches a different set-up than our card (e.g. the band side walk), so
+// it isn't shown (Codex review, #69).
+export function moreDetailHTML(dbEntry, card = null) {
+  if (!dbEntry?.instructions?.length || card?.dbText === false) return '';
   return `
     <details class="more">
       <summary>${t('more.title')}</summary>
