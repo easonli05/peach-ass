@@ -27,6 +27,7 @@ function clean(c) {
     conflict: !!c.conflict,           // the server has workouts this phone doesn't: ask before overwriting
     weekly: c.weekly && typeof c.weekly === 'object' ? c.weekly : null,
     conflictInfo: c.conflictInfo && typeof c.conflictInfo === 'object' ? c.conflictInfo : null,   // what each copy holds, for the choice
+    princessLock: c.princessLock === true,   // Eason's princess lock, last known from this server (Queue #70)
   };
 }
 const conn = load();
@@ -58,13 +59,53 @@ export function connect(url, token) {
   const same = u === conn.url;
   gen++;
   // rev + 1: her workouts so far go up straight away, before the first coach call, so the coach sees them.
-  Object.assign(conn, { url: u, token: tk, conflict: false, rev: conn.rev + 1, ...(same ? {} : { version: 0, lastSyncAt: null, weekly: null }) });
-  return persist();
+  Object.assign(conn, { url: u, token: tk, conflict: false, rev: conn.rev + 1, ...(same ? {} : { version: 0, lastSyncAt: null, weekly: null, princessLock: false }) });
+  const ok = persist();
+  settingsChanged();
+  refreshSettings();
+  return ok;
 }
 export function disconnect() {
   gen++;
   Object.assign(conn, clean({}), { rev: conn.rev, syncedRev: conn.rev });
   persist();
+  settingsChanged();
+}
+
+// ---------- princess lock (Queue #70) ----------
+// Eason can lock princess mode from his server (`npm run princess -- lock`). While locked, princess mode is off in
+// the whole app and its switch is hidden; her own setting (state.profile.princess) is never changed, so unlocking
+// brings it back as it was. The app asks on open, when it comes back to the front or online, and hears changes live
+// on the notes stream. Offline: the last known value. Not connected: never locked.  ✍️ Claude · 2026-12-02
+const settingsListeners = new Set();
+export const onSettings = (fn) => { settingsListeners.add(fn); return () => settingsListeners.delete(fn); };
+let lastLock = connected() && conn.princessLock;
+function settingsChanged() {
+  const now = princessLocked();
+  if (now === lastLock) return;
+  lastLock = now;
+  for (const fn of settingsListeners) { try { fn(); } catch (_) { /* a screen that's gone */ } }
+}
+export const princessLocked = () => connected() && conn.princessLock === true;
+function setLock(v, my) {
+  if (typeof v !== 'boolean' || my !== gen) return;   // an answer from a connection that's gone is ignored
+  if (conn.princessLock !== v) { conn.princessLock = v; persist(); }
+  settingsChanged();
+}
+// Order: the stream's value is always the newest. A /settings answer is used only if no newer /settings request was
+// started and no stream value arrived while it was on its way (either would be newer than what it carries).
+let refreshId = 0; let streamEpoch = 0;
+export async function refreshSettings() {
+  if (!connected() || navigator.onLine === false) return;
+  const my = gen; const id = ++refreshId; const epoch = streamEpoch;
+  const r = await api('/settings', { timeout: 15000, expect: my });
+  if (id !== refreshId || epoch !== streamEpoch) return;
+  if (r.ok && !r.stale && r.body) setLock(r.body.princessLock, my);
+}
+function lockFromStream(v, my) {
+  if (typeof v !== 'boolean' || my !== gen) return;
+  streamEpoch += 1;
+  setLock(v, my);
 }
 
 async function sha256Hex(text) {
@@ -317,7 +358,11 @@ export function notesStream(onEvent) {
           // The 10 s start deadline holds until a whole "hello" arrives; after that, only whole events or the
           // server's ": ping" lines count as signs of life (stray bytes don't).
           if (ev === 'hello') heard = true;
-          if (heard && (ev === 'hello' || ev === 'note' || /^: ping\b/m.test(block))) quiet(60000, 'stalled');
+          if (heard && (ev === 'hello' || ev === 'note' || ev === 'settings' || /^: ping\b/m.test(block))) quiet(60000, 'stalled');
+          // hello and settings carry the princess lock (app tokens only); anything else in them is ignored
+          if (ev === 'hello' || ev === 'settings') {
+            try { lockFromStream(JSON.parse(/^data: (.*)$/m.exec(block)?.[1] || 'null')?.princessLock, my); } catch (_) { /* not JSON */ }
+          }
           if (ev === 'hello' || ev === 'note') onEvent(ev);
         }
       }

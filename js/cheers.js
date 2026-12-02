@@ -8,8 +8,10 @@
 import { state, save, today } from './store.js';
 import { data } from './ui.js';
 import { getLang } from './i18n.js';
+import { princessLocked } from './server.js';
 
-export const princessOn = () => state.profile.princess !== false;
+// Her own switch, unless Eason has locked princess mode from his server (Queue #70).
+export const princessOn = () => state.profile.princess !== false && !princessLocked();
 // 調皮模式 / Cheeky mode: the glute-day tease. Only while 公主 mode is on.
 // Cheeky mode has no switch any more (Eason, 2026-12-01): the glute-day tease is always part of princess mode.
 export const cheekyOn = () => princessOn();

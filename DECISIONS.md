@@ -173,3 +173,13 @@ Eason: "the 公主 wording should be within the princess mode". With Princess mo
 - Eason checks the matches before this goes live.
 
 <sub>✍️ Claude · 2026-12-01</sub>
+
+## Princess lock from Eason's server (Eason, 2026-12-02: "whenever i tell u to lock it down u lock vice versa")
+
+- Eason locks or unlocks princess mode for Ruby on his server (`npm run princess -- lock|unlock`). While locked, princess mode is off in the whole app (Home greeting, cheers, the coach) and the 公主模式 switch is hidden in Settings. Her own setting is never changed: unlocking brings back exactly what she had chosen, on or off.
+- The app asks the server when it opens, when it comes back to the front and when it comes back online. On Home and the notes view it also hears a change live on the notes connection, within a few seconds. A change redraws Home, the body map, muscle and exercise pages, Progress, the notes view and Settings straight away (not while she's typing); during a workout, the coach or onboarding it applies from the next screen.
+- Offline or the server unreachable: the last known lock. Not connected to the server: never locked.
+- The coach obeys the lock on the server side as well, so it holds even on a phone that hasn't updated yet.
+- **Settings → About** now shows the running version ("版本 v37"), so Eason can see which version a phone has.
+
+<sub>✍️ Claude · 2026-12-02</sub>

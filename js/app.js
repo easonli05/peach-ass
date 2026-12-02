@@ -9,6 +9,9 @@ import { renderSession, planForToday, buildFromRegions, openToday, addToToday, h
 import { renderProgress, thisWeek, weeklyStreak, readyRegions } from './progress.js';
 import { renderCoach, askAbout, pasteLinkHTML, wirePasteLink } from './coach.js';
 import * as server from './server.js';
+// The app's release, shown in Settings → About. In this file on purpose, so the label always comes with the code it
+// names. Change it together with VERSION in sw.js (same number) on every release.  ✍️ Claude · 2026-12-02
+const APP_VERSION = 'v37';
 import { noteCardHTML, renderNotes, startLive, stopLive, refresh as refreshNotes, paintDot, markSeen, latestNote } from './notes.js';
 
 const main = document.getElementById('main');
@@ -32,6 +35,22 @@ function reloadForUpdate(name) {
   return true;
 }
 let shown = '';   // the screen render() actually drew (onboarding or a workout can override the hash)
+// Princess lock changed (Queue #70): redraw now on a calm screen or Settings (not while she types); during a workout,
+// the coach or onboarding it applies from the next screen she moves to. Checked again when the app comes back to the
+// front or online.  ✍️ Claude · 2026-12-02
+// A change that arrives while she's typing waits for the field to lose focus, then redraws (once).
+let lockRedrawPending = false;
+const typing = () => document.activeElement?.matches?.('input, textarea, select, [contenteditable="true"], [contenteditable=""]');
+function redrawForLock() {
+  if (!(RELOAD_OK.has(shown) || shown === 'settings')) return;
+  if (typing()) { lockRedrawPending = true; return; }
+  lockRedrawPending = false;
+  render();
+}
+server.onSettings(redrawForLock);
+document.addEventListener('focusout', () => { if (lockRedrawPending) setTimeout(() => { if (lockRedrawPending) redrawForLock(); }, 0); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') server.refreshSettings(); });
+window.addEventListener('online', () => server.refreshSettings());
 const routeName = () => shown;
 function routeFromHash() { return window.PEACH_PREVIEW ? (current || 'home') : ((location.hash || '').replace(/^#\/?/, '') || 'home'); }
 
@@ -387,8 +406,8 @@ function settings() {
       <label class="field"><span>${t('set.days')}</span><select id="s-days">${[2, 3, 4].map((d) => opt(d, p.days)).join('')}</select></label>
       <label class="field"><span>${t('set.rest')}</span><select id="s-rest">${[45, 60, 75, 90, 120].map((s) => opt(s, p.rest, t('set.restOpt', { n: s }))).join('')}</select></label>
       <label class="field"><span>${t('set.units')}</span><select id="s-units">${opt('kg', p.units, t('set.kg'))}${opt('lb', p.units, t('set.lb'))}</select></label>
-      <label class="switch" for="s-princess"><span><b>${t('set.princess')}</b><small>${t('set.princessSub')}</small></span>
-        <input id="s-princess" type="checkbox" role="switch" ${princessOn() ? 'checked' : ''}><span class="switch__ui" aria-hidden="true"></span></label>
+      ${server.princessLocked() ? '' : `<label class="switch" for="s-princess"><span><b>${t('set.princess')}</b><small>${t('set.princessSub')}</small></span>
+        <input id="s-princess" type="checkbox" role="switch" ${princessOn() ? 'checked' : ''}><span class="switch__ui" aria-hidden="true"></span></label>`}
     </section>
     ${coachCardHTML()}
     <section class="card">
@@ -420,6 +439,7 @@ function settings() {
       <p class="small">${t('credit.rbh', { link: '<a href="https://github.com/giavinh79/react-body-highlighter" target="_blank" rel="noopener">react-body-highlighter</a>' })}</p>
       ${creator() ? `<p class="small">${t('vid.credit', { handle: `<a href="${esc(creator().profile)}" target="_blank" rel="noopener">${esc(creator().handle)}</a>` })}</p>` : ''}
       <p class="small" id="offline-status">${offlineStatus()}</p>
+      <p class="small muted" id="app-version">${t('set.version', { v: APP_VERSION })}</p>
       <button class="btn btn--soft" id="photo-fill" type="button" ${showFillButton() ? '' : 'hidden'}>${t('off.fill')}</button>
       <p class="small muted">${t('set.about3')}</p>
     </section>`;
@@ -428,7 +448,10 @@ function settings() {
   main.querySelector('#s-name').addEventListener('change', (e) => { p.name = e.target.value.trim(); save(); toast(t('set.saved')); });
   main.querySelector('#s-lang').addEventListener('change', (e) => { changeLang(e.target.value); render(); toast(t('set.saved')); });
   bind('#s-goal', 'goal'); bind('#s-days', 'days', Number); bind('#s-rest', 'rest', Number); bind('#s-units', 'units');
-  main.querySelector('#s-princess').addEventListener('change', (e) => { p.princess = e.target.checked; save(); toast(t('set.saved')); settings(); });
+  main.querySelector('#s-princess')?.addEventListener('change', (e) => {
+    if (server.princessLocked()) { settings(); return; }   // locked since this screen was drawn: nothing is saved
+    p.princess = e.target.checked; save(); toast(t('set.saved')); settings();
+  });
 
   const act = (a, fn) => main.querySelector(`[data-act="${a}"]`)?.addEventListener('click', fn);
   act('export', () => {
@@ -627,6 +650,7 @@ async function boot() {
   current = window.PEACH_PREVIEW ? 'home' : routeFromHash();
   render();
   refreshNotes();
+  server.refreshSettings();
   if (setup === true) { toast(server.isHomeScreenApp() ? t('srv.linked') : t('srv.linkedSafari'), 8000); server.backup(); }   // her workouts so far go up right away (a 409 asks first)
   else if (setup === false) toast(t('srv.badLink'));
 }
@@ -646,6 +670,7 @@ function watchWorker(w, reg) {
 }
 // Photo progress, as reported by the service worker ({ have, total, filling }).
 let photos = null;
+
 function tellWorker(type) {
   if (!('serviceWorker' in navigator) || window.PEACH_PREVIEW) return;
   navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type })).catch(() => {});
