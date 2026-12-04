@@ -187,7 +187,12 @@ export function wgerDescHTML(id) {
 }
 
 let toastTimer;
-export function toast(msg, ms = 2600) {
+// A priority toast (the save-failure warning) stays up for its time: ordinary toasts arriving meanwhile (like "Saved")
+// don't replace it (Codex, #71).
+let toastPriorityUntil = 0;
+export function toast(msg, ms = 2600, { priority = false } = {}) {
+  if (!priority && Date.now() < toastPriorityUntil) return;
+  if (priority) toastPriorityUntil = Date.now() + ms;
   let el = document.getElementById('toast');
   if (!el) {
     el = document.createElement('div');
@@ -197,7 +202,12 @@ export function toast(msg, ms = 2600) {
   el.textContent = msg;
   el.classList.add('toast--show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('toast--show'), ms);
+  // Hidden again: the text is cleared too, so a screen reader doesn't find an old message in the status region later
+  // (Audrey's review, #71). Cleared after the fade-out.
+  toastTimer = setTimeout(() => {
+    el.classList.remove('toast--show');
+    toastTimer = setTimeout(() => { el.textContent = ''; }, 400);
+  }, ms);
 }
 
 // A soft two-note chime when rest ends. The audio context is unlocked on a tap.
@@ -219,12 +229,31 @@ export function chime() {
   try { navigator.vibrate?.(200); } catch (_) {}
 }
 
-let wakeLock = null;
-export async function keepAwake(on) {
-  try {
-    if (on && !wakeLock && 'wakeLock' in navigator) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener?.('release', () => { wakeLock = null; });
-    } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
-  } catch (_) { wakeLock = null; }
+// Screen stays on during a workout. The browser drops the lock whenever the phone locks or she switches apps, so it is
+// asked for again each time the app comes back to the front while a workout screen still wants it (Audrey's review,
+// #71). One request at a time; turning it off while a request is on its way releases that lock as soon as it arrives.
+let wakeLock = null; let wantAwake = false; let asking = null; let askAgain = false;
+async function requestLock() {
+  if (asking) { askAgain = true; return asking; }   // back in front while a request is on its way: try once more after it
+  if (wakeLock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  asking = (async () => {
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!wantAwake) { lock.release().catch(() => {}); return; }
+      wakeLock = lock;
+      lock.addEventListener?.('release', () => { if (wakeLock === lock) wakeLock = null; });
+    } catch (_) { /* refused (low battery, not allowed): the workout just goes on */ }
+  })().finally(() => {
+    asking = null;
+    if (askAgain) { askAgain = false; if (wantAwake && !wakeLock && document.visibilityState === 'visible') requestLock(); }
+  });
+  await asking;
 }
+export async function keepAwake(on) {
+  wantAwake = !!on;
+  if (on) return requestLock();
+  const lock = wakeLock; wakeLock = null;
+  try { await lock?.release(); } catch (_) { /* already released */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wantAwake) requestLock(); });
+export const awakeState = () => ({ want: wantAwake, held: !!wakeLock });   // for tests

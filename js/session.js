@@ -14,14 +14,34 @@ const REPS = 10;
 const DUMBBELLS = [1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22.5, 25, 27.5, 30, 32.5, 35];
 const STEP = { barbell: 2.5, cable: 2.5, machine: 5, bodyweight: 2, time: 5 };
 
+// Suggestions stay inside what the set form accepts: never above MAX_KG for weights (reps and seconds have their own caps).
+const capFor = (card) => (card.kind === 'weight' ? MAX_KG : card.kind === 'time' ? 1800 : 200);
+// Into what the set form accepts, changing nothing that is already acceptable: a value the form would take stays exactly
+// as it is (a logged 0.5 kg stays 0.5), only out-of-range values move (above the cap → the cap; 0, negative or
+// missing → the lightest suggestion). The progression floor (minWeight) only applies when stepping down (Codex, #71).
+function fitForm(card, v) {
+  const cap = capFor(card);
+  if (card.kind !== 'weight') return Number.isFinite(v) ? Math.min(cap, Math.max(1, Math.round(v))) : 1;
+  if (!Number.isFinite(v)) return minWeight(card);
+  if (v > cap) return cap;
+  if (v > 0 || (v === 0 && card.start === 0)) return v;
+  return minWeight(card);
+}
+const fitWeight = (card, v) => fitForm(card, v);
 export function stepUp(card, v) {
-  if (card.step === 'dumbbell') return DUMBBELLS.find((d) => d > v + 0.01) ?? v + 2.5;
-  return v + (STEP[card.step] ?? 2.5);
+  if (card.step === 'dumbbell') return Math.min(capFor(card), DUMBBELLS.find((d) => d > v + 0.01) ?? v + 2.5);
+  return Math.min(capFor(card), v + (STEP[card.step] ?? 2.5));
+}
+// The lightest a suggestion may go: 0 only for an exercise that starts at 0 (the hack squat's sled alone); otherwise
+// one step (or the start, if lighter), so the app never suggests a weight its own set form refuses (Codex, #71).
+export function minWeight(card) {
+  if (card.kind !== 'weight') return 1;
+  if (card.start === 0) return 0;
+  return Math.min(card.start, STEP[card.step] ?? 2.5);
 }
 export function stepDown(card, v) {
   if (card.step === 'dumbbell') return [...DUMBBELLS].reverse().find((d) => d < v - 0.01) ?? v;
-  const min = card.kind === 'weight' ? 0 : 1;
-  return Math.max(min, v - (STEP[card.step] ?? 2.5));
+  return Math.max(minWeight(card), v - (STEP[card.step] ?? 2.5));
 }
 export const stepWord = (card) => t(`step.${card.step}`);
 
@@ -35,10 +55,13 @@ export function suggestion(id) {
   const card = data.cards.exercises[id];
   const rec = state.ex[id];
   if (!rec) return { value: card.start, first: true };
-  if (rec.hard >= 2) return { value: stepDown(card, rec.working), lighter: true };
+  // Older or restored records outside what the form accepts are brought inside it, on every path; a lighter
+  // suggestion is never heavier than her working weight (Codex, #71).
+  const working = fitForm(card, rec.working);
+  if (rec.hard >= 2) return { value: Math.min(working, fitForm(card, stepDown(card, working))), lighter: true };
   const log = rec.log || [];
   const prev = log.length ? log[log.length - 1].used : null;
-  return { value: rec.working, up: prev != null && rec.working > prev, prev };
+  return { value: working, up: prev != null && working > prev, prev };
 }
 
 export function coachLine(id) {
@@ -295,8 +318,10 @@ function exerciseView(a) {
   const s = suggestion(it.id);
   const done = it.sets.length;
   const last = it.sets[done - 1];
-  const wVal = last ? last.w : (card.kind === 'weight' ? s.value : null);
-  const rVal = last ? last.r : (card.kind === 'weight' ? REPS : s.value);
+  // Pre-filled from the last set (or the suggestion), kept inside what the form accepts: a set logged before these
+  // limits (e.g. 550 kg) stays in her log, but the next set's pre-fill is brought into range (Codex, #71).
+  const wVal = card.kind === 'weight' ? fitWeight(card, last ? last.w : s.value) : null;
+  const rVal = Math.min(card.kind === 'time' ? 1800 : 200, Math.max(1, Math.round(last ? last.r : (card.kind === 'weight' ? REPS : s.value)) || 1));
   const marks = Array.from({ length: Math.max(SETS, done) }, (_, i) => `<span class="mark ${i < done ? 'mark--done' : ''}">${i < done ? '✓' : '○'}</span>`).join('');
   const hasNext = nextKnownIndex(a) >= 0;
   const nextBtn = (primary) => (hasNext
@@ -334,6 +359,7 @@ function exerciseView(a) {
       <section class="card tracker" id="tracker">
         <div class="tracker__head"><h3>${title}</h3><div class="marks" aria-label="${t('set.marks', { n: done, of: SETS })}">${marks}</div></div>
         <div class="fields">${wField}${rField}</div>
+        <p class="set-err" id="set-err" role="alert" hidden></p>
         ${a.rest ? '' : `<button class="btn btn--primary btn--big" data-act="set-done">${t('set.done')}</button>`}
         ${done ? nextBtn(false) : ''}
       </section>`;
@@ -483,7 +509,7 @@ function wire(root, a, go) {
     const act = el.dataset.act;
     unlockAudio();
     if (act === 'to-exercise') { a.stage = 'exercise'; a.idx = 0; a.flash = pickCheer('warmupDone'); rerender(); top(); }
-    if (act === 'set-done') { setDone(root, a); rerender(); }
+    if (act === 'set-done') { if (setDone(root, a)) rerender(); }
     if (act === 'more') { a.items[a.idx].extra = true; rerender(); }
     if (act === 'next') { const to = nextKnownIndex(a); leave(a, to >= 0 ? { type: 'jump', to } : { type: 'add' }); rerender(); top(); }
     if (act === 'add-ex') { leave(a, { type: 'add' }); rerender(); top(); }
@@ -518,20 +544,41 @@ export function finishToStretch(a) {
   return true;
 }
 
+// A set is saved only when its numbers make sense; otherwise a short message under the fields says what to fix, and
+// nothing is saved and no rest timer starts (Audrey's review, #71). Weight: a number from 0 (0 only where the exercise
+// starts at 0, the hack squat's sled alone) up to 500 kg. Reps 1–200 whole; seconds 1–1800.
+const MAX_KG = 500;
+function checkSet(card, w, r) {
+  if (card.kind === 'weight') {
+    if (w == null || !Number.isFinite(w)) return 'set.errWeight';
+    if (w < 0 || w > MAX_KG || (w === 0 && card.start !== 0)) return 'set.errWeight';
+  }
+  const max = card.kind === 'time' ? 1800 : 200;
+  if (!Number.isInteger(r) || r < 1 || r > max) return card.kind === 'time' ? 'set.errTime' : 'set.errReps';
+  return null;
+}
+// Returns true when the set was saved.
 function setDone(root, a) {
   const it = a.items[a.idx];
   const card = data.cards.exercises[it.id];
-  const s = suggestion(it.id);
   const wIn = root.querySelector('#in-w');
   const rIn = root.querySelector('#in-r');
   let w = null;
   if (card.kind === 'weight') {
     // Keep the exact stored kg when she leaves the pre-filled number alone (lb display rounds).
     const pre = parseFloat(wIn?.dataset.kg);
-    w = (wIn && !isNaN(pre) && wIn.value === String(toDisplay(pre))) ? pre : (fromDisplay(wIn?.value) ?? s.value);
+    const raw = String(wIn?.value ?? '').trim();
+    w = (wIn && !isNaN(pre) && raw === String(toDisplay(pre))) ? pre : (/^(\d+([.,]\d*)?|[.,]\d+)$/.test(raw) ? fromDisplay(raw) : null);
   }
-  let r = parseInt(rIn?.value, 10);
-  if (!(r > 0)) r = card.kind === 'weight' ? REPS : s.value;
+  const rawR = String(rIn?.value ?? '').trim();
+  const r = /^\d+$/.test(rawR) ? Number(rawR) : NaN;
+  const err = checkSet(card, w, r);
+  const msg = root.querySelector('#set-err');
+  if (err) {
+    if (msg) { msg.textContent = t(err, { zero: card.start === 0, max: card.kind === 'weight' ? toDisplay(MAX_KG) : '', u: state.profile.units }); msg.hidden = false; }
+    (err === 'set.errWeight' ? wIn : rIn)?.focus();
+    return false;
+  }
   it.sets.push({ w, r });
   it.extra = false;
   if (it.rating) {   // more sets after rating: ask again when she leaves, and forget what the old rating worked out
@@ -540,6 +587,7 @@ function setDone(root, a) {
   }
   startRest(a);
   if (a.rest && Math.random() < 1 / 3) a.rest.cheer = pickCheer('setDone');
+  return true;
 }
 
 function startRest(a) {

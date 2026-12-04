@@ -71,7 +71,10 @@ export const saveStamp = () => saves;
 export function save() {
   saves++;
   memory = state;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (_) { return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (_) {
+    try { window.dispatchEvent(new CustomEvent('peach-save-failed')); } catch (__) { /* no window (tests) */ }
+    return false;
+  }
 }
 
 function swapState(n) {

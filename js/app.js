@@ -1,7 +1,7 @@
 // Peach Ass · router and screens.  ✍️ Claude · 2026-12-01
 import { state, save, backupText, parseBackup, replaceAll, resetAll, today } from './store.js';
 import { wgerViewHTML, wgerDescHTML } from './ui.js';
-import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, applyLang, exerciseVideos, regionTips, videoButtonsHTML, tipsHTML, creator } from './ui.js';
+import { data, esc, demoHTML, startDemos, stepsHTML, moreDetailHTML, exName, regionOf, toast, keepAwake, applyLang, exerciseVideos, regionTips, videoButtonsHTML, tipsHTML, creator } from './ui.js';
 import { t, setLang, getLang, locale, quote } from './i18n.js';
 import { cheerOfTheDay, princessOn } from './cheers.js';
 import { renderBodyMap } from './bodymap.js';
@@ -11,7 +11,7 @@ import { renderCoach, askAbout, pasteLinkHTML, wirePasteLink } from './coach.js'
 import * as server from './server.js';
 // The app's release, shown in Settings → About. In this file on purpose, so the label always comes with the code it
 // names. Change it together with VERSION in sw.js (same number) on every release.  ✍️ Claude · 2026-12-02
-const APP_VERSION = 'v38';
+const APP_VERSION = 'v39';
 import { noteCardHTML, renderNotes, startLive, stopLive, refresh as refreshNotes, paintDot, markSeen, latestNote } from './notes.js';
 
 const main = document.getElementById('main');
@@ -35,6 +35,10 @@ function reloadForUpdate(name) {
   return true;
 }
 let shown = '';   // the screen render() actually drew (onboarding or a workout can override the hash)
+// Saving can fail (storage full, private mode). It used to fail silently; now she's told, at most once a minute
+// (Audrey's review, #71). Her data stays in memory, so a later save can still succeed.
+// Every failure shows it again (an immediate retry that fails is shown too); while it's up, other toasts wait.
+window.addEventListener('peach-save-failed', () => { toast(t('save.failed'), 6000, { priority: true }); });
 // Princess lock changed (Queue #70): redraw now on a calm screen or Settings (not while she types); during a workout,
 // the coach or onboarding it applies from the next screen she moves to. Checked again when the app comes back to the
 // front or online.  ✍️ Claude · 2026-12-02
@@ -80,6 +84,8 @@ function render() {
   if (reloadForUpdate(name)) return;   // moving to a calm screen: load the new version there instead
   const screen = SCREENS[name] || SCREENS.home;
   shown = SCREENS[name] ? name : 'home';
+  if (shown !== 'session') keepAwake(false);   // the screen stays on only on the workout screen
+  if (shown !== 'settings') { pendingImport = null; importErr = ''; pasteDraft = null; importSeq++; }   // leaving Settings forgets a waiting import, its error and any file still being read
   tabs.hidden = name === 'welcome' || name === 'session';
   tabs.querySelectorAll('a').forEach((a) => {
     a.setAttribute('aria-current', a.dataset.tab === tabFor(name) ? 'page' : 'false');
@@ -319,7 +325,7 @@ function onboarding() {
         <button aria-pressed="${getLang() === 'zh'}" data-lang="zh" lang="zh-Hant">中文</button>
         <button aria-pressed="${getLang() === 'en'}" data-lang="en" lang="en">English</button>
       </div>
-      <picture class="brand"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
+      <picture class="brand"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="600" height="141"></picture>
       <h1>${t('ob.hi')}</h1>
       <p class="lead">${t('ob.hiSub')}</p>
       <label class="field"><span>${t('ob.name')}</span><input id="ob-name" type="text" autocomplete="given-name" value="${esc(ob.name)}" placeholder="${t('ob.name')}"></label>
@@ -385,7 +391,7 @@ function changeLang(l) {
   state.profile.lang = l === 'en' ? 'en' : 'zh';
   setLang(state.profile.lang);
   applyLang(state.profile.lang);
-  save();
+  return save();
 }
 function showOfflineStatus() {
   const el = document.getElementById('offline-status'); if (el) el.textContent = offlineStatus();
@@ -394,6 +400,10 @@ function showOfflineStatus() {
 
 // ---------- settings ----------
 let resetStep = 0;
+let pendingImport = null;   // a checked backup waiting for her "replace" (Settings)
+let importSeq = 0;          // the latest import she started; older file reads are ignored
+let importErr = '';         // why the latest import failed, shown in Settings
+let pasteDraft = null;      // pasted backup text kept (and its panel open) until it imports or she leaves Settings
 function settings() {
   const p = state.profile;
   const opt = (v, cur, label = v) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${label}</option>`;
@@ -417,8 +427,11 @@ function settings() {
         <button class="btn" data-act="export">${t('set.export')}</button>
         <button class="btn btn--soft" data-act="copy">${t('set.copy')}</button>
         <label class="btn btn--soft file-btn" for="s-file">${t('set.importFile')}<input id="s-file" type="file" accept="application/json,.json"></label>
-        <details class="more"><summary>${t('set.pasteOpen')}</summary>
-          <textarea id="s-paste" rows="4" placeholder="${t('set.pastePh')}"></textarea>
+        ${importErr ? `<p class="set-err" id="import-err" role="alert">${esc(importErr)}</p>` : ''}
+        ${pendingImport ? `<div class="confirm" id="import-confirm" role="alert"><p><b>${t('set.importAsk', { now: state.sessions.length + (state.active ? 1 : 0), then: pendingImport.sessions.length })}</b></p>
+          <div class="row"><button class="btn btn--danger" data-act="import-yes">${t('set.importYes')}</button><button class="btn" data-act="import-no">${t('set.cancel')}</button></div></div>` : ''}
+        <details class="more"${pasteDraft != null ? ' open' : ''}><summary>${t('set.pasteOpen')}</summary>
+          <textarea id="s-paste" rows="4" placeholder="${t('set.pastePh')}">${pasteDraft != null ? esc(pasteDraft) : ''}</textarea>
           <button class="btn" data-act="paste">${t('set.paste')}</button></details>
       </div>
     </section>
@@ -431,7 +444,7 @@ function settings() {
     ${window.PEACH_PREVIEW ? `<section class="card"><h3>${t('set.preview')}</h3><p class="muted small">${t('set.previewSub')}</p><button class="btn btn--soft" data-act="sample">${t('set.sample')}</button></section>` : ''}
     <section class="card about">
       <h3>${t('set.about')}</h3>
-      <picture class="brand brand--small"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="1139" height="267"></picture>
+      <picture class="brand brand--small"><source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="icons/logo.png" alt="Peach Ass" width="600" height="141"></picture>
       <p>${t('set.about1')}</p>
       <p class="small">${t('set.about2')}</p>
       <p class="small">${t('credit.ai')}</p>
@@ -444,13 +457,13 @@ function settings() {
       <p class="small muted">${t('set.about3')}</p>
     </section>`;
 
-  const bind = (id, key, fn = (v) => v) => main.querySelector(id).addEventListener('change', (e) => { p[key] = fn(e.target.value); save(); toast(t('set.saved')); });
-  main.querySelector('#s-name').addEventListener('change', (e) => { p.name = e.target.value.trim(); save(); toast(t('set.saved')); });
-  main.querySelector('#s-lang').addEventListener('change', (e) => { changeLang(e.target.value); render(); toast(t('set.saved')); });
+  const bind = (id, key, fn = (v) => v) => main.querySelector(id).addEventListener('change', (e) => { p[key] = fn(e.target.value); if (save()) toast(t('set.saved')); });
+  main.querySelector('#s-name').addEventListener('change', (e) => { p.name = e.target.value.trim(); if (save()) toast(t('set.saved')); });
+  main.querySelector('#s-lang').addEventListener('change', (e) => { const ok = changeLang(e.target.value); render(); if (ok) toast(t('set.saved')); });
   bind('#s-goal', 'goal'); bind('#s-days', 'days', Number); bind('#s-rest', 'rest', Number); bind('#s-units', 'units');
   main.querySelector('#s-princess')?.addEventListener('change', (e) => {
     if (server.princessLocked()) { settings(); return; }   // locked since this screen was drawn: nothing is saved
-    p.princess = e.target.checked; save(); toast(t('set.saved')); settings();
+    p.princess = e.target.checked; if (save()) toast(t('set.saved')); settings();
   });
 
   const act = (a, fn) => main.querySelector(`[data-act="${a}"]`)?.addEventListener('click', fn);
@@ -468,12 +481,33 @@ function settings() {
     try { await navigator.clipboard.writeText(backupText()); toast(t('set.copied')); }
     catch (_) { const box = main.querySelector('#s-paste'); box.closest('details').open = true; box.value = backupText(); box.select(); toast(t('set.copyFail')); }
   });
+  // Importing replaces everything on this phone, so it always asks first and says how many workouts would be replaced
+  // (Audrey's review and Codex, #71). Settings is only reachable on a phone that's set up, so there is always something
+  // (at least her name and settings) to lose. Import errors show inside Settings, not only as a toast.
+  // replaceAll() puts the old data back and throws if the write fails: the waiting backup and the pasted text are
+  // cleared only after it succeeds, so she can try again (Codex, #71).
+  const finishImport = (data) => { replaceAll(data); pendingImport = null; importErr = ''; pasteDraft = null; changeLang(state.profile.lang); toast(t('set.imported')); go('home'); };
+  const importFailed = (msg) => { importErr = msg; settings(); main.querySelector('#import-err')?.scrollIntoView({ block: 'center' }); };
   const doImport = (text) => {
-    try { replaceAll(parseBackup(text)); changeLang(state.profile.lang); toast(t('set.imported')); go('home'); }
-    catch (err) { toast(err.message); }
+    // A new import replaces any backup still waiting for "replace": a failed attempt never leaves the old one armed.
+    pendingImport = null; importErr = '';
+    let parsed;
+    try { parsed = parseBackup(text); } catch (err) { importFailed(err.message); return; }
+    pendingImport = parsed; settings();
+    main.querySelector('#import-confirm')?.scrollIntoView({ block: 'center' });
   };
-  main.querySelector('#s-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) doImport(await f.text()); });
-  act('paste', () => doImport(main.querySelector('#s-paste').value));
+  act('import-yes', () => { try { if (pendingImport) finishImport(pendingImport); } catch (err) { importFailed(err.message); } });   // the backup stays waiting, so 取代 can be tried again
+  act('import-no', () => { pendingImport = null; settings(); });
+  // A file read that finishes after she has left Settings, or after she started another import, is ignored (Codex, #71).
+  main.querySelector('#s-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const my = ++importSeq;
+    if (pendingImport || importErr) { pendingImport = null; importErr = ''; settings(); }   // a new file: the earlier waiting backup is dropped
+    let text; try { text = await f.text(); } catch (_) { if (my === importSeq && shown === 'settings') importFailed(t('set.readFail')); return; }
+    if (my !== importSeq || shown !== 'settings') return;
+    doImport(text);
+  });
+  act('paste', () => { importSeq++; pasteDraft = main.querySelector('#s-paste').value; doImport(pasteDraft); });
   act('reset', () => {
     resetStep++;
     if (resetStep >= 3) { resetStep = 0; try { resetAll(); } catch (err) { toast(err.message); settings(); return; } ob = { step: 0, name: '', goal: '', days: 3 }; changeLang(state.profile.lang); toast(t('set.didReset')); go('welcome'); return; }

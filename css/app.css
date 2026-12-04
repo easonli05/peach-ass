@@ -290,6 +290,7 @@ button.chip { min-height: 48px; cursor: pointer; }
 .tabs a[aria-current="page"] { color: var(--accent); }
 .tabs a[aria-current="page"] svg { fill: color-mix(in srgb, var(--accent) 18%, transparent); }
 
+.set-err { margin: 8px 0 0; color: var(--danger, #B8382C); font-weight: 700; font-size: 15px; }
 /* ---------- toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 18px); z-index: 20;
