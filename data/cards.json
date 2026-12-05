@@ -22,7 +22,9 @@
       ],
       "exercises": [
         "Leverage_Chest_Press",
-        "Butterfly"
+        "Butterfly",
+        "Leverage_Incline_Chest_Press",
+        "Incline_Push-Up"
       ],
       "stretch": "doorway-chest"
     },
@@ -770,6 +772,50 @@
         "Sit tall",
         "Elbows back",
         "Squeeze your shoulder blades"
+      ],
+      "youtube": ""
+    },
+    "Leverage_Incline_Chest_Press": {
+      "name": "Incline chest press machine",
+      "chip": "Machine",
+      "kind": "weight",
+      "step": "machine",
+      "start": 0,
+      "startHint": "Two kinds of machine. With a weight stack: start on the lightest pin or two and log that weight. With plates: start with no plates, log 0 kg for the machine alone, then the plates you add. It will feel a little harder than the flat chest press.",
+      "steps": [
+        "Set the seat so the handles line up with the top of your chest.",
+        "Sit with your back flat on the pad, chest up, and feet flat on the floor.",
+        "Hold the handles and push them up and forward until your arms are almost straight.",
+        "Let them come back slowly, stopping just before your hands reach your chest."
+      ],
+      "feel": "your upper chest and the back of your arms",
+      "notIn": "the front of your shoulders or your neck",
+      "cues": [
+        "Chest up, shoulders back",
+        "Don't lock your elbows",
+        "Slow return, no rest at the bottom"
+      ],
+      "youtube": ""
+    },
+    "Incline_Push-Up": {
+      "name": "Incline push-up",
+      "chip": "Bench",
+      "kind": "reps",
+      "step": "bodyweight",
+      "start": 8,
+      "startHint": "No weight. The higher your hands, the easier it is: a wall or kitchen counter at home works too. Go lower only when 12 feel easy.",
+      "steps": [
+        "Stand facing a bench and put your hands on its edge, a little wider than your shoulders.",
+        "Walk your feet back until your body is one straight line from head to heels.",
+        "Bend your elbows and lower your chest towards the edge of the bench.",
+        "Push back up until your arms are straight. Keep your body straight the whole time."
+      ],
+      "feel": "your chest and the back of your arms",
+      "notIn": "your lower back or your wrists",
+      "cues": [
+        "Body in one straight line",
+        "Elbows slightly in, not flared out",
+        "Chest to the edge"
       ],
       "youtube": ""
     }

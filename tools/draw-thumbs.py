@@ -1,7 +1,8 @@
-# python3 tools/draw-thumbs.py   Draws the thumbnails for the exercises added 2026-12-02 (Queue #69) in the same style
+# python3 tools/draw-thumbs.py   Draws the thumbnails for the exercises added 2026-12-02 (Queue #69) and 2026-12-05 (Queue #73) in the same style
 # as the first 20 (data/thumbs/*.svg): a woman in grey, the target muscle in coral, on a rounded cream tile.
 # Each pose is a list of joints; limbs are tapered shapes with round ends. Writes data/thumbs/<id>.svg.
 # ✍️ Claude · 2026-12-02
+# edited by ✍️ Claude · 2026-12-05 — two chest thumbnails (Queue #73)
 import math, os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -113,6 +114,19 @@ p = dict(shoulder=(46, 40), hip=(42, 68), knee=(64, 70), ankle=(66, 88), toe=(74
 kit = (line([(22, 74), (60, 74)], KIT, 6) + line([(34, 74), (34, 96)], KIT, 4) + line([(92, 30), (92, 96)], KIT, 6)
        + line([(92, 52), (62, 54)], KIT2, 2) + line([(80, 92), (80, 96), (100, 96)], KIT, 3))
 D['Leverage_Iso_Row'] = svg(floor + kit + body(p, far=False) + muscle((38, 44), (38, 60), 5.5, shift=3.0) + head((52, 27), tilt=25))
+
+# 9. Incline chest press machine (Queue #73): seated against a reclined pad, pushing the handles up and forward.
+p = dict(shoulder=(48, 42), hip=(44, 70), knee=(66, 70), ankle=(68, 88), toe=(76, 89),
+         elbow=(62, 54), hand=(78, 40))
+kit = (line([(34, 76), (40, 30)], KIT, 6) + line([(30, 76), (62, 76)], KIT, 6) + line([(44, 76), (44, 96)], KIT, 4)
+       + line([(100, 14), (100, 96)], KIT, 6) + line([(100, 30), (80, 40)], KIT, 4) + line([(78, 34), (78, 46)], KIT2, 3))
+D['Leverage_Incline_Chest_Press'] = svg(floor + kit + body(p, far=False) + muscle((54, 42), (53, 52), 3.6, shift=-1.0) + head((51, 29), tilt=15))
+
+# 10. Incline push-up (Queue #73): body in one straight line, hands on a bench, arms straight.
+p = dict(shoulder=(80, 52), hip=(51, 72), knee=(36, 83), ankle=(22, 92), toe=(16, 96),
+         elbow=(83, 62), hand=(86, 72))
+bench = f'<rect x="78" y="72" width="32" height="6" rx="2" fill="{KIT}"/>' + line([(82, 78), (82, 96)], KIT, 4) + line([(106, 78), (106, 96)], KIT, 4)
+D['Incline_Push-Up'] = svg(floor + bench + body(p, far=False) + muscle((76, 59), (66, 65), 4.5, shift=-3.0) + head((90, 45), tilt=60))
 
 for k, v in D.items():
     with open(os.path.join(ROOT, 'data', 'thumbs', f'{k}.svg'), 'w') as fh:

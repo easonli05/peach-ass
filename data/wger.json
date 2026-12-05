@@ -506,6 +506,23 @@
      "isMain": true
     }
    ]
+  },
+  "Incline_Push-Up": {
+   "wgerId": 1111,
+   "name": "Push-Ups | Incline",
+   "url": "https://wger.de/en/exercise/1111/view",
+   "confidence": "chosen by Eason",
+   "description": {
+    "en": {
+     "text": "Inclined push-ups primarily target the chest muscles (pectoralis major and minor), but also work the triceps, shoulders, and core to a lesser extent. Because the upper body is elevated, the incline push-up places less emphasis on the triceps compared to regular push-ups, which may be beneficial for individuals looking to specifically target their chest muscles.",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "author": "anon1337",
+     "source": "https://wger.de/en/exercise/1111/view",
+     "changes": "converted from HTML to plain text"
+    }
+   },
+   "images": []
   }
  }
 }

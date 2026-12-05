@@ -1,6 +1,6 @@
 {
  "_note": "Our exercises → best wger match. Check every non-\"high\" match by hand (and the high ones if you like) before data/wger.json goes live. Low or unmatched ones are left out of data/wger.json.",
- "generatedAt": "2026-12-02T11:59:10.487Z",
+ "generatedAt": "2026-12-04T16:10:55.013Z",
  "toCheck": [
   {
    "id": "Leverage_Chest_Press",
@@ -169,6 +169,18 @@
    "ours": "Machine row",
    "confidence": "chosen by Eason",
    "match": "Seated Row (Machine)"
+  },
+  {
+   "id": "Leverage_Incline_Chest_Press",
+   "ours": "Incline chest press machine",
+   "confidence": "none (Eason)",
+   "match": null
+  },
+  {
+   "id": "Incline_Push-Up",
+   "ours": "Incline push-up",
+   "confidence": "chosen by Eason",
+   "match": "Push-Ups | Incline"
   }
  ],
  "matches": {
@@ -1600,6 +1612,63 @@
      "author": "barry"
     }
    ]
+  },
+  "Leverage_Incline_Chest_Press": {
+   "ours": "Incline chest press machine",
+   "match": null,
+   "confidence": "none (Eason)",
+   "reason": "Eason 2026-12-05: no generic wger entry (closest #1773 names one brand)",
+   "images": []
+  },
+  "Incline_Push-Up": {
+   "ours": "Incline push-up",
+   "ourEquipment": "body only",
+   "ourMuscles": [
+    "chest"
+   ],
+   "match": {
+    "wgerId": 1111,
+    "name": "Push-Ups | Incline",
+    "url": "https://wger.de/en/exercise/1111/view",
+    "equipment": [
+     "Bench",
+     "Incline bench"
+    ],
+    "muscles": [
+     "chest"
+    ],
+    "nameScore": 1,
+    "score": 9
+   },
+   "confidence": "chosen by Eason",
+   "alternatives": [
+    {
+     "wgerId": 1551,
+     "name": "Push-Up",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.93
+    },
+    {
+     "wgerId": 454,
+     "name": "Pike Push Ups",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.87
+    },
+    {
+     "wgerId": 1902,
+     "name": "Weighted push-ups",
+     "equipment": [
+      "none (bodyweight exercise)"
+     ],
+     "score": 0.87
+    }
+   ],
+   "chinese": "no",
+   "images": []
   }
  }
 }

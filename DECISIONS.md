@@ -9,7 +9,7 @@ Things the blueprint left open, and what I chose. Each is easy to change.
 | Region | Exercises (database entry) |
 |---|---|
 | Shoulders | Machine shoulder press (`Leverage_Shoulder_Press`) · Reverse fly machine (`Reverse_Machine_Flyes`) |
-| Chest | Machine chest press (`Leverage_Chest_Press`) · Chest fly machine / pec deck (`Butterfly`) |
+| Chest | Machine chest press (`Leverage_Chest_Press`) · Chest fly machine / pec deck (`Butterfly`) · Incline chest press machine (`Leverage_Incline_Chest_Press`) · Incline push-up (`Incline_Push-Up`, bench) |
 | Arms | Machine bicep curl (`Machine_Bicep_Curl`) · Cable triceps pushdown, rope (`Triceps_Pushdown_-_Rope_Attachment`) |
 | Core | Dead bug (`Dead_Bug`) · Plank (`Plank`): mat only, the safest core moves, so no machine |
 | Front of legs | Leg press (`Leg_Press`) · Leg extension (`Leg_Extensions`) · Hack squat machine (`Hack_Squat`) |
@@ -196,3 +196,13 @@ Eason: "the 公主 wording should be within the princess mode". With Princess mo
 - The band side walk card covers the photo's set-up (band at the ankles = harder; above the knees = easier), and the database's English text is hidden for it (`dbText: false` on the card).
 
 <sub>✍️ Claude · 2026-12-02</sub>
+
+## Two more chest exercises (Eason, 2026-12-05: "lets add more workout for the chest into the app", then his pick of 2)
+
+- From a shortlist of 8 (incline press machine, standing and low cable crossover, Smith machine bench press, incline push-up, dumbbell bench press, incline dumbbell press, dumbbell flyes), Eason picked the **incline chest press machine** and the **incline push-up**. Both are free-exercise-db entries (public-domain photos), beginner level, with our own 中文/English cards, feel-it / not-in lines, cues and a start.
+- They come after the two existing chest exercises on the chest page, so the planned workouts are unchanged.
+- The incline press comes in two kinds: weight-stack and plate-loaded (the database photo shows plates). So it starts at 0, like the hack squat: on a stack machine she logs the lightest pin she uses; on a plate machine she logs 0 kg for the machine alone, then the plates she adds (Iris round 1). The return cue fits both ("slow return, no rest at the bottom"). The push-up is reps, start 8; the card says a wall or kitchen counter at home works too, and to go lower only when 12 feel easy. Its photo shows hands on a box; the card teaches a bench.
+- wger: #1111 "Push-Ups | Incline" for the push-up (text only, CC BY-SA 4.0, anon1337). None for the incline press: wger's closest (#1773) is written for one brand's machine (Eason, "No wger text").
+- Thumbnails drawn by `tools/draw-thumbs.py` in the same style.
+
+<sub>✍️ Claude · 2026-12-05</sub>

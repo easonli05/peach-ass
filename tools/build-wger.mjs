@@ -6,6 +6,7 @@
 //   data/wger.json            what the app uses: descriptions (zh-Hant if wger has it, en) and images with credits
 //   data/wger/images/         only images whose licence allows reuse (CC-BY-SA 3/4, CC-BY 4, CC0) and has an author
 // The app never calls wger at runtime.  ✍️ Claude · 2026-12-01
+// edited by ✍️ Claude · 2026-12-05 — Eason's wger picks for the 2 chest exercises (Queue #73)
 import { mkdirSync, existsSync, readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,9 +39,11 @@ const CHOSEN = {
   // The 8 hip, back and leg exercises added 2026-12-02 (Queue #69): Eason's table in the Marcus chat.
   Single_Leg_Glute_Bridge: 1740, Monster_Walk: 2665, Pull_Through: 1751, 'Step-up_with_Knee_Raise': 981, Hack_Squat: 1414,
   'Straight-Arm_Pulldown': 1726, Leverage_Iso_Row: 1725,
+  // The 2 chest exercises added 2026-12-05 (Queue #73): Eason's pick in the helper chat.
+  'Incline_Push-Up': 1111,
 };
 // No wger match at all, by Eason's table (2026-12-02): nothing from wger is used for these.
-const NO_MATCH = { Ball_Leg_Curl: 'Eason\'s table: no suitable wger entry' };
+const NO_MATCH = { Ball_Leg_Curl: 'Eason\'s table: no suitable wger entry', Leverage_Incline_Chest_Press: 'Eason 2026-12-05: no generic wger entry (closest #1773 names one brand)' };
 // Eason's final table also fixes the pictures: only these wger image ids may be used, per exercise (none = no picture).
 // A picture wger adds later can't slip in.
 const PICTURES = {
@@ -155,6 +158,9 @@ const OURS = {
   Ball_Leg_Curl: { names: ['swiss ball leg curl', 'stability ball leg curl'], muscles: ['biceps femoris'] },
   'Straight-Arm_Pulldown': { names: ['straight arm pulldown', 'straight arm pulldown cable'], muscles: ['latissimus dorsi'] },
   Leverage_Iso_Row: { names: ['seated row machine', 'machine row', 'seated row'], muscles: ['latissimus dorsi'] },
+  // Added 2026-12-05 (#73): fixed by CHOSEN / NO_MATCH, these hints only fill the report.
+  Leverage_Incline_Chest_Press: { names: ['incline chest press machine', 'incline machine press', 'incline chest press', 'machine incline press'], muscles: ['pectoralis major'], avoid: ['decline', 'dumbbell', 'barbell', 'smith', 'cable', 'flat'] },
+  'Incline_Push-Up': { names: ['incline push up', 'incline push ups', 'incline pushup', 'push up incline', 'elevated push up'], muscles: ['pectoralis major'], avoid: ['decline', 'feet elevated', 'knee', 'clap', 'diamond'] },
 };
 const tokens = (s) => new Set(norm(s).split(' ').filter((w) => w.length > 1));
 function nameScore(candidate, wanted) {

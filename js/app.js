@@ -11,7 +11,7 @@ import { renderCoach, askAbout, pasteLinkHTML, wirePasteLink } from './coach.js'
 import * as server from './server.js';
 // The app's release, shown in Settings → About. In this file on purpose, so the label always comes with the code it
 // names. Change it together with VERSION in sw.js (same number) on every release.  ✍️ Claude · 2026-12-02
-const APP_VERSION = 'v39';
+const APP_VERSION = 'v40';
 import { noteCardHTML, renderNotes, startLive, stopLive, refresh as refreshNotes, paintDot, markSeen, latestNote } from './notes.js';
 
 const main = document.getElementById('main');

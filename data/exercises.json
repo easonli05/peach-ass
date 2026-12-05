@@ -190,6 +190,29 @@
   ]
  },
  {
+  "id": "Incline_Push-Up",
+  "name": "Incline Push-Up",
+  "level": "beginner",
+  "equipment": "body only",
+  "category": "strength",
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "instructions": [
+   "Stand facing bench or sturdy elevated platform. Place hands on edge of bench or platform, slightly wider than shoulder width.",
+   "Position forefoot back from bench or platform with arms and body straight. Arms should be perpendicular to body. Keeping body straight, lower chest to edge of box or platform by bending arms.",
+   "Push body up until arms are extended. Repeat."
+  ],
+  "images": [
+   "data/images/Incline_Push-Up/0.jpg",
+   "data/images/Incline_Push-Up/1.jpg"
+  ]
+ },
+ {
   "id": "Leg_Extensions",
   "name": "Leg Extensions",
   "level": "beginner",
@@ -258,6 +281,29 @@
   "images": [
    "data/images/Leverage_Chest_Press/0.jpg",
    "data/images/Leverage_Chest_Press/1.jpg"
+  ]
+ },
+ {
+  "id": "Leverage_Incline_Chest_Press",
+  "name": "Leverage Incline Chest Press",
+  "level": "beginner",
+  "equipment": "machine",
+  "category": "strength",
+  "primaryMuscles": [
+   "chest"
+  ],
+  "secondaryMuscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "instructions": [
+   "Load an appropriate weight onto the pins and adjust the seat for your height. The handles should be near the top of the pectorals at the beginning of the motion. Your chest and head should be up and your shoulder blades retracted. This will be your starting position.",
+   "Press the handles forward by extending through the elbow.",
+   "After a brief pause at the top, return the weight just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
+  ],
+  "images": [
+   "data/images/Leverage_Incline_Chest_Press/0.jpg",
+   "data/images/Leverage_Incline_Chest_Press/1.jpg"
   ]
  },
  {
